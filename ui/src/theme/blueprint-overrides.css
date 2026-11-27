@@ -88,6 +88,17 @@
   fill: var(--bp-typography-color-warning-rest);
 }
 
+/* The same for a minimal or outlined warning button in the light theme, at rest, on hover and
+   pressed. Beats `.bp6-button.bp6-minimal.bp6-intent-warning` and
+   `.bp6-button.bp6-outlined.bp6-intent-warning` (and their :hover, :active and .bp6-active)
+   { color: var(--bp-intent-warning-hover) }. */
+.tm-theme-light .bp6-button.bp6-minimal.bp6-intent-warning,
+.tm-theme-light .bp6-button.bp6-minimal.bp6-intent-warning:is(:hover, :active, .bp6-active),
+.tm-theme-light .bp6-button.bp6-outlined.bp6-intent-warning,
+.tm-theme-light .bp6-button.bp6-outlined.bp6-intent-warning:is(:hover, :active, .bp6-active) {
+  color: var(--bp-typography-color-warning-rest);
+}
+
 /* ===== No chevrons ===== */
 
 /* TreeNode always renders a ChevronRight caret, with no prop to change it. temet's PlusMinusTree
@@ -192,10 +203,10 @@ textarea.bp6-input {
   background-color: var(--tm-surface-toast);
   color: var(--bp-typography-color-default-rest);
 }
-.bp6-toast.bp6-intent-primary { box-shadow: inset 0 0 0 1px var(--bp-intent-primary-rest), var(--bp-surface-shadow-3); }
-.bp6-toast.bp6-intent-success { box-shadow: inset 0 0 0 1px var(--bp-intent-success-rest), var(--bp-surface-shadow-3); }
-.bp6-toast.bp6-intent-warning { box-shadow: inset 0 0 0 1px var(--bp-intent-warning-rest), var(--bp-surface-shadow-3); }
-.bp6-toast.bp6-intent-danger { box-shadow: inset 0 0 0 1px var(--bp-intent-danger-rest), var(--bp-surface-shadow-3); }
+.bp6-toast.bp6-intent-primary { box-shadow: inset 0 0 0 1px var(--bp-intent-primary-rest); }
+.bp6-toast.bp6-intent-success { box-shadow: inset 0 0 0 1px var(--bp-intent-success-rest); }
+.bp6-toast.bp6-intent-warning { box-shadow: inset 0 0 0 1px var(--bp-intent-warning-rest); }
+.bp6-toast.bp6-intent-danger { box-shadow: inset 0 0 0 1px var(--bp-intent-danger-rest); }
 .bp6-toast.bp6-intent-primary .bp6-icon:first-child { color: var(--bp-typography-color-primary-rest); }
 .bp6-toast.bp6-intent-success .bp6-icon:first-child { color: var(--bp-typography-color-success-rest); }
 .bp6-toast.bp6-intent-warning .bp6-icon:first-child { color: var(--bp-typography-color-warning-rest); }
@@ -232,14 +243,28 @@ textarea.bp6-input {
   background-color: var(--tm-backdrop);
 }
 
-/* Popovers, menus and selects float on Blueprint's stock elevation shadow, a soft blurred cloud.
-   temet's overlays have a flat 1 px edge, as CutPanel does: --tm-shadow-overlay, set per theme.
-   Beats `.bp6-popover`, `.bp6-dark .bp6-popover` and `.bp6-submenu.bp6-popover > .bp6-popover-content`
-   (light and dark) { box-shadow: 0 0 0 1px ..., 0 20px 25px -5px ..., 0 10px 15px -3px ... }, the
+/* Popovers, menus, selects, dialogs, drawers, the omnibar and toasts float on Blueprint's stock
+   elevation shadows, soft blurred clouds. temet's overlays have a flat 1 px edge, as CutPanel does:
+   --tm-shadow-overlay, set per theme. Beats `.bp6-popover`, `.bp6-dialog`, `.bp6-drawer`,
+   `.bp6-omnibar`, `.bp6-toast`, each with its `.bp6-dark` form, and
+   `.bp6-submenu.bp6-popover > .bp6-popover-content` (light and dark)
+   { box-shadow: 0 0 0 1px ..., 0 20px 25px -5px ..., 0 10px 15px -3px ... }, the
    arrow's `::before` { box-shadow: 1px 1px 6px ... } and its border's `fill: black; fill-opacity`. */
 .bp6-popover,
 .bp6-popover.bp6-dark,
 .bp6-dark .bp6-popover,
+.bp6-dialog,
+.bp6-dialog.bp6-dark,
+.bp6-dark .bp6-dialog,
+.bp6-drawer,
+.bp6-drawer.bp6-dark,
+.bp6-dark .bp6-drawer,
+.bp6-omnibar,
+.bp6-omnibar.bp6-dark,
+.bp6-dark .bp6-omnibar,
+.bp6-toast,
+.bp6-toast.bp6-dark,
+.bp6-dark .bp6-toast,
 .bp6-submenu.bp6-popover > .bp6-popover-content,
 .bp6-submenu.bp6-popover.bp6-dark > .bp6-popover-content,
 .bp6-dark .bp6-submenu.bp6-popover > .bp6-popover-content {
