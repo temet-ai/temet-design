@@ -23,7 +23,7 @@ export { IssueTable, type IssueTableProps, type IssueSummary } from "./IssueTabl
 export { MilestonePanel, type MilestonePanelProps } from "./MilestonePanel";
 export { IssuePane, type IssuePaneProps, type IssuePlan, type IssuePullRequest, type IssueDecision, type IssueTab } from "./IssuePane";
 export { SideNav, type SideNavProps, type SideNavArea, type SideNavProject } from "./SideNav";
-export { TopBar, type TopBarProps } from "./TopBar";
+export { TopBar, type TopBarProps, type TopBarSearch } from "./TopBar";
 export { PageHeader, type PageHeaderProps, type PageFact } from "./PageHeader";
 export { GroupList, type GroupListProps, type GroupListGroup, type GroupListAgent } from "./GroupList";
 export { MeterList, type MeterListProps, type MeterListItem } from "./MeterList";

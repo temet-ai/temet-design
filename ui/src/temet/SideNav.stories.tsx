@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { Box, Console, Database, Desktop, GitBranch, Help, Layout, Link, Search, User } from "@blueprintjs/icons";
 import {
-  AppShell, Button, CutPanel, GroupList, Heading, InputGroup, ListRow, MeterList, NavbarHeading, PageHeader, SegmentedControl, SideNav, StageTag, TopBar,
+  AppShell, Button, CutPanel, GroupList, Heading, ListRow, MeterList, PageHeader, SegmentedControl, SideNav, StageTag, TopBar,
 } from "@temet-ai/design";
 
 const meta = {
@@ -76,8 +76,8 @@ export const InAppShell: Story = {
       navLabel="Projects, agents and machines"
       top={
         <TopBar
-          start={<NavbarHeading>temet-work</NavbarHeading>}
-          search={<InputGroup size="small" fill leftIcon={<Search />} aria-label="Search issues in every project" />}
+          product="temet-work"
+          search={{ label: "Search issues in every project" }}
           end={
             <>
               <Button size="small" variant="minimal" icon={<Help />} aria-label="Help" />

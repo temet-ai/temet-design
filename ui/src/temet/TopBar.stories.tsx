@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Help, Search, User } from "@blueprintjs/icons";
-import { AppShell, Button, InputGroup, NavbarHeading, TopBar } from "@temet-ai/design";
+import { fn } from "storybook/test";
+import { Help, User } from "@blueprintjs/icons";
+import { AppShell, Button, TopBar } from "@temet-ai/design";
 
 const meta = {
   title: "temet/TopBar",
@@ -19,8 +20,8 @@ export const InAppShell: Story = {
       top={
         <TopBar
           {...args}
-          start={<NavbarHeading>temet-work</NavbarHeading>}
-          search={<InputGroup size="small" fill leftIcon={<Search />} aria-label="Search issues in every project" />}
+          product="temet-work"
+          search={{ label: "Search issues in every project", onChange: fn() }}
           end={
             <>
               <Button size="small" variant="minimal" icon={<Help />} aria-label="Help" />
@@ -39,13 +40,7 @@ export const Searching: Story = {
     <AppShell
       navLabel="Projects"
       nav={null}
-      top={
-        <TopBar
-          {...args}
-          start={<NavbarHeading>temet-work</NavbarHeading>}
-          search={<InputGroup size="small" fill leftIcon={<Search />} aria-label="Search issues in every project" defaultValue="keyring" />}
-        />
-      }
+      top={<TopBar {...args} product="temet-work" search={{ label: "Search issues in every project", defaultValue: "keyring" }} />}
     />
   ),
 };
@@ -53,10 +48,6 @@ export const Searching: Story = {
 /** Search alone keeps its place over the main column. */
 export const SearchOnly: Story = {
   render: (args) => (
-    <AppShell
-      navLabel="Projects"
-      nav={null}
-      top={<TopBar {...args} search={<InputGroup size="small" fill leftIcon={<Search />} aria-label="Search issues in every project" />} />}
-    />
+    <AppShell navLabel="Projects" nav={null} top={<TopBar {...args} search={{ label: "Search issues in every project" }} />} />
   ),
 };
