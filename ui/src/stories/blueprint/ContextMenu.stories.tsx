@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 import { fireEvent, within } from "storybook/test";
-import { DocumentOpen, Edit, Link as LinkIcon, Undo } from "@blueprintjs/icons";
+import { DocumentOpen, Edit, Duplicate, Undo } from "@blueprintjs/icons";
 import { ContextMenu, Menu, MenuDivider, MenuItem } from "@temet-ai/design";
 
 const meta = {
@@ -15,7 +15,7 @@ const meta = {
       content={
         <Menu>
           <MenuItem icon={<DocumentOpen />} text="Open" />
-          <MenuItem icon={<LinkIcon />} text="Copy key" />
+          <MenuItem icon={<Duplicate />} text="Copy key" />
           <MenuItem icon={<Edit />} text="Reassign" />
           <MenuDivider />
           <MenuItem icon={<Undo />} text="Overturn decision" />

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { EntityTitle, StatusTag, Tag } from "@temet-ai/design";
+import { EntityTitle, StageTag, Tag } from "@temet-ai/design";
 
 const meta = {
   title: "Blueprint/EntityTitle",
@@ -16,7 +16,7 @@ export const Ellipsized: Story = { args: { ellipsize: true } };
 
 export const WithTags: Story = {
   render: (args) => (
-    <EntityTitle {...args} tags={<><Tag>Claude</Tag><StatusTag status="inProgress">In review</StatusTag></>} />
+    <EntityTitle {...args} tags={<><Tag>Claude</Tag><StageTag stage="in review" /></>} />
   ),
 };
 

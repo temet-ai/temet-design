@@ -1,0 +1,14 @@
+<style>
+  /* Storybook's sidebar in temet's rules. Plus and minus in place of the chevrons that open and
+     close sections and components; temet uses no chevrons for expand and collapse. */
+  #storybook-explorer-menu :has(> svg[width="8"][height="8"]) { transform: none !important; display: inline-flex; align-items: center; justify-content: center; width: 12px; }
+  #storybook-explorer-menu :has(> svg[width="8"][height="8"]) > svg { display: none; }
+  #storybook-explorer-menu [aria-expanded="false"] :has(> svg[width="8"][height="8"])::before { content: "+"; font-size: 13px; line-height: 1; }
+  #storybook-explorer-menu [aria-expanded="true"] :has(> svg[width="8"][height="8"])::before { content: "\2212"; font-size: 13px; line-height: 1; }
+  #storybook-explorer-menu button[data-action="expand-all"] { display: none; }
+  /* Section labels: sentence case, the size of the items under them. */
+  #storybook-explorer-menu .sidebar-subheading button { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; color: #f7f6f9; }
+  /* Item icons in the muted text colour; the selected item keeps the accent. */
+  #storybook-explorer-menu svg[type="document"], #storybook-explorer-menu svg[type="docs"], #storybook-explorer-menu svg[type="component"], #storybook-explorer-menu svg[type="story"] { color: #a8a0b4; }
+  #storybook-explorer-menu [data-selected="true"] svg[type] { color: #f77cb3; }
+</style>

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { Comparison, EyeOpen, GitMerge, WarningSign } from "@blueprintjs/icons";
+import { WarningSign } from "@blueprintjs/icons";
 import { Tag } from "@temet-ai/design";
 
 const meta = {
@@ -14,8 +14,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: (args) => (
-    <Tag {...args} icon={<EyeOpen />}>
-      in review
+    <Tag {...args}>
+      Keyring
     </Tag>
   ),
 };
@@ -31,17 +31,6 @@ export const Intents: Story = {
         high to undo
       </Tag>
       <Tag minimal intent="danger">−37</Tag>
-    </div>
-  ),
-};
-
-/** Stage tags in temet-work: an icon for each stage and the stage name. */
-export const Stages: Story = {
-  render: () => (
-    <div style={{ display: "flex", gap: 8 }}>
-      <Tag minimal icon={<EyeOpen />}>in review</Tag>
-      <Tag minimal icon={<Comparison />}>with arbiter</Tag>
-      <Tag minimal icon={<GitMerge />}>merging</Tag>
     </div>
   ),
 };

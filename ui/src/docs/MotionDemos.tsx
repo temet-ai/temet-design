@@ -3,12 +3,14 @@
 // at a quarter speed. Under reduced motion it waits for Play. Its box keeps one height, so nothing
 // below it moves.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Menu, MenuItem, Spinner } from "@blueprintjs/core";
-import { Cog, Duplicate, Edit, EyeOpen, GitMerge, TickCircle, Undo } from "@blueprintjs/icons";
+import { flushSync } from "react-dom";
+import { Button, HTMLTable, Menu, MenuItem, Spinner } from "@blueprintjs/core";
+import { DocumentOpen, Duplicate, Edit, GitMerge, TickCircle, Undo } from "@blueprintjs/icons";
 import { arrive, buildUp, change, collapse, edge, fold, grow, pane, still, swap, unfold } from "../motion/motion";
 import { CutPanel } from "../temet/CutPanel";
 import { StatusTag } from "../temet/StatusTag";
-import { Tag } from "../temet/Tag";
+import { StageTag } from "../temet/StageTag";
+import type { StageName } from "../temet/stages";
 import "./docs.css";
 
 type Run = (root: HTMLElement, k: number) => number | Promise<number>;
@@ -84,11 +86,11 @@ function Demo({ title, height, reset, run, children }: DemoProps) {
   );
 }
 
-const issues = [
+const issues: [string, string, StageName][] = [
   ["radar#44", "Signing in from radar stores a user token that outlives a restart", "in review"],
   ["radar#51", "Slack channel list pages past 1,000 channels", "with arbiter"],
   ["radar#47", "Show unread counts per channel in the side bar", "refining"],
-] as const;
+];
 
 const wait = (ms: number) => new Promise<number>((r) => window.setTimeout(() => r(ms), ms));
 
@@ -97,21 +99,19 @@ export function BuildUpDemo() {
   return (
     <Demo title="Build up: a panel arrives" height={150} run={(root, k) => buildUp(root.querySelector<HTMLElement>(".tm-cut")!, { k })}>
       <CutPanel>
-        <table className="bp6-html-table bp6-compact" style={{ width: "100%" }}>
+        <HTMLTable compact style={{ width: "100%" }}>
           <tbody>
             {issues.map(([key, title, stage]) => (
               <tr key={key}>
                 <td>{key}</td>
                 <td>{title}</td>
                 <td>
-                  <Tag minimal icon={<EyeOpen />}>
-                    {stage}
-                  </Tag>
+                  <StageTag stage={stage} />
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </HTMLTable>
       </CutPanel>
     </Demo>
   );
@@ -186,7 +186,7 @@ export function UnfoldDemo() {
     <Demo title="Unfold: a menu opens from its control" height={190} reset={reset} run={run}>
       <div className="tm-docs-menu">
         <Menu>
-          <MenuItem icon={<EyeOpen />} text="Open" />
+          <MenuItem icon={<DocumentOpen />} text="Open" />
           <MenuItem icon={<Duplicate />} text="Copy key" />
           <MenuItem icon={<Edit />} text="Reassign" />
           <MenuItem icon={<Undo />} text="Overturn decision" />
@@ -294,27 +294,21 @@ export function SwapDemo() {
 
 /** A region's content changes in place: the old fades out, the new rows arrive from the top. */
 export function ChangeDemo() {
+  const [n, setN] = useState(0);
   const run: Run = async (root, k) => {
     const region = root.querySelector<HTMLElement>(".tm-docs-region")!;
-    const swapIn = (n: number) => () => {
-      const [key, title, stage] = issues[n];
-      region.querySelector(".tm-docs-key")!.textContent = key;
-      region.querySelector(".tm-docs-title")!.textContent = title;
-      region.querySelector(".tm-docs-stage-word")!.textContent = stage;
-    };
-    const t = change(region, swapIn(1), () => [...region.children], { k });
+    const t = change(region, () => flushSync(() => setN(1)), () => [...region.children], { k });
     await wait(t + 1400 * k);
-    return change(region, swapIn(0), () => [...region.children], { k });
+    return change(region, () => flushSync(() => setN(0)), () => [...region.children], { k });
   };
+  const [key, title, stage] = issues[n];
   return (
     <Demo title="Change: the issue pane shows another issue" height={90} run={run}>
       <div className="tm-docs-region">
-        <strong className="tm-docs-key">radar#44</strong>
-        <span className="tm-docs-title">Signing in from radar stores a user token that outlives a restart</span>
+        <strong>{key}</strong>
+        <span>{title}</span>
         <span>
-          <Tag minimal icon={<Cog />}>
-            <span className="tm-docs-stage-word">in review</span>
-          </Tag>
+          <StageTag stage={stage} />
         </span>
       </div>
     </Demo>

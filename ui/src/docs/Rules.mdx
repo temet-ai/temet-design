@@ -1,6 +1,6 @@
 import { Meta } from "@storybook/addon-docs/blocks";
 
-<Meta title="Rules" />
+<Meta title="Start/Rules" />
 
 # Rules
 
@@ -9,8 +9,9 @@ each one; use that part instead of writing the markup again.
 
 | Rule | How |
 | --- | --- |
+| Every control and table comes from the package: no raw button, input, select, textarea or table element. | Button, InputGroup, HTMLSelect, TextArea, HTMLTable and the rest from `@temet-ai/design`. |
 | Dark only. There is no light theme. | The class `bp6-dark` on html and body. |
-| Surfaces are plum-tinted dark, not neutral grey. | The theme's surface colours. Set no grey or background of your own. |
+| Surfaces are dark with a plum tint. | The theme's surface colours. Set no grey or background of your own. |
 | The accent is magenta: `#D41B6F` as a fill, `#F77CB3` as text and as the focus ring. | Blueprint's primary intent. |
 | Status is an icon, a word and a colour together, never colour alone. | StatusTag. No coloured dot, coloured word or coloured tag on its own. |
 | Red never stands against green. Success is blue, warning yellow, danger red. | The theme's intents. Each meaning also has its own icon and word. |

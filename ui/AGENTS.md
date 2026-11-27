@@ -43,15 +43,43 @@ TypeScript 7 does not have.
 
 ## Adding a part or a story
 
+Agents in the apps read this package through Storybook's component manifest (see Storybook over
+MCP below), so a part is only as usable as its stories and types.
+
 - A Blueprint component apps need goes into `src/blueprint.ts`. Wrap it in `src/temet/` only when
-  a temet rule changes its props, and put the rule in the wrapper's JSDoc.
+  a temet rule changes its props, and put the rule in the wrapper's JSDoc: that paragraph is the
+  first thing an agent reads. A plain re-export shows Blueprint's own one-line description.
+- Every export of `src/index.ts` must get through react-docgen-typescript: the manifest parses the
+  whole file for each part, and one export that crashes the parser leaves every part with no
+  props. Class components and parts typed through a custom component type go in
+  `src/blueprint-wrapped.tsx` as plain functions.
+- The manifest drops every prop that comes from one file in node_modules (or any .d.ts) when that
+  file gives a component more than 30 props (`LARGE_NON_USER_SOURCE_THRESHOLD` in
+  `@storybook/react`). It shows no error, only a part with fewer or no props. Fix it as Popover and
+  Table do in `src/blueprint-wrapped.tsx`: Omit some props from Blueprint's type and declare them
+  again with Blueprint's own type and doc text, until that file gives 30 or fewer.
 - Every exported component gets a stories file whose `component` comes from `src/`, with typed
-  props and JSDoc on each prop.
+  props and JSDoc on each prop. A part with no story is not in the manifest; a component imported
+  straight from `@blueprintjs/*` is listed without props.
+- Stories import parts from `@temet-ai/design` (aliased to `src/index.ts`), so each story's code
+  shows the import line an app writes. Icons come from `@blueprintjs/icons`.
+- JSX children go in `render`, not in `args`: children in `args` print wrapped in parentheses.
+- Sample data goes inline in the story: a story's code is shown alone, so a constant defined
+  elsewhere in the file appears by name with no definition.
+- MDX rules are written without angle brackets ("a raw button element"): the summary line agents
+  see strips them.
 - Stories follow the rules in `src/docs/Rules.mdx` and use temet-work's vocabulary (issues,
   agents, machines, milestones), never placeholder text.
 
 Check a change with `npm run typecheck`, then look at the story in Storybook at 1214, 1440 and
-1755 px. No test files or test runner in this package.
+1755 px, and check the manifest: this prints 0 when every part parsed.
+
+```bash
+curl -s http://127.0.0.1:6106/manifests/components.json | jq '[.components[] | select(.error)] | length'
+```
+
+To see what agents see, open `http://127.0.0.1:6106/manifests/components.html`. No test files or
+test runner in this package.
 
 ## Storybook over MCP
 
@@ -97,32 +125,3 @@ don't load in `claude -p`, where the agent's own steps apply. Codex 0.172.0 conn
 - `docs-show <id>` for a component: the JSDoc above the component, the first three stories as code
   with their import line, and every prop with its type, default and JSDoc.
 - `docs-show <id>` for an MDX page: the page's source, word for word.
-
-### What a part needs to appear
-
-- A stories file whose `component` is imported from `src/` (`src/blueprint.ts` or `src/temet/`).
-  A part with no story is not in the manifest. A component imported straight from `@blueprintjs/*`
-  is listed without props ("Component files in node_modules are not supported").
-- Its temet rule in the JSDoc above the component: that paragraph is the first thing an agent
-  reads. A plain re-export shows Blueprint's own one-line description.
-- Stories import parts from `@temet-ai/design` (aliased to `src/index.ts`), so each snippet's
-  import line is the one an app writes. A story that imports from `./Section` or `../blueprint`
-  puts those relative imports in the snippet too.
-- JSX children in `render`, not in `args`. Children in `args` print wrapped in parentheses:
-  `<CutPanel>(<>…</>)</CutPanel>`.
-- Sample data inline in the story. A snippet shows only the story's own code, so a constant
-  defined elsewhere in the file appears by name with no definition.
-- Rules in MDX prose written without angle brackets ("a raw button element"): the summary line in
-  `docs-list` strips them.
-
-- Every export of `src/index.ts` must get through react-docgen-typescript, because the manifest
-  reads the whole file for each part. One export that crashes the parser leaves every part with
-  no props. Blueprint's class `Popover` did, so it is exported as a function wrapper.
-
-To see what agents see, open `http://127.0.0.1:6106/manifests/components.html`, or read
-`http://127.0.0.1:6106/manifests/components.json`. After adding a part, this prints 0 when every
-part parsed:
-
-```bash
-curl -s http://127.0.0.1:6106/manifests/components.json | jq '[.components[] | select(.error)] | length'
-```

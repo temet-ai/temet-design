@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { Button, Card, CutPanel, StatusTag, Tag } from "@temet-ai/design";
+import { Button, Card, CutPanel, StageTag, Tag } from "@temet-ai/design";
 
 const meta = {
   title: "Blueprint/Card",
@@ -32,7 +32,7 @@ export const InCutPanel: Story = {
         <Card>
           <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
             <strong>radar#51</strong>
-            <StatusTag status="inProgress">With arbiter</StatusTag>
+            <StageTag stage="with arbiter" />
             <Tag>Claude</Tag>
           </div>
           <div style={{ marginBottom: 8 }}>Slack channel list pages past 1,000 channels</div>

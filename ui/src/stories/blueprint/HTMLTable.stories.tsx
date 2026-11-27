@@ -6,6 +6,12 @@ const meta = {
   title: "Blueprint/HTMLTable",
   component: HTMLTable,
   args: { compact: false, interactive: false, bordered: false, striped: false },
+  argTypes: {
+    compact: { description: "Shorter rows, for lists people scan, such as a milestone's issues." },
+    interactive: { description: "Rows take a hover colour and a pointer, for rows that open something." },
+    bordered: { description: "Lines between every cell." },
+    striped: { description: "Every other row a shade lighter." },
+  },
   render: (args) => (
     <HTMLTable {...args}>
       <thead>

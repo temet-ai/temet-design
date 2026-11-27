@@ -52,8 +52,8 @@
 }
 /* The side columns follow the screen width, so the issue list in the middle keeps the room it needs. */
 @media (max-width: 1299px) {
-  .rd-left { width: 236px; }
-  .rd-right { width: 380px; }
+  .rd-left { width: 256px; }
+  .rd-right { width: 360px; }
 }
 @media (min-width: 1600px) {
   .rd-left { width: 300px; }
@@ -107,20 +107,29 @@
 }
 .rd-group-head .rd-muted { font-weight: 400; font-size: 12px; }
 .rd-agent {
-  padding: 5px 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 4px;
   border-top: 1px solid var(--tm-edge-quiet);
 }
-.rd-agent-l1 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 600;
+.rd-agent-role { flex: none; font-weight: 600; }
+.rd-dim { opacity: 0.45; }
+.rd-agent-where {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--bp-typography-color-muted);
 }
-.rd-agent-l2 { font-size: 12px; color: var(--bp-typography-color-muted); }
 .rd-meter { padding: 3px 4px 6px; }
 .rd-meter-l1 {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 4px;
 }
 
@@ -174,16 +183,18 @@
   .rd-need-act { grid-row: auto; grid-column: 1; justify-content: space-between; margin-top: 4px; }
   .rd-section-progress { width: 100px; }
 }
-.rd-issues { width: 100%; }
+.rd-issues { width: 100%; table-layout: fixed; }
 .rd-issues td,
 .rd-issues th { padding: 6px 8px; font-size: 13px; vertical-align: middle; }
-.rd-title-cell {
-  max-width: 0;
-  width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* One set of column widths for every issue table, so the columns line up between panels. */
+.rd-c-key { width: 76px; }
+.rd-c-stage { width: 120px; }
+.rd-c-agent { width: 124px; }
+.rd-c-updated { width: 88px; }
+/* A title takes up to two lines, then ends in an ellipsis. */
+.rd-title { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.rd-cell-tag { display: flex; align-items: center; gap: 8px; }
+.rd-issues .rd-group-row th { padding-top: 10px; font-weight: 600; }
 
 /* Right column */
 .rd-issue-meta { display: flex; align-items: center; gap: 8px; }

@@ -58,7 +58,7 @@ const meta = {
       />
     );
   },
-  decorators: [(Story) => <div style={{ width: 300, height: 320 }}><Story /></div>],
+  decorators: [(Story) => <div style={{ width: 300 }}><Story /></div>],
 } satisfies Meta<typeof Suggest<Agent>>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -71,6 +71,8 @@ export const Selected: Story = { args: { defaultSelectedItem: {} as Agent } };
 /** Open on load so the list shows in a screenshot. */
 export const Open: Story = {
   args: { popoverProps: { isOpen: true, usePortal: false, minimal: true } },
+  decorators: [(Story) => <div style={{ height: 260 }}><Story /></div>],
+  parameters: { docs: { story: { inline: false, height: "280px" } } },
 };
 
 export const Disabled: Story = { args: { disabled: true } };

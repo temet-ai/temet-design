@@ -21,7 +21,7 @@ const meta = {
     placeholder: "Filter by repository",
     popoverProps: { minimal: true },
   },
-  decorators: [(Story) => <div style={{ width: 420, height: 340 }}><Story /></div>],
+  decorators: [(Story) => <div style={{ width: 420 }}><Story /></div>],
   render: function Render(args) {
     const repositories: Repository[] = [
       { name: "radar", area: "temet" },
@@ -81,5 +81,7 @@ export const Selected: Story = {
 
 /** Open on load so the list shows in a screenshot. */
 export const Open: Story = {
+  decorators: [(Story) => <div style={{ height: 300 }}><Story /></div>],
+  parameters: { docs: { story: { inline: false, height: "320px" } } },
   args: { selectedItems: [{ name: "radar", area: "temet" }], popoverProps: { isOpen: true, usePortal: false, minimal: true } },
 };

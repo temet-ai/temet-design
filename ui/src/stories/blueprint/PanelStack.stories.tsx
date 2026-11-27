@@ -35,7 +35,8 @@ const meta = {
   title: "Blueprint/PanelStack",
   component: PanelStack,
   args: { initialPanel: { title: "radar 0.4", renderPanel: (props: PanelProps<object>) => <Milestone {...props} /> } },
-  decorators: [(Story) => <div style={{ width: 360, height: 240, display: "grid" }}><Story /></div>],
+  decorators: [(Story) => <div style={{ width: 360, height: 170, display: "grid" }}><Story /></div>],
+  parameters: { docs: { story: { inline: false, height: "200px" } } },
 } satisfies Meta<typeof PanelStack>;
 export default meta;
 type Story = StoryObj<typeof meta>;

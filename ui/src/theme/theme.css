@@ -73,6 +73,9 @@
   --bp-intent-warning-hover: var(--bp-palette-orange-4);
   --bp-intent-warning-active: var(--bp-palette-orange-2);
   --bp-intent-warning-foreground: var(--bp-palette-black);
+  /* Blueprint fills a solid warning button with its own variable, lifted 0.18 in lightness from
+     the warning colour (a pale lemon here); it takes the warning colour itself. */
+  --bp6-button-warning-rest: var(--bp-intent-warning-rest);
 
   /* Surfaces. Blueprint computes the dark ones from the blue-grey intent colour with
      oklch(from ...) inside .bp6-dark, so they are set outright here. */

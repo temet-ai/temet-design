@@ -20,8 +20,10 @@ const config: StorybookConfig = {
     backgrounds: false,
     // The component manifest that @storybook/addon-mcp serves to agents.
     componentsManifest: true,
+    // Storybook's "Get started" checklist in the sidebar.
+    sidebarOnboardingChecklist: false,
   },
-  core: { disableTelemetry: true },
+  core: { disableTelemetry: true, disableWhatsNewNotifications: true },
   // Stories import parts from "@temet-ai/design", so each story's code shows the import line an
   // app writes. Vite does not read tsconfig paths; this alias points the name at the source.
   viteFinal: (config) => {

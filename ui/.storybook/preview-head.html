@@ -1,7 +1,70 @@
 <style>
   html, body { background: #14101a; }
-  /* Storybook's docs pages stripe tables in a blue-grey of their own; these are the theme's plum surfaces. */
-  .sbdocs table tr { background-color: #1b1622; }
-  .sbdocs table tr:nth-of-type(2n) { background-color: #241d2d; }
-  .sbdocs table td, .sbdocs table th { border-color: #ffffff24; }
+
+  /* Markdown tables on the docs pages (direct children of the page, never the tables inside a
+     story): the theme's plum surfaces in place of Storybook's blue-grey stripes. */
+  .sbdocs-content > table tr { background-color: #1b1622; }
+  .sbdocs-content > table tr:nth-of-type(2n) { background-color: #241d2d; }
+  .sbdocs-content > table td, .sbdocs-content > table th { border-color: #ffffff24; }
+
+  /* The heading over a component's other stories: a section heading, larger than the story titles. */
+  .sbdocs h2#examples { font-size: 22px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #f7f6f9; border: 0; margin-top: 40px; }
+
+  /* Code in the theme's colours in place of Storybook's stock lavender and green. */
+  .sbdocs .token.keyword, .sbdocs .token.tag, .sbdocs .token.selector { color: #f77cb3 !important; }
+  .sbdocs .token.string, .sbdocs .token.attr-value, .sbdocs .token.number, .sbdocs .token.boolean { color: #8abbff !important; }
+  .sbdocs .token.comment, .sbdocs .token.punctuation, .sbdocs .token.operator { color: #a8a0b4 !important; }
+  .sbdocs .token.function, .sbdocs .token.class-name, .sbdocs .token.property, .sbdocs .token.attr-name, .sbdocs .token.variable, .sbdocs .token.plain-text { color: #f7f6f9 !important; }
+
+  /* Props tables: each prop stacks its name and default, its description across the full width,
+     then its control, so Blueprint's long descriptions take few lines and leave no empty cells
+     beside them. */
+  .docblock-argstable thead tr, .docblock-argstable tbody tr:has(> td:nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "name default" "desc desc" "control control";
+  }
+  .docblock-argstable thead th:nth-child(4) { display: none; }
+  .docblock-argstable :is(th, td):nth-child(1) { grid-area: name; }
+  .docblock-argstable :is(th, td):nth-child(2) { grid-area: desc; }
+  .docblock-argstable :is(th, td):nth-child(3) { grid-area: default; }
+  .docblock-argstable :is(th, td):nth-child(4) { grid-area: control; }
+  .docblock-argstable thead { display: none; }
+  .docblock-argstable thead tr > th, .docblock-argstable tbody tr:has(> td:nth-child(4)) > td {
+    width: auto !important;
+    min-width: 0;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  .docblock-argstable tbody tr:has(> td:nth-child(4)) { background: #1b1622; border-top: 1px solid #ffffff24; }
+  .docblock-argstable tbody td:nth-child(2) { padding-top: 0 !important; padding-bottom: 4px !important; }
+  .docblock-argstable tbody td:nth-child(4) { padding-top: 0 !important; }
+  .docblock-argstable td { overflow-wrap: anywhere; }
+  /* A radio control's options on one line, so the control is no taller than its row. */
+  .docblock-argstable td fieldset:has(> label > input[type="radio"]) { display: flex !important; flex-wrap: wrap; gap: 2px 14px; }
+  /* No pills: Storybook's true/false switch for a boolean prop, squared. */
+  .docblock-argstable label:has(> input[type="checkbox"]), .docblock-argstable label:has(> input[type="checkbox"]) > span { border-radius: 2px !important; }
+
+  /* The loading skeleton, dark. */
+  .sb-preparing-docs, .sb-preparing-story { background-color: #14101a !important; }
+  .sb-preparing-docs .sb-previewBlock, .sb-preparing-docs .sb-argstableBlock-head, .sb-preparing-docs .sb-argstableBlock-body,
+  .sb-preparing-docs .sb-argstableBlock-body tr, .sb-preparing-docs .sb-argstableBlock-body td { background-color: #1b1622 !important; border-color: #ffffff24 !important; box-shadow: none !important; }
+  .sb-preparing-docs .sb-previewBlock_header, .sb-preparing-docs .sb-previewBlock_body { background-color: #1b1622 !important; border-color: #ffffff24 !important; }
+
+  @media (max-width: 600px) {
+    .sbdocs code, .sbdocs pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+    /* Markdown tables stack: each row's first cell, then the rest indented and muted. */
+    .sbdocs-content > table thead { display: none; }
+    .sbdocs-content > table, .sbdocs-content > table tbody, .sbdocs-content > table tr, .sbdocs-content > table td { display: block; width: auto; }
+    .sbdocs-content > table td { border: 0 !important; }
+    .sbdocs-content > table tr { border-top: 1px solid #ffffff24; padding: 6px 0; }
+    .sbdocs-content > table td + td { padding-top: 0; padding-left: 28px; font-size: 13px; color: #a8a0b4; }
+    /* Props tables stack: each prop's name over its description; Default and Control are left out. */
+    .docblock-argstable { table-layout: auto; }
+    .docblock-argstable thead, .docblock-argstable td:nth-child(3), .docblock-argstable td:nth-child(4) { display: none; }
+    .docblock-argstable, .docblock-argstable tbody, .docblock-argstable tr, .docblock-argstable td { display: block; width: auto !important; }
+    .docblock-argstable td:first-child { padding-bottom: 0 !important; }
+    .docblock-argstable td:first-child, .docblock-argstable td:nth-child(2) { border-left: 0 !important; padding-left: 16px !important; }
+  }
 </style>

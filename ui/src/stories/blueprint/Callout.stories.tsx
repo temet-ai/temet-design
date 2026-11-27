@@ -13,7 +13,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** The warning callout is outlined, not filled. */
+/** Each intent. The warning callout has a yellow outline and no fill. */
 export const Intents: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

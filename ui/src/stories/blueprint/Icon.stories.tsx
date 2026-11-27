@@ -8,6 +8,7 @@ const meta = {
   argTypes: {
     intent: { control: "inline-radio", options: ["none", "primary", "success", "warning", "danger"] },
     size: { control: "inline-radio", options: [16, 20] },
+    icon: { control: "text", description: "The icon's name, such as git-merge; prefer the icon components from @blueprintjs/icons." },
   },
 } satisfies Meta<typeof Icon>;
 export default meta;

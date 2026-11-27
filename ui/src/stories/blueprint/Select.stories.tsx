@@ -73,7 +73,8 @@ export const Default: Story = {};
 /** Open on load so the list shows in a screenshot. */
 export const Open: Story = {
   args: { popoverProps: { isOpen: true, usePortal: false, minimal: true } },
-  decorators: [(Story) => <div style={{ height: 340 }}><Story /></div>],
+  decorators: [(Story) => <div style={{ height: 300 }}><Story /></div>],
+  parameters: { docs: { story: { inline: false, height: "320px" } } },
 };
 
 export const NotFilterable: Story = { args: { filterable: false } };

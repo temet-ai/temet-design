@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CutPanel, HTMLTable, Section, SectionCard, StatusTag } from "@temet-ai/design";
+import { CutPanel, HTMLTable, ProgressBar, Section, SectionCard } from "@temet-ai/design";
 
 const meta = {
   title: "temet/CutPanel",
   component: CutPanel,
-  args: { padded: true, attention: false, buildUp: false, style: { maxWidth: 520 } },
+  args: { padded: true, attention: false, buildUp: false },
+  decorators: [(Story) => <div style={{ maxWidth: 520 }}><Story /></div>],
 } satisfies Meta<typeof CutPanel>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -33,12 +34,12 @@ export const WithSection: Story = {
                 { name: "mac", used: 2, slots: 2 },
               ].map((m) => (
                 <tr key={m.name}>
-                  <td>{m.name}</td>
-                  <td>
+                  <td style={{ verticalAlign: "middle" }}>{m.name}</td>
+                  <td style={{ verticalAlign: "middle" }}>
                     {m.used} / {m.slots} slots
                   </td>
-                  <td style={{ textAlign: "right" }}>
-                    <StatusTag status={m.used === m.slots ? "blocked" : "running"}>{m.used === m.slots ? "Full" : "Free slots"}</StatusTag>
+                  <td style={{ width: 160, verticalAlign: "middle" }}>
+                    <ProgressBar intent="primary" value={m.used / m.slots} stripes={false} animate={false} aria-label={`${m.name} slots in use`} />
                   </td>
                 </tr>
               ))}

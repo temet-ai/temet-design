@@ -22,7 +22,11 @@ export const Default: Story = {};
 export const WithShortcuts: Story = {
   args: {
     shortcuts: [
+      { label: "Today", date: new Date(2026, 10, 27) },
+      { label: "Tomorrow", date: new Date(2026, 10, 28) },
+      { label: "In a week", date: new Date(2026, 11, 4) },
       { label: "radar 0.4 due", date: new Date(2026, 11, 12) },
+      { label: "End of the year", date: new Date(2026, 11, 31) },
       { label: "radar 0.5 due", date: new Date(2027, 0, 16) },
     ],
   },

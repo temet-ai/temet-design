@@ -7,6 +7,7 @@
 }
 .tm-docs-swatch {
   display: grid;
+  align-content: start;
   gap: 2px;
   font-size: 12px;
   color: var(--bp-typography-color-default-rest);

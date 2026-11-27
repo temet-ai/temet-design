@@ -5,7 +5,10 @@ const meta = {
   title: "temet/StatusTag",
   component: StatusTag,
   args: { status: "running" },
-  argTypes: { status: { control: "select", options: STATUS_NAMES } },
+  argTypes: {
+    status: { control: "select", options: STATUS_NAMES },
+    children: { control: "text", table: { type: { summary: "ReactNode" } } },
+  },
 } satisfies Meta<typeof StatusTag>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -41,7 +44,7 @@ export const OwnWord: Story = {
 /** Agents with their status, as in temet-work's side bar. */
 export const AgentList: Story = {
   render: () => (
-    <div style={{ display: "grid", gap: 6, width: 260 }}>
+    <div style={{ display: "grid", gap: 6, width: "100%", maxWidth: 320, boxSizing: "border-box" }}>
       {[
         { role: "refiner", runtime: "Claude · opus · omit", status: "idle" as const },
         { role: "author", runtime: "Claude · sonnet · omit", status: "running" as const },

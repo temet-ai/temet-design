@@ -7,3 +7,5 @@ export { TableRow, type TableRowProps } from "./TableRow";
 export { AttentionButton, AttentionText, type AttentionButtonProps, type AttentionTextProps } from "./Attention";
 export { Disclosure, type DisclosureProps } from "./Disclosure";
 export { Section, type SectionProps } from "./Section";
+export { StageTag, type StageTagProps } from "./StageTag";
+export { STAGES, STAGE_NAMES, type StageName } from "./stages";

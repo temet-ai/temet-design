@@ -1,0 +1,85 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Swatches } from "../../docs/Swatches";
+import "./herdr.css";
+
+<Meta title="Herdr/Colours" />
+
+# Herdr colours
+
+Herdr's `graphite` theme with the five overrides from Herdr's `settings.json`: accent, text on
+accent, focus ring, selection and done. Values as Herdr's mods read them on 27 Nov 2026.
+
+<div className="hd-theme" style={{ background: "var(--hd-chrome)", padding: 16 }}>
+
+## Surfaces and text
+
+<Swatches
+  columns={6}
+  colours={[
+    ["--hd-chrome", "Sidebar, tab bar, status bar"],
+    ["--hd-canvas", "Window background"],
+    ["--hd-surface", "Terminal and panel"],
+    ["--hd-raised", "Buttons, a peeked sub-agent"],
+    ["--hd-popover", "Menus and tooltips"],
+    ["--hd-fg", "Shown or focused text"],
+    ["--hd-muted", "Text not shown or focused"],
+    ["--hd-dim", "Labels, times, the Spaces header"],
+    ["--hd-border", "Card and pane borders, dividers"],
+    ["--hd-input", "Sub-agent tree lines"],
+    ["--hd-hover", "Hover on rows, headings, buttons"],
+    ["--hd-selected", "The shown space's rail cell"],
+  ]}
+/>
+
+## Accent
+
+<Swatches
+  columns={4}
+  colours={[
+    ["--hd-accent", "Keyboard edge, drop line, branch, model chip (override)"],
+    ["--hd-accent-fg", "Text on accent (override)"],
+    ["--hd-ring", "Focus ring (override)"],
+    ["--hd-selection", "Text selection (override)"],
+  ]}
+/>
+
+## States
+
+<Swatches
+  columns={4}
+  colours={[
+    ["--hd-working", "Spinner"],
+    ["--hd-blocked", "Needs you, login, errors"],
+    ["--hd-done", "Done dot (override)"],
+    ["--hd-idle", "Idle ring"],
+  ]}
+/>
+
+## Git and paths
+
+<Swatches
+  columns={3}
+  colours={[
+    ["--hd-ansi2", "Connected dot, branch ahead"],
+    ["--hd-ansi1", "Branch behind"],
+    ["--hd-ansi4", "Folder path"],
+  ]}
+/>
+
+## Project colours
+
+Raster gives each space one of six fixed colours, the least used going to a new space.
+
+<Swatches
+  columns={6}
+  colours={[
+    ["--hd-p6", "ansi6 slot"],
+    ["--hd-p3", "ansi3 slot"],
+    ["--hd-p4", "ansi4 slot"],
+    ["--hd-p5", "ansi5 slot"],
+    ["--hd-p2", "ansi2 slot"],
+    ["--hd-p1", "ansi1 slot"],
+  ]}
+/>
+
+</div>
