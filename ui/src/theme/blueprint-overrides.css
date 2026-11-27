@@ -156,6 +156,23 @@ table.bp6-html-table,
   font-size: var(--tm-text-body);
 }
 
+/* Blueprint's headings run from 36 px down to 14 px, so an H1 or H2 shouts over 13 px text. Each
+   level takes a size from temet's heading scale instead: H1 the page title, H2 and H3 a pane
+   title, H4 to H6 a section title. Beats `.bp6-running-text h1` to `h6` and `h1.bp6-heading` to
+   `h6.bp6-heading` { font-size: 36px, 28px, 22px, 18px, 16px, 14px; line-height }. */
+.bp6-running-text h1, h1.bp6-heading { font-size: var(--tm-text-page); line-height: var(--bp-typography-line-height-default); }
+.bp6-running-text h2, h2.bp6-heading,
+.bp6-running-text h3, h3.bp6-heading { font-size: var(--tm-text-pane); line-height: var(--bp-typography-line-height-default); }
+.bp6-running-text h4, h4.bp6-heading,
+.bp6-running-text h5, h5.bp6-heading,
+.bp6-running-text h6, h6.bp6-heading { font-size: var(--tm-text-section); line-height: var(--bp-typography-line-height-default); }
+
+/* Blueprint sets no font on a text area, so it shows the browser's monospace beside the sans of
+   every other input. Beats the user agent's `textarea { font-family: monospace }`. */
+textarea.bp6-input {
+  font-family: var(--bp-typography-family-default);
+}
+
 /* ===== Progress ===== */
 
 /* The empty track is half-transparent black, which vanishes on the plum surfaces; a 0 % bar
@@ -215,6 +232,14 @@ table.bp6-html-table,
   background-color: var(--tm-backdrop);
 }
 
+/* An overlay moves focus to its start focus trap, an empty div as wide as the overlay, when it
+   opens. Its focus ring is a coloured bar across the page that marks no control. Beats `:focus
+   { outline: ... solid 2px }` for the two trap divs only; every control keeps its ring. */
+.bp6-overlay-start-focus-trap:focus,
+.bp6-overlay-end-focus-trap:focus {
+  outline: none;
+}
+
 /* ===== Table (@blueprintjs/table) ===== */
 
 /* Under the last row Blueprint's table shows its container colour, a lighter block than the cells.
@@ -226,6 +251,17 @@ table.bp6-html-table,
 .bp6-dark .bp6-table-container,
 .bp6-dark .bp6-table-quadrant {
   background-color: var(--tm-surface-panel);
+}
+
+/* ===== Segmented control ===== */
+
+/* An option that is not selected is muted, as Blueprint draws it in its light theme. With
+   intent="primary" in the dark theme, Blueprint's `.bp6-dark .bp6-button.bp6-minimal.bp6-intent-primary
+   { color: color-mix(in oklch, var(--bp-intent-primary-rest) 51%, var(--bp-palette-white)) }` beats
+   its own `.bp6-segmented-control > .bp6-button.bp6-minimal { color: muted }`, so every option reads
+   as selected. This restores the muted colour in the dark theme. */
+.bp6-dark .bp6-segmented-control > .bp6-button.bp6-minimal {
+  color: var(--bp-typography-color-muted);
 }
 
 /* ===== Selected rows ===== */
