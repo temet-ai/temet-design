@@ -29,7 +29,6 @@ export {
   // Tags and keys
   CompoundTag,
   // Navigation
-  Tabs,
   Tab,
   TabPanel,
   Navbar,

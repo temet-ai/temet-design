@@ -12,6 +12,8 @@ import {
   Dialog as BpDialog,
   Drawer as BpDrawer,
   Tooltip as BpTooltip,
+  Tabs as BpTabs,
+  type TabsProps,
   type AlertProps,
   type CollapseProps,
   type DialogProps,
@@ -32,8 +34,30 @@ import {
   type PopoverNextProps,
 } from "@blueprintjs/core";
 import { Table as BpTable, type TableProps as BpTableProps } from "@blueprintjs/table";
-import type { PropsWithChildren } from "react";
+import { useEffect, useRef, type PropsWithChildren } from "react";
 import { wait } from "./motion/motion";
+
+/**
+ * A row of tabs over panels that share one place, such as an issue's Plan, Pull request, Review
+ * and Decisions. The line under the selected tab is placed again once the theme's fonts have
+ * loaded, so it matches the tab's width.
+ */
+export function Tabs(props: TabsProps) {
+  // Blueprint measures the selected tab when it mounts and only again when the selection changes.
+  // When the theme's web fonts arrive later the tab widens, so it measures once more then.
+  const ref = useRef<BpTabs>(null);
+  useEffect(() => {
+    let live = true;
+    void document.fonts?.ready.then(() => {
+      const tabs = ref.current as unknown as { moveSelectionIndicator?: (animate: boolean) => void } | null;
+      if (live) tabs?.moveSelectionIndicator?.(false);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return <BpTabs {...props} ref={ref} />;
+}
 
 // Blueprint's overlays and Collapse wait a fixed time in JavaScript before they unmount their
 // content (300 ms for overlays and popovers, 200 ms for Collapse). These wrappers pass the time
