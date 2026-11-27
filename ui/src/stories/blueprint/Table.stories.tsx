@@ -7,7 +7,7 @@ const meta = {
   // Row numbers carry nothing for issues, so the stories start without them; WithoutRowHeader
   // keeps its name for links that point at it.
   args: { numRows: 6, columnWidths: [90, 380, 110, 140, 100], enableRowHeader: false },
-  decorators: [(Story) => <HotkeysProvider><div style={{ width: 860, height: 150 }}><Story /></div></HotkeysProvider>],
+  decorators: [(Story) => <HotkeysProvider><div style={{ width: 860, height: "fit-content" }}><Story /></div></HotkeysProvider>],
   render: (args) => {
     const issues = [
       ["radar#44", "Signing in from radar stores a user token that outlives a restart", "in review", "reviewer · Codex", "4 min ago"],

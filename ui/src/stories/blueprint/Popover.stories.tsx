@@ -37,7 +37,7 @@ export const Hover: Story = {
   args: { interactionKind: "hover" },
   render: (args) => (
     <div style={{ padding: 24, minHeight: 120 }}>
-      <Popover {...args} content={<div style={{ padding: 12, width: 220 }}>Reviewer, Codex, round 2. 1 point open.</div>}>
+      <Popover {...args} content={<div style={{ padding: "var(--tm-space-5)", width: "var(--tm-col-left)" }}>Reviewer, Codex, round 2. 1 point open.</div>}>
         <Button variant="outlined" text="radar#44" />
       </Popover>
     </div>
