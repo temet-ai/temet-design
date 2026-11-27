@@ -1,6 +1,6 @@
 {
-  "commit": "c362b898141418b28595da55f85d3f5af116079a",
-  "storybook": "http://127.0.0.1:6216",
+  "commit": "437eed2ee40a8fc40b740b072f4b3a17bb748f6c",
+  "storybook": "http://127.0.0.1:6106",
   "parts": [
     {
       "id": "temet-appshell",
@@ -15615,6 +15615,66 @@
               "offset": 0
             }
           }
+        },
+        "tm-cut-body tm-issue-quiet": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 48.7,
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 48.7,
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
         }
       },
       "IssueTable": {
@@ -17163,6 +17223,66 @@
                 "color": "#d41b6fff"
               }
             ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-cut-body tm-issue-quiet": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 56.7,
+            "padding": [
+              20,
+              20,
+              20,
+              20
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 56.7,
+            "padding": [
+              20,
+              20,
+              20,
+              20
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
             "outline": {
               "width": 0,
               "color": null,
@@ -34874,6 +34994,66 @@
               "offset": 0
             }
           }
+        },
+        "tm-cut-body tm-issue-quiet": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 48.7,
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 48.7,
+            "padding": [
+              16,
+              16,
+              16,
+              16
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
         }
       },
       "IssueTable": {
@@ -36422,6 +36602,66 @@
                 "color": "#d41b6fff"
               }
             ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-cut-body tm-issue-quiet": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 56.7,
+            "padding": [
+              20,
+              20,
+              20,
+              20
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 56.7,
+            "padding": [
+              20,
+              20,
+              20,
+              20
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
             "outline": {
               "width": 0,
               "color": null,
