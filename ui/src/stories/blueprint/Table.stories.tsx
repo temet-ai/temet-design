@@ -7,7 +7,7 @@ const meta = {
   // Row numbers carry nothing for issues, so the stories start without them; WithoutRowHeader
   // keeps its name for links that point at it.
   args: { numRows: 6, columnWidths: [90, 380, 110, 140, 100], enableRowHeader: false },
-  decorators: [(Story) => <HotkeysProvider><div style={{ width: 860, height: "fit-content" }}><Story /></div></HotkeysProvider>],
+  decorators: [(Story) => <HotkeysProvider><div style={{ width: "fit-content", height: "fit-content" }}><Story /></div></HotkeysProvider>],
   render: (args) => {
     const issues = [
       ["radar#44", "Signing in from radar stores a user token that outlives a restart", "in review", "reviewer · Codex", "4 min ago"],
@@ -21,7 +21,7 @@ const meta = {
     return (
       <Table {...args}>
         {names.map((name, c) => (
-          <Column key={name} name={name} cellRenderer={(row) => <Cell>{issues[row][c]}</Cell>} />
+          <Column key={name} name={name} cellRenderer={(row) => <Cell className={c === 0 ? "tm-mono" : undefined}>{issues[row][c]}</Cell>} />
         ))}
       </Table>
     );

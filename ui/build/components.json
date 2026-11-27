@@ -1,6 +1,6 @@
 {
-  "commit": "437eed2ee40a8fc40b740b072f4b3a17bb748f6c",
-  "storybook": "http://127.0.0.1:6106",
+  "commit": "c04f84a8fe6085f19827cd855bf32c639c2dc004",
+  "storybook": "http://127.0.0.1:6216",
   "parts": [
     {
       "id": "temet-appshell",
@@ -6092,12 +6092,12 @@
             "fontWeight": 400,
             "shadow": [
               {
-                "inset": false,
+                "inset": true,
                 "x": 0,
                 "y": 0,
                 "blur": 0,
                 "spread": 1,
-                "color": "#ffffff2e"
+                "color": "#d41b6fff"
               }
             ],
             "outline": {
@@ -6132,12 +6132,12 @@
             "fontWeight": 400,
             "shadow": [
               {
-                "inset": false,
+                "inset": true,
                 "x": 0,
                 "y": 0,
                 "blur": 0,
                 "spread": 1,
-                "color": "#ffffff2e"
+                "color": "#2d72d2ff"
               }
             ],
             "outline": {
@@ -6172,12 +6172,12 @@
             "fontWeight": 400,
             "shadow": [
               {
-                "inset": false,
+                "inset": true,
                 "x": 0,
                 "y": 0,
                 "blur": 0,
                 "spread": 1,
-                "color": "#ffffff2e"
+                "color": "#dcbb2aff"
               }
             ],
             "outline": {
@@ -6212,12 +6212,12 @@
             "fontWeight": 400,
             "shadow": [
               {
-                "inset": false,
+                "inset": true,
                 "x": 0,
                 "y": 0,
                 "blur": 0,
                 "spread": 1,
-                "color": "#ffffff2e"
+                "color": "#cd4246ff"
               }
             ],
             "outline": {
@@ -8813,7 +8813,7 @@
         "tm-cut-body tm-section-title": {
           "rest": {
             "background": "#00000000",
-            "text": "#f7f6f9ff",
+            "text": "#a8a0b4ff",
             "border": {
               "width": [
                 0,
@@ -8842,7 +8842,7 @@
           },
           "hover": {
             "background": "#00000000",
-            "text": "#f7f6f9ff",
+            "text": "#a8a0b4ff",
             "border": {
               "width": [
                 0,
@@ -24771,7 +24771,7 @@
         },
         "intent-primary": {
           "rest": {
-            "background": "#d41b6f1a",
+            "background": "#00000000",
             "text": "#b5155cff",
             "border": {
               "width": [
@@ -24792,7 +24792,16 @@
             ],
             "fontSize": 13,
             "fontWeight": 400,
-            "shadow": [],
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#b5155cff"
+              }
+            ],
             "outline": {
               "width": 0,
               "color": null,
@@ -24802,7 +24811,7 @@
         },
         "intent-success": {
           "rest": {
-            "background": "#2d72d21a",
+            "background": "#00000000",
             "text": "#215db0ff",
             "border": {
               "width": [
@@ -24823,7 +24832,16 @@
             ],
             "fontSize": 13,
             "fontWeight": 400,
-            "shadow": [],
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#215db0ff"
+              }
+            ],
             "outline": {
               "width": 0,
               "color": null,
@@ -24873,7 +24891,7 @@
         },
         "intent-danger": {
           "rest": {
-            "background": "#cd42461a",
+            "background": "#00000000",
             "text": "#ac2f33ff",
             "border": {
               "width": [
@@ -24894,7 +24912,16 @@
             ],
             "fontSize": 13,
             "fontWeight": 400,
-            "shadow": [],
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#ac2f33ff"
+              }
+            ],
             "outline": {
               "width": 0,
               "color": null,

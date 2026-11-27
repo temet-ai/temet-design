@@ -18,17 +18,17 @@ export const Default: Story = {};
 
 export const BuildSlots: Story = {
   render: (args) => (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--tm-space-5)", width: "var(--tm-col-left)" }}>
       <div>
-        <div>omit: 3 of 4 slots</div>
+        <div style={{ display: "flex", justifyContent: "space-between" }}><span>omit</span><span>3 / 4 slots</span></div>
         <ProgressBar {...args} value={0.75} intent="primary" />
       </div>
       <div>
-        <div>deus: 1 of 2 slots</div>
+        <div style={{ display: "flex", justifyContent: "space-between" }}><span>deus</span><span>1 / 2 slots</span></div>
         <ProgressBar {...args} value={0.5} intent="primary" />
       </div>
       <div>
-        <div>mac: 2 of 2 slots</div>
+        <div style={{ display: "flex", justifyContent: "space-between" }}><span>mac</span><span>2 / 2 slots</span></div>
         <ProgressBar {...args} value={1} intent="primary" />
       </div>
     </div>
@@ -37,18 +37,14 @@ export const BuildSlots: Story = {
 
 export const AccountLimits: Story = {
   render: (args) => (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--tm-space-5)", width: "var(--tm-col-left)" }}>
       <div>
-        <div>Claude, 5 hours: 62% used, resets 14:20</div>
-        <ProgressBar {...args} value={0.62} />
+        <div style={{ display: "flex", justifyContent: "space-between" }}><span>Claude 5 h</span><span>62% · resets 14:20</span></div>
+        <ProgressBar {...args} value={0.62} intent="primary" />
       </div>
       <div>
-        <div>Claude, 7 days: 41% used, resets Mon 09:00</div>
-        <ProgressBar {...args} value={0.41} />
-      </div>
-      <div>
-        <div>Codex, 5 hours: 18% used, resets 15:05</div>
-        <ProgressBar {...args} value={0.18} />
+        <div style={{ display: "flex", justifyContent: "space-between" }}><span>Claude 7 d</span><span>41% · resets Mon 09:00</span></div>
+        <ProgressBar {...args} value={0.41} intent="primary" />
       </div>
     </div>
   ),

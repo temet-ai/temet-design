@@ -21,7 +21,6 @@ export const Default: Story = {};
 /** The primary button takes the accent fill. One primary action per view. */
 export const Primary: Story = { args: { intent: "primary", icon: <GitMerge />, text: "Merge" } };
 
-/** Solid, outlined and minimal, from loudest to quietest. */
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: 8 }}>

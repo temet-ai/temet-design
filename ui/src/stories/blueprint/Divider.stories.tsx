@@ -5,11 +5,12 @@ const meta = {
   title: "Blueprint/Divider",
   component: Divider,
   render: (args) => (
-    <div style={{ display: "flex", alignItems: "center", gap: 4, height: 32 }}>
+    // In a row the divider has no height of its own; stretching it draws it as a line.
+    <div style={{ display: "flex", alignItems: "center", gap: "var(--tm-space-2)" }}>
       <Button variant="minimal" text="Plan" />
-      <Divider {...args} />
+      <Divider {...args} style={{ alignSelf: "stretch" }} />
       <Button variant="minimal" text="Pull request" />
-      <Divider {...args} />
+      <Divider {...args} style={{ alignSelf: "stretch" }} />
       <Button variant="minimal" text="Review" />
     </div>
   ),
