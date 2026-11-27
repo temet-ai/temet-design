@@ -387,6 +387,10 @@
   font-weight: var(--bp-typography-weight-default);
   color: var(--bp-typography-color-muted);
 }
+/* The "No agents" row has no title, so its text starts on the same line as the rows' text. */
+.tm-groups-empty .tm-row-title {
+  display: none;
+}
 
 /* ===== TopBar ===== */
 /* The first column and its gap add up to the left column's width less the bar's side padding, so

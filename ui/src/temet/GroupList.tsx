@@ -54,7 +54,7 @@ export function GroupList({ title = "Groups", level = 2, groups, ...rest }: Grou
             <span className="tm-groups-name">{group.name}</span>
             {group.note != null && <small className="tm-groups-note">{group.note}</small>}
           </Name>
-          {group.agents.length === 0 && <ListRow compact title="" meta="No agents" />}
+          {group.agents.length === 0 && <ListRow className="tm-groups-empty" compact title="" meta="No agents" />}
           {group.agents.map((agent) => (
             <ListRow
               key={agent.id}
