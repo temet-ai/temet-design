@@ -1,0 +1,9 @@
+{
+  "name": "temet-design",
+  "version": "0.1.1",
+  "description": "The temet design system for coding agents: Storybook's docs tools for @temet-ai/design, the build-ui and review-ui skills served over MCP, and a ui-builder agent",
+  "author": { "name": "temet-ai" },
+  "homepage": "https://github.com/temet-ai/temet-design",
+  "repository": "https://github.com/temet-ai/temet-design",
+  "keywords": ["design-system", "storybook", "blueprint", "mcp"]
+}

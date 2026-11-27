@@ -1,0 +1,5 @@
+#!/bin/sh
+# Starts the design system's Storybook (ui/, port 6106) detached if it is not answering, and waits
+# until its MCP endpoint answers. It keeps running after this script and its session end.
+here=$(cd "$(dirname "$0")/.." && pwd)
+TEMET_DESIGN_UI=${TEMET_DESIGN_UI:-$here/ui} exec node "$here/plugins/temet-design/server/temet-design-mcp.mjs" start-storybook

@@ -1,0 +1,15 @@
+{
+  "name": "temet-design-mcp",
+  "private": true,
+  "type": "module",
+  "description": "Stdio MCP server for the temet design system: Storybook's docs tools plus temet's skills",
+  "scripts": {
+    "build": "esbuild src/server.mjs --bundle --platform=node --format=esm --target=node20 --outfile=temet-design-mcp.mjs --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

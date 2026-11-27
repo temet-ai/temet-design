@@ -1,0 +1,12 @@
+{
+  "name": "temet-design",
+  "interface": { "displayName": "temet design" },
+  "plugins": [
+    {
+      "name": "temet-design",
+      "source": { "source": "local", "path": "./plugins/temet-design" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "temet-design",
+  "owner": {
+    "name": "temet-ai"
+  },
+  "plugins": [
+    {
+      "name": "temet-design",
+      "source": "./plugins/temet-design",
+      "description": "Storybook's docs tools for @temet-ai/design, the build-ui and review-ui skills over MCP, and a ui-builder agent"
+    }
+  ],
+  "description": "The temet design system for coding agents"
+}

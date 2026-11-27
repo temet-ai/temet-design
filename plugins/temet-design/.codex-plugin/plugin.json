@@ -1,0 +1,17 @@
+{
+  "name": "temet-design",
+  "version": "0.1.1",
+  "description": "The temet design system for coding agents: Storybook's docs tools for @temet-ai/design and the build-ui and review-ui skills",
+  "author": { "name": "temet-ai" },
+  "homepage": "https://github.com/temet-ai/temet-design",
+  "repository": "https://github.com/temet-ai/temet-design",
+  "keywords": ["design-system", "storybook", "blueprint", "mcp"],
+  "interface": {
+    "displayName": "temet design system",
+    "shortDescription": "Build UI from @temet-ai/design's documented parts",
+    "category": "Developer Tools",
+    "defaultPrompt": ["Use build-ui to build this screen from @temet-ai/design's parts."]
+  },
+  "skills": "./mcp-skills/",
+  "mcpServers": "./codex.mcp.json"
+}

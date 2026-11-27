@@ -56,37 +56,40 @@ Check a change with `npm run typecheck`, then look at the story in Storybook at 
 ## Storybook over MCP
 
 `npm run storybook` also serves this package's components, props, stories and docs pages to
-coding agents, at `http://127.0.0.1:6106/mcp` (`@storybook/addon-mcp` 10.6.9, on tmcp 1.20.1). Agents in the apps that use `@temet-ai/design` look parts up there before they write
-markup.
+coding agents, at `http://127.0.0.1:6106/mcp` (`@storybook/addon-mcp` 10.6.9, on tmcp 1.20.1).
+Agents in the apps that use `@temet-ai/design` reach it through the `temet-design` plugin in
+`../plugins/temet-design/`, which holds:
+
+- a stdio MCP server, `temet-design`, with the three lookup tools (`docs-list`, `docs-show`,
+  `docs-show-story`) passed through to this Storybook, and the skills `build-ui` and `review-ui`
+  served over the MCP Skills extension;
+- the agent `ui-builder` (Claude Code only);
+- the same two skills as plugin skills, for Codex, which can't take skills over MCP.
+
+When Storybook isn't running, the server starts it detached and waits for it. It needs the path to
+this folder in `~/.config/temet-design/config.json` (`{"ui": "<checkout>/ui"}`).
+`../bin/storybook-up` does the same by hand.
 
 ### Connecting from another project
 
-Claude Code: add the server to the project's `.mcp.json`, from the project's root:
+Claude Code, once per machine, then in each checkout that should have it:
 
 ```bash
-claude mcp add --transport http --scope project temet-design http://127.0.0.1:6106/mcp --header "X-MCP-Toolsets: docs"
+claude plugin marketplace add <path of a temet-design checkout>
+claude plugin install temet-design@temet-design --scope local
 ```
 
-`--header` must come after the URL, or it takes the server's name as a header. Each person
-approves a project server once, in an interactive `claude` session.
+Codex, once per machine (Codex plugins apply to every project):
 
-Codex: add it to `~/.codex/config.toml`:
-
-```toml
-[mcp_servers.temet-design]
-url = "http://127.0.0.1:6106/mcp"
-http_headers = { "X-MCP-Toolsets" = "docs" }
+```bash
+codex plugin marketplace add <path of a temet-design checkout>
+codex plugin add temet-design@temet-design
 ```
 
-The header limits the server to its three lookup tools, `docs-list`, `docs-show` and
-`docs-show-story`, and to the instructions for them. Without it the server also offers the
-story-writing and preview tools, which are for work in this folder.
-
-Claude Code 2.1.332 connects with the MCP 2026-07-28 form (no session); Codex 0.172.0 uses the
-older initialize handshake.
-
-When Storybook is not running, the session starts without the server and its tools, and the
-agent carries on without them; start it with `cd ui && npm run storybook`.
+A running session loads the plugin only after a restart. Claude Code 2.1.332 connects with the MCP
+2026-07-28 form and loads the skills as `plugin_temet-design_temet-design:build-ui`; MCP skills
+don't load in `claude -p`, where the agent's own steps apply. Codex 0.172.0 connects with the
+2025-06-18 handshake and reads the skills from the plugin's folder.
 
 ### What an agent gets
 
