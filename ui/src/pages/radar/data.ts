@@ -68,10 +68,10 @@ type Milestone = { name: string; due: string; done: number; total: number; issue
 
 // The selected project: radar. Milestones, and issues in them, each at a stage.
 export const project: { id: string; name: string; tracker: string; codeHost: string; milestones: Milestone[] } = {
-  id: "radar", name: "radar", tracker: "GitHub temet-ai/radar", codeHost: "github.com/temet-ai/radar",
+  id: "radar", name: "radar", tracker: "github.com/temet-ai/radar/issues", codeHost: "github.com/temet-ai/radar",
   milestones: [
     {
-      name: "radar 0.4", due: "12 Dec", done: 7, total: 12,
+      name: "radar 0.4", due: "12 Dec", done: 1, total: 5,
       issues: [
         { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review", group: "radar slack", agent: "reviewer · Codex", updated: "4 min ago", round: 2 },
         { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter", group: "radar slack", agent: "arbiter · Claude", updated: "11 min ago", round: 3 },
@@ -81,7 +81,7 @@ export const project: { id: string; name: string; tracker: string; codeHost: str
       ],
     },
     {
-      name: "radar 0.5", due: "16 Jan", done: 0, total: 6,
+      name: "radar 0.5", due: "16 Jan", done: 0, total: 2,
       issues: [
         { key: "radar#55", title: "Search messages across every connected workspace", stage: "working", group: "radar slack", agent: "author · Claude", updated: "1 min ago", round: 0 },
         { key: "radar#58", title: "Mouse selection copies over OSC 52 inside tmux", stage: "in review", group: "radar terminal", agent: "reviewer · Codex", updated: "8 min ago", round: 2 },
@@ -102,7 +102,7 @@ export const issue: {
     merge: "squash after CI and one approval",
     checks: [
       { doneWhen: "Signing in stores a user token in the system keyring", provenBy: "cargo nextest run -p radar-slack sign_in", status: "passed" },
-      { doneWhen: "The token is read back after radar restarts", provenBy: "restart radar, open #general", status: "running" },
+      { doneWhen: "The token is read back after radar restarts", provenBy: "cargo nextest run -p radar-slack token_survives_restart", status: "running" },
       { doneWhen: "A revoked token sends the user back to sign-in", provenBy: "cargo nextest run -p radar-slack revoked", status: "waiting" },
     ],
   },
@@ -145,7 +145,7 @@ export const plans: Record<string, IssuePlan> = {
     merge: "squash after CI and one approval",
     checks: [
       { doneWhen: "Each channel in the side bar shows its unread count", provenBy: "cargo nextest run -p radar-ui unread_counts", status: "waiting" },
-      { doneWhen: "Reading a channel clears its count", provenBy: "open #general, then check the side bar", status: "waiting" },
+      { doneWhen: "Reading a channel clears its count", provenBy: "cargo nextest run -p radar-ui read_clears_count", status: "waiting" },
       { doneWhen: "Muted channels show no count", provenBy: "cargo nextest run -p radar-ui muted", status: "waiting" },
     ],
   },
