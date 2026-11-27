@@ -30,6 +30,11 @@ export const MediumCost: Story = {
   args: { issue: "radar#44", took: "Refuse to store the token when the keyring is locked", cost: "medium", overturnBefore: "round 2 closes" },
 };
 
+/** Without onOverturn the row only states the decision and its deadline. */
+export const ReadOnly: Story = {
+  args: { onOverturn: undefined },
+};
+
 /** Once overturned, the deadline and the button give way to the note. */
 export const Overturned: Story = {
   args: { overturned: "Overturned just now" },

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { IssuePane } from "@temet-ai/design";
+import { AppShell, GroupList, IssuePane, IssueTable, MeterList, MilestonePanel, NeedsYou } from "@temet-ai/design";
 
 const meta = {
   title: "temet/IssuePane",
@@ -48,7 +48,8 @@ const meta = {
       },
     ],
   },
-  decorators: [(Story) => <div style={{ maxWidth: "var(--tm-col-right)" }}><Story /></div>],
+  // The pane takes the side column's width, except in the full-screen story, where AppShell sets it.
+  decorators: [(Story, { parameters }) => <div style={parameters.layout === "fullscreen" ? undefined : { maxWidth: "var(--tm-col-right)" }}><Story /></div>],
 } satisfies Meta<typeof IssuePane>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -65,6 +66,65 @@ export const PullRequest: Story = {
 
 export const Review: Story = {
   args: { defaultTab: "review" },
+};
+
+export const NoDecisions: Story = {
+  args: { decisions: [] },
+};
+
+/** The work composites in AppShell: what needs the person and a milestone's issues in the middle, the selected issue at the side. */
+export const InTheShell: Story = {
+  parameters: { layout: "fullscreen" },
+  render: (args) => (
+    <AppShell
+      side={<IssuePane {...args} />}
+      nav={
+        <>
+          <GroupList
+            groups={[
+              {
+                id: "sign-in",
+                name: "radar sign-in",
+                note: "radar 0.4",
+                agents: [
+                  { id: "a1", role: "author", where: "omit · sonnet", detail: "Claude · omit · sonnet", status: "running" },
+                  { id: "a2", role: "reviewer", where: "deus · gpt-5-codex", detail: "Codex · deus · gpt-5-codex", status: "waiting" },
+                  { id: "a3", role: "arbiter", where: "omit · opus", detail: "Claude · omit · opus", status: "idle" },
+                ],
+              },
+            ]}
+          />
+          <MeterList
+            title="Machines"
+            meters={[
+              { id: "omit", label: "omit", value: 3 / 4, reading: "3 / 4 slots", barLabel: "omit build slots in use" },
+              { id: "deus", label: "deus", value: 1 / 2, reading: "1 / 2 slots", barLabel: "deus build slots in use" },
+            ]}
+          />
+        </>
+      }
+    >
+      <NeedsYou
+        note="2, costliest to undo first"
+        onOverturn={() => {}}
+        decisions={[
+          { id: "1", issue: "radar#51", by: "arbiter · Claude", took: "Page the channel list 200 at a time instead of loading all", cost: "high", overturnBefore: "merge, in about 20 min" },
+          { id: "2", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked", cost: "medium", overturnBefore: "round 2 closes" },
+        ]}
+      />
+      <MilestonePanel name="radar 0.4" done={7} total={12} due="12 Dec">
+        <IssueTable
+          selected="radar#44"
+          onSelect={() => {}}
+          issues={[
+            { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review", agent: "reviewer · Codex", updated: "4 min ago" },
+            { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter", agent: "arbiter · Claude", updated: "11 min ago" },
+            { key: "radar#47", title: "Show unread counts per channel in the side bar", stage: "refining", agent: "refiner · Claude", updated: "20 min ago" },
+          ]}
+        />
+      </MilestonePanel>
+    </AppShell>
+  ),
 };
 
 /** An issue with no plan, pull request or review yet shows its facts. */

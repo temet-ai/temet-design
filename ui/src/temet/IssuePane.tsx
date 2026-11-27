@@ -1,5 +1,6 @@
 import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
-import { Tab, Tabs } from "@blueprintjs/core";
+import { Tab } from "@blueprintjs/core";
+import { Tabs } from "../blueprint-wrapped";
 import { CheckList, type PlanCheck } from "./CheckList";
 import { CutPanel } from "./CutPanel";
 import { DecisionRow, type Decision } from "./DecisionRow";
