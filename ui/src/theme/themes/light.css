@@ -1,0 +1,159 @@
+/* The light theme. It applies on any element with the class tm-theme-light; put it on <html>
+ * (without bp6-dark) so that Blueprint's light styles apply and portals follow. It sets exactly
+ * the same custom properties as dark.css; adding a key means adding it to every theme file.
+ *
+ * The ramps keep the dark theme's colours except where a step serves as text on a light ground:
+ * Blueprint's light styles read the darker steps (blue-2, green-2, orange-2) for text.
+ */
+
+.tm-theme-light,
+[data-bp-color-scheme="light"] {
+  /* ----- Blueprint's palette ramps ----- */
+
+  /* Accent: magenta. blue-3 fills; blue-2 is the accent as text on the light ground. */
+  --bp-palette-blue-1: #8f1049;
+  --bp-palette-blue-2: #b5155c;
+  --bp-palette-blue-3: #d41b6f;
+  --bp-palette-blue-4: #e24a8e;
+  --bp-palette-blue-5: #f77cb3;
+  --bp-palette-blue-6: #f99bc5;
+
+  /* Success: blue. */
+  --bp-palette-green-1: #184a90;
+  --bp-palette-green-2: #215db0;
+  --bp-palette-green-3: #2d72d2;
+  --bp-palette-green-4: #4c90f0;
+  --bp-palette-green-5: #8abbff;
+  --bp-palette-green-6: #99c4ff;
+
+  /* Warning: yellow fills; orange-1 and -2 are the warning as text on the light ground, a dark
+     amber that keeps 4.5 to 1 against white. */
+  --bp-palette-orange-1: #7d6100;
+  --bp-palette-orange-2: #8f6f00;
+  --bp-palette-orange-3: #dcbb2a;
+  --bp-palette-orange-4: #e6c935;
+  --bp-palette-orange-5: #f0d455;
+  --bp-palette-orange-6: #f6e28c;
+
+  /* Greys tinted toward plum. Blueprint's light styles read dark-gray-1 for text and the
+     light-gray steps for grounds. */
+  --bp-palette-black: #14101a;
+  --bp-palette-dark-gray-1: #1b1622;
+  --bp-palette-dark-gray-2: #241d2d;
+  --bp-palette-dark-gray-3: #2e2638;
+  --bp-palette-dark-gray-4: #3a3146;
+  --bp-palette-dark-gray-5: #473d55;
+  --bp-palette-gray-1: #685e78;
+  --bp-palette-gray-2: #7a7089;
+  --bp-palette-gray-3: #8d849b;
+  --bp-palette-gray-4: #a8a0b4;
+  --bp-palette-gray-5: #bdb6c7;
+  --bp-palette-light-gray-1: #d6d1dc;
+  --bp-palette-light-gray-2: #dfdbe4;
+  --bp-palette-light-gray-3: #e8e5ec;
+  --bp-palette-light-gray-4: #efedf2;
+  --bp-palette-light-gray-5: #f7f6f9;
+
+  /* ----- Blueprint's intents, surfaces and type ----- */
+
+  --bp-intent-primary-foreground: #ffffff;
+  --bp-intent-warning-rest: var(--bp-palette-orange-3);
+  --bp-intent-warning-hover: var(--bp-palette-orange-4);
+  --bp-intent-warning-active: var(--bp-palette-orange-2);
+  --bp-intent-warning-foreground: var(--bp-palette-black);
+  --bp6-button-warning-rest: var(--bp-intent-warning-rest);
+
+  --bp-surface-background-color-default-rest: #ffffff;
+  --bp-surface-background-color-default-hover: var(--bp-palette-light-gray-5);
+  --bp-surface-background-color-default-active: var(--bp-palette-light-gray-3);
+  --bp-surface-background-color-default-disabled: var(--bp-palette-light-gray-5);
+  --bp-surface-border-radius: 2px;
+  --bp-surface-border-color-default: #14101a24;
+  --bp-surface-border-color-strong: #14101a3d;
+  --bp-typography-color-muted: var(--bp-palette-gray-1);
+  --bp-emphasis-focus-color: var(--bp-palette-blue-3);
+
+  --bp-typography-family-default: var(--tm-font-text);
+  --bp-typography-family-mono: var(--tm-font-code);
+  --bp-typography-size-body-medium: var(--tm-text-body);
+
+  /* ----- temet's surfaces and edges ----- */
+
+  --tm-surface-page: var(--bp-palette-light-gray-4);
+  --tm-surface-panel: #ffffff;
+  --tm-surface-hover: var(--bp-palette-light-gray-5);
+  --tm-surface-raised: #ffffff;
+  --tm-surface-toast: #ffffff;
+  --tm-surface-toast-hover: var(--bp-palette-light-gray-4);
+  --tm-surface-tooltip: var(--bp-palette-dark-gray-5);
+  --tm-edge: #14101a2e;
+  --tm-edge-quiet: #14101a14;
+  --tm-cut: 8px;
+
+  /* Attention ("needs me"). A darker orange than the dark theme's, so that it keeps 4.5 to 1
+     against white. */
+  --tm-attention: #c25400;
+
+  /* The selected row: an accent wash with a line above and below. */
+  --tm-selected-fill: color-mix(in srgb, var(--bp-palette-blue-3) 12%, transparent);
+  --tm-selected-line: var(--bp-palette-blue-3);
+
+  /* ----- Type ----- */
+
+  --tm-font-text: "Archivo Variable", Archivo, system-ui, sans-serif;
+  --tm-font-figure: "Big Shoulders Display", "Archivo Variable", sans-serif;
+  --tm-font-code: "IBM Plex Mono", ui-monospace, monospace;
+  --tm-text-page: 20px;
+  --tm-text-pane: 16px;
+  --tm-text-section: 14px;
+  --tm-text-body: 13px;
+  --tm-text-small: 12px;
+  --tm-text-code: 12px;
+  --tm-weight-heading: 600;
+  --tm-leading-page: 1.2;
+  --tm-leading-pane: 1.3;
+
+  /* ----- Spacing ----- */
+
+  --tm-space-1: 2px;
+  --tm-space-2: 4px;
+  --tm-space-3: 6px;
+  --tm-space-4: 8px;
+  --tm-space-5: 12px;
+  --tm-space-6: 16px;
+
+  /* ----- Layout ----- */
+
+  --tm-screen-medium: 1300px;
+  --tm-screen-wide: 1600px;
+  --tm-col-left-narrow: 256px;
+  --tm-col-left-medium: 260px;
+  --tm-col-left-wide: 300px;
+  --tm-col-right-narrow: 360px;
+  --tm-col-right-medium: 440px;
+  --tm-col-right-wide: 520px;
+  --tm-col-left: var(--tm-col-left-medium);
+  --tm-col-right: var(--tm-col-right-medium);
+  --tm-row-side: 26px;
+  --tm-label-width: 88px;
+  --tm-label-width-narrow: 60px;
+  --tm-issue-col-key: 76px;
+  --tm-issue-col-stage: 120px;
+  --tm-issue-col-agent: 124px;
+  --tm-issue-col-updated: 88px;
+}
+
+@media (max-width: 1299px) {
+  .tm-theme-light,
+  [data-bp-color-scheme="light"] {
+    --tm-col-left: var(--tm-col-left-narrow);
+    --tm-col-right: var(--tm-col-right-narrow);
+  }
+}
+@media (min-width: 1600px) {
+  .tm-theme-light,
+  [data-bp-color-scheme="light"] {
+    --tm-col-left: var(--tm-col-left-wide);
+    --tm-col-right: var(--tm-col-right-wide);
+  }
+}

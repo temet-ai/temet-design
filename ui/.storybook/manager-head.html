@@ -11,4 +11,9 @@
   /* Item icons in the muted text colour; the selected item keeps the accent. */
   #storybook-explorer-menu svg[type="document"], #storybook-explorer-menu svg[type="docs"], #storybook-explorer-menu svg[type="component"], #storybook-explorer-menu svg[type="story"] { color: #a8a0b4; }
   #storybook-explorer-menu [data-selected="true"] svg[type] { color: #f77cb3; }
+  /* The same in the light theme; manager.ts sets data-tm-theme on <html> from the toolbar. These
+     repeat the light theme's text, muted and accent-text values from ui/src/theme/themes/light.css. */
+  html[data-tm-theme="light"] #storybook-explorer-menu .sidebar-subheading button { color: #1b1622; }
+  html[data-tm-theme="light"] #storybook-explorer-menu svg[type="document"], html[data-tm-theme="light"] #storybook-explorer-menu svg[type="docs"], html[data-tm-theme="light"] #storybook-explorer-menu svg[type="component"], html[data-tm-theme="light"] #storybook-explorer-menu svg[type="story"] { color: #685e78; }
+  html[data-tm-theme="light"] #storybook-explorer-menu [data-selected="true"] svg[type] { color: #ffffff; }
 </style>

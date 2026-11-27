@@ -1,0 +1,170 @@
+/* The dark theme. It applies on :root, so a page with no theme class is dark, and on any element
+ * with Blueprint's class bp6-dark. light.css sets exactly the same custom properties; a theme
+ * is a full set of values for these keys, and adding a key means adding it to every theme file.
+ *
+ * Ramp names do not match their colours (see the header of theme.css):
+ *   blue holds the accent, green holds success blue, orange holds warning yellow,
+ *   gray, dark-gray and black hold plum-tinted greys.
+ */
+
+:root,
+.bp6-dark,
+[data-bp-color-scheme="dark"] {
+  /* ----- Blueprint's palette ramps ----- */
+
+  /* Accent: magenta. blue-3 fills (primary buttons, progress, selection); blue-5 is the accent as
+     text and as the focus ring. */
+  --bp-palette-blue-1: #8f1049;
+  --bp-palette-blue-2: #b5155c;
+  --bp-palette-blue-3: #d41b6f;
+  --bp-palette-blue-4: #e24a8e;
+  --bp-palette-blue-5: #f77cb3;
+  --bp-palette-blue-6: #f99bc5;
+
+  /* Success: blue (Blueprint's own blue ramp). */
+  --bp-palette-green-1: #184a90;
+  --bp-palette-green-2: #215db0;
+  --bp-palette-green-3: #2d72d2;
+  --bp-palette-green-4: #4c90f0;
+  --bp-palette-green-5: #8abbff;
+  --bp-palette-green-6: #99c4ff;
+
+  /* Warning: yellow. The darker steps stay yellow; Blueprint's orange-1 and -2 read brown on the
+     dark ground. */
+  --bp-palette-orange-1: #a88d1a;
+  --bp-palette-orange-2: #c4a51f;
+  --bp-palette-orange-3: #dcbb2a;
+  --bp-palette-orange-4: #e6c935;
+  --bp-palette-orange-5: #f0d455;
+  --bp-palette-orange-6: #f6e28c;
+
+  /* Greys tinted toward plum. gray-1 is also --bp-intent-default-rest. */
+  --bp-palette-black: #14101a;
+  --bp-palette-dark-gray-1: #1b1622;
+  --bp-palette-dark-gray-2: #241d2d;
+  --bp-palette-dark-gray-3: #2e2638;
+  --bp-palette-dark-gray-4: #3a3146;
+  --bp-palette-dark-gray-5: #473d55;
+  --bp-palette-gray-1: #685e78;
+  --bp-palette-gray-2: #7a7089;
+  --bp-palette-gray-3: #8d849b;
+  --bp-palette-gray-4: #a8a0b4;
+  --bp-palette-gray-5: #bdb6c7;
+  --bp-palette-light-gray-1: #d6d1dc;
+  --bp-palette-light-gray-2: #dfdbe4;
+  --bp-palette-light-gray-3: #e8e5ec;
+  --bp-palette-light-gray-4: #efedf2;
+  --bp-palette-light-gray-5: #f7f6f9;
+
+  /* ----- Blueprint's intents, surfaces and type ----- */
+
+  --bp-intent-primary-foreground: #ffffff;
+  --bp-intent-warning-rest: var(--bp-palette-orange-3);
+  --bp-intent-warning-hover: var(--bp-palette-orange-4);
+  --bp-intent-warning-active: var(--bp-palette-orange-2);
+  --bp-intent-warning-foreground: var(--bp-palette-black);
+  /* Blueprint fills a solid warning button with its own variable, lifted from the warning colour;
+     here it takes the warning colour itself. */
+  --bp6-button-warning-rest: var(--bp-intent-warning-rest);
+
+  /* Blueprint computes these from its blue-grey intent colour with oklch(from ...), so they are
+     set outright. */
+  --bp-surface-background-color-default-rest: var(--bp-palette-dark-gray-1);
+  --bp-surface-background-color-default-hover: var(--bp-palette-dark-gray-2);
+  --bp-surface-background-color-default-active: var(--bp-palette-dark-gray-3);
+  --bp-surface-background-color-default-disabled: var(--bp-palette-dark-gray-1);
+  --bp-surface-border-radius: 2px;
+  --bp-surface-border-color-default: #ffffff24;
+  --bp-surface-border-color-strong: #ffffff3d;
+  --bp-typography-color-muted: var(--bp-palette-gray-4);
+  --bp-emphasis-focus-color: var(--bp-palette-blue-5);
+
+  --bp-typography-family-default: var(--tm-font-text);
+  --bp-typography-family-mono: var(--tm-font-code);
+  --bp-typography-size-body-medium: var(--tm-text-body);
+
+  /* ----- temet's surfaces and edges ----- */
+
+  --tm-surface-page: var(--bp-palette-black);
+  --tm-surface-panel: var(--bp-palette-dark-gray-1);
+  --tm-surface-hover: var(--bp-palette-dark-gray-2);
+  --tm-surface-raised: var(--bp-palette-dark-gray-3);
+  --tm-surface-toast: var(--bp-palette-dark-gray-4);
+  --tm-surface-toast-hover: var(--bp-palette-dark-gray-5);
+  --tm-surface-tooltip: var(--bp-palette-dark-gray-5);
+  --tm-edge: #ffffff2e;
+  --tm-edge-quiet: #ffffff14;
+  --tm-cut: 8px;
+
+  /* Attention ("needs me"): labels, borders and buttons for what asks for the person. */
+  --tm-attention: #ff9e4a;
+
+  /* The selected row: an accent wash with a line above and below. */
+  --tm-selected-fill: color-mix(in srgb, var(--bp-palette-blue-3) 20%, transparent);
+  --tm-selected-line: var(--bp-palette-blue-3);
+
+  /* ----- Type ----- */
+
+  --tm-font-text: "Archivo Variable", Archivo, system-ui, sans-serif;
+  --tm-font-figure: "Big Shoulders Display", "Archivo Variable", sans-serif;
+  --tm-font-code: "IBM Plex Mono", ui-monospace, monospace;
+  --tm-text-page: 20px;
+  --tm-text-pane: 16px;
+  --tm-text-section: 14px;
+  --tm-text-body: 13px;
+  --tm-text-small: 12px;
+  --tm-text-code: 12px;
+  --tm-weight-heading: 600;
+  --tm-leading-page: 1.2;
+  --tm-leading-pane: 1.3;
+
+  /* ----- Spacing ----- */
+
+  --tm-space-1: 2px;
+  --tm-space-2: 4px;
+  --tm-space-3: 6px;
+  --tm-space-4: 8px;
+  --tm-space-5: 12px;
+  --tm-space-6: 16px;
+
+  /* ----- Layout ----- */
+
+  /* Side columns at each screen width. Parts read --tm-col-left and --tm-col-right, which the
+     media queries below switch; the fixed values are here for the exporter. */
+  --tm-screen-medium: 1300px;
+  --tm-screen-wide: 1600px;
+  --tm-col-left-narrow: 256px;
+  --tm-col-left-medium: 260px;
+  --tm-col-left-wide: 300px;
+  --tm-col-right-narrow: 360px;
+  --tm-col-right-medium: 440px;
+  --tm-col-right-wide: 520px;
+  --tm-col-left: var(--tm-col-left-medium);
+  --tm-col-right: var(--tm-col-right-medium);
+  --tm-row-side: 26px;
+  --tm-label-width: 88px;
+  --tm-label-width-narrow: 60px;
+  --tm-issue-col-key: 76px;
+  --tm-issue-col-stage: 120px;
+  --tm-issue-col-agent: 124px;
+  --tm-issue-col-updated: 88px;
+}
+
+/* Media queries cannot read custom properties: 1299px is --tm-screen-medium less 1, 1600px is
+   --tm-screen-wide. */
+@media (max-width: 1299px) {
+  :root,
+  .bp6-dark,
+  [data-bp-color-scheme="dark"] {
+    --tm-col-left: var(--tm-col-left-narrow);
+    --tm-col-right: var(--tm-col-right-narrow);
+  }
+}
+@media (min-width: 1600px) {
+  :root,
+  .bp6-dark,
+  [data-bp-color-scheme="dark"] {
+    --tm-col-left: var(--tm-col-left-wide);
+    --tm-col-right: var(--tm-col-right-wide);
+  }
+}

@@ -5,18 +5,37 @@ import { Swatches } from "./Swatches";
 
 # Colours
 
-Each swatch reads its value from the page, so it shows the theme as it is now.
+Each swatch reads its value from the page, so it shows the theme chosen in the toolbar.
+
+## Themes
+
+A theme is one CSS file in `src/theme/themes/` that sets a value for every `--bp-*` and `--tm-*`
+key the parts read: palette ramps, surfaces, edges, attention, the selected row, type sizes,
+spacing steps and column widths. Every theme file sets exactly the same keys.
+
+| Theme | File | Class on `<html>` |
+| --- | --- | --- |
+| dark | `themes/dark.css` | `bp6-dark` (also applies with no class) |
+| light | `themes/light.css` | `tm-theme-light`, without `bp6-dark` |
+
+To switch, change the class on `<html>`. Popovers, dialogs and toasts render inside it and follow.
+In Storybook, the theme menu in the toolbar does this, and a link takes `&globals=theme:light`.
+
+To add a theme, copy `themes/light.css`, change its selector to a new class and its values, import
+it in `theme.css`, and add the class to `themes` in `.storybook/preview.tsx` and the matching
+Storybook interface colours to `.storybook/temet-theme.ts`. Blueprint's own styles have two
+modes, so a new theme builds on one of them: put `bp6-dark` beside its class for a dark one.
 
 ## Surfaces
 
 <Swatches
   columns={7}
   colours={[
-    ["--bp-palette-black", "The page"],
-    ["--bp-palette-dark-gray-1", "Panels, side columns, cards"],
-    ["--bp-palette-dark-gray-2", "A surface on hover"],
-    ["--bp-palette-dark-gray-3", "Menus, popovers, a pressed surface"],
-    ["--bp-palette-dark-gray-4", "Toasts"],
+    ["--tm-surface-page", "The page"],
+    ["--tm-surface-panel", "Panels, side columns, cards"],
+    ["--tm-surface-hover", "A surface on hover"],
+    ["--tm-surface-raised", "Menus, popovers, a pressed surface"],
+    ["--tm-surface-toast", "Toasts"],
     ["--tm-edge", "Panel borders, column rules"],
     ["--tm-edge-quiet", "Rules between rows"],
   ]}
@@ -72,7 +91,11 @@ theme sets the ramps. The ramps keep Blueprint's names:
 | `--bp-palette-green-1` to `-6` | blue | success |
 | `--bp-palette-orange-1` to `-6` | yellow | warning |
 | `--bp-palette-red-1` to `-6` | red, unchanged | danger |
-| `--bp-palette-gray-*`, `dark-gray-*`, `black` | plum-tinted greys | surfaces and secondary text |
+| `--bp-palette-gray-*`, `dark-gray-*`, `black` | plum-tinted greys | text and Blueprint's grounds |
+
+The ramps hold the same colours in both themes, except `orange-1` and `-2`, which are a darker
+amber in the light theme so that warning text stays readable on white. A part reads a surface from
+`--tm-surface-*`, never from a grey ramp step: `dark-gray-1` is dark in both themes.
 
 The JavaScript constants in `@blueprintjs/colors` keep Blueprint's original values: `Colors.BLUE3`
 is still blue. For anything that carries meaning, use the CSS variables.

@@ -1,20 +1,21 @@
 <style>
-  html, body { background: #14101a; }
+  /* Every colour here is a theme token from ui/src/theme/themes/, so this follows the theme. */
+  html, body { background: var(--tm-surface-page); }
 
   /* Markdown tables on the docs pages (direct children of the page, never the tables inside a
      story): the theme's plum surfaces in place of Storybook's blue-grey stripes. */
-  .sbdocs-content > table tr { background-color: #1b1622; }
-  .sbdocs-content > table tr:nth-of-type(2n) { background-color: #241d2d; }
-  .sbdocs-content > table td, .sbdocs-content > table th { border-color: #ffffff24; }
+  .sbdocs-content > table tr { background-color: var(--tm-surface-panel); }
+  .sbdocs-content > table tr:nth-of-type(2n) { background-color: var(--tm-surface-hover); }
+  .sbdocs-content > table td, .sbdocs-content > table th { border-color: var(--bp-surface-border-color-default); }
 
   /* The heading over a component's other stories: a section heading, larger than the story titles. */
-  .sbdocs h2#examples { font-size: 22px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #f7f6f9; border: 0; margin-top: 40px; }
+  .sbdocs h2#examples { font-size: 22px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--bp-typography-color-default-rest); border: 0; margin-top: 40px; }
 
   /* Code in the theme's colours in place of Storybook's stock lavender and green. */
-  .sbdocs .token.keyword, .sbdocs .token.tag, .sbdocs .token.selector { color: #f77cb3 !important; }
-  .sbdocs .token.string, .sbdocs .token.attr-value, .sbdocs .token.number, .sbdocs .token.boolean { color: #8abbff !important; }
-  .sbdocs .token.comment, .sbdocs .token.punctuation, .sbdocs .token.operator { color: #a8a0b4 !important; }
-  .sbdocs .token.function, .sbdocs .token.class-name, .sbdocs .token.property, .sbdocs .token.attr-name, .sbdocs .token.variable, .sbdocs .token.plain-text { color: #f7f6f9 !important; }
+  .sbdocs .token.keyword, .sbdocs .token.tag, .sbdocs .token.selector { color: var(--bp-typography-color-primary-rest) !important; }
+  .sbdocs .token.string, .sbdocs .token.attr-value, .sbdocs .token.number, .sbdocs .token.boolean { color: var(--bp-typography-color-success-rest) !important; }
+  .sbdocs .token.comment, .sbdocs .token.punctuation, .sbdocs .token.operator { color: var(--bp-typography-color-muted) !important; }
+  .sbdocs .token.function, .sbdocs .token.class-name, .sbdocs .token.property, .sbdocs .token.attr-name, .sbdocs .token.variable, .sbdocs .token.plain-text { color: var(--bp-typography-color-default-rest) !important; }
 
   /* Props tables: each prop stacks its name and default, its description across the full width,
      then its control, so Blueprint's long descriptions take few lines and leave no empty cells
@@ -37,7 +38,7 @@
     box-shadow: none !important;
     background: transparent !important;
   }
-  .docblock-argstable tbody tr:has(> td:nth-child(4)) { background: #1b1622; border-top: 1px solid #ffffff24; }
+  .docblock-argstable tbody tr:has(> td:nth-child(4)) { background: var(--tm-surface-panel); border-top: 1px solid var(--bp-surface-border-color-default); }
   .docblock-argstable tbody td:nth-child(2) { padding-top: 0 !important; padding-bottom: 4px !important; }
   .docblock-argstable tbody td:nth-child(4) { padding-top: 0 !important; }
   .docblock-argstable td { overflow-wrap: anywhere; }
@@ -53,16 +54,16 @@
      reads "default true". */
   .docblock-argstable tbody td:nth-child(3):has(> span:not([class]):only-child),
   .docblock-argstable tbody td:nth-child(4):has(.sbdocs-argcontrol-placeholder) { display: none; }
-  .docblock-argstable tbody td:nth-child(3):has(> div) { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; color: #a8a0b4; font-size: 12px; }
+  .docblock-argstable tbody td:nth-child(3):has(> div) { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; color: var(--bp-typography-color-muted); font-size: 12px; }
   .docblock-argstable tbody td:nth-child(3):has(> div)::before { content: "default"; }
   /* No pills: Storybook's true/false switch for a boolean prop, squared. */
   .docblock-argstable label:has(> input[type="checkbox"]), .docblock-argstable label:has(> input[type="checkbox"]) > span { border-radius: 2px !important; }
 
-  /* The loading skeleton, dark. */
-  .sb-preparing-docs, .sb-preparing-story { background-color: #14101a !important; }
+  /* The loading skeleton in the theme's surfaces. */
+  .sb-preparing-docs, .sb-preparing-story { background-color: var(--tm-surface-page) !important; }
   .sb-preparing-docs .sb-previewBlock, .sb-preparing-docs .sb-argstableBlock-head, .sb-preparing-docs .sb-argstableBlock-body,
-  .sb-preparing-docs .sb-argstableBlock-body tr, .sb-preparing-docs .sb-argstableBlock-body td { background-color: #1b1622 !important; border-color: #ffffff24 !important; box-shadow: none !important; }
-  .sb-preparing-docs .sb-previewBlock_header, .sb-preparing-docs .sb-previewBlock_body { background-color: #1b1622 !important; border-color: #ffffff24 !important; }
+  .sb-preparing-docs .sb-argstableBlock-body tr, .sb-preparing-docs .sb-argstableBlock-body td { background-color: var(--tm-surface-panel) !important; border-color: var(--bp-surface-border-color-default) !important; box-shadow: none !important; }
+  .sb-preparing-docs .sb-previewBlock_header, .sb-preparing-docs .sb-previewBlock_body { background-color: var(--tm-surface-panel) !important; border-color: var(--bp-surface-border-color-default) !important; }
 
   @media (max-width: 600px) {
     /* More of a phone's width for the examples: smaller page and frame padding. */
@@ -73,8 +74,8 @@
     .sbdocs-content > table thead { display: none; }
     .sbdocs-content > table, .sbdocs-content > table tbody, .sbdocs-content > table tr, .sbdocs-content > table td { display: block; width: auto; }
     .sbdocs-content > table td { border: 0 !important; }
-    .sbdocs-content > table tr { border-top: 1px solid #ffffff24; padding: 6px 0; }
-    .sbdocs-content > table td + td { padding-top: 0; padding-left: 28px; font-size: 13px; color: #a8a0b4; }
+    .sbdocs-content > table tr { border-top: 1px solid var(--bp-surface-border-color-default); padding: 6px 0; }
+    .sbdocs-content > table td + td { padding-top: 0; padding-left: 28px; font-size: 13px; color: var(--bp-typography-color-muted); }
     /* Props tables stack: each prop's name over its description; Default and Control are left out. */
     .docblock-argstable { table-layout: auto; }
     .docblock-argstable thead, .docblock-argstable td:nth-child(3), .docblock-argstable td:nth-child(4) { display: none; }

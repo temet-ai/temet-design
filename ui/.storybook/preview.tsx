@@ -1,15 +1,49 @@
 import type { Preview } from "@storybook/react-vite";
 import type { ArgTypesEnhancer } from "storybook/internal/types";
+import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
+import { addons } from "storybook/preview-api";
+import { withThemeByClassName } from "@storybook/addon-themes";
+import { DocsContainer, type DocsContainerProps } from "@storybook/addon-docs/blocks";
+import { useEffect, useState } from "react";
 import { FocusStyleManager } from "@blueprintjs/core";
 import "../src/theme";
 import "../src/theme/fonts.css";
-import { temetTheme } from "./temet-theme";
+import { defaultThemeName, storybookThemes } from "./temet-theme";
 import { DocsPage } from "./DocsPage";
 
-// Dark only. Blueprint's dark theme is a class; on <html> and <body> it also reaches the
-// portals that popovers, dialogs and toasts render into.
-document.documentElement.classList.add("bp6-dark");
-document.body.classList.add("bp6-dark");
+// The themes in the toolbar, by name, and the classes each puts on <html>. Blueprint's dark theme
+// is the class bp6-dark and its light theme is the absence of it; ui/src/theme/themes/*.css set the
+// tokens for each. On <html> the class also reaches the portals that popovers, dialogs and toasts
+// render into. The names are what a story URL takes: &globals=theme:light.
+const themes: Record<string, string> = { dark: "bp6-dark tm-theme-dark", light: "tm-theme-light" };
+const themeClassList = [...new Set(Object.values(themes).flatMap((c) => c.split(" ")))];
+
+// Docs pages with no story of their own get no decorator, so the theme is also applied from the
+// globals here, and the docs container follows it.
+let currentTheme = defaultThemeName;
+const themeListeners = new Set<(name: string) => void>();
+function applyTheme(name: unknown) {
+  currentTheme = typeof name === "string" && name in themes ? name : defaultThemeName;
+  const html = document.documentElement;
+  html.classList.remove(...themeClassList);
+  html.classList.add(...themes[currentTheme].split(" "));
+  themeListeners.forEach((listen) => listen(currentTheme));
+}
+const urlTheme = new URLSearchParams(window.location.search).get("globals")?.match(/(?:^|;)theme:([^;]+)/)?.[1];
+applyTheme(urlTheme ? decodeURIComponent(urlTheme) : defaultThemeName);
+const channel = addons.getChannel();
+channel.on(SET_GLOBALS, ({ globals }: { globals?: Record<string, unknown> }) => applyTheme(globals?.theme));
+channel.on(GLOBALS_UPDATED, ({ globals }: { globals?: Record<string, unknown> }) => applyTheme(globals?.theme));
+
+function ThemedDocsContainer(props: DocsContainerProps) {
+  const [name, setName] = useState(currentTheme);
+  useEffect(() => {
+    themeListeners.add(setName);
+    return () => void themeListeners.delete(setName);
+  }, []);
+  return <DocsContainer {...props} theme={storybookThemes[name]} />;
+}
+
 // Focus rings for the keyboard only, not after a mouse click.
 FocusStyleManager.onlyShowFocusOnTabs();
 
@@ -42,11 +76,13 @@ const controlsByType: ArgTypesEnhancer = ({ argTypes }) =>
 
 const preview: Preview = {
   argTypesEnhancers: [controlsByType],
+  decorators: [withThemeByClassName({ themes, defaultTheme: defaultThemeName, parentSelector: "html" })],
+  initialGlobals: { theme: defaultThemeName },
   tags: ["autodocs"],
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst", matchers: { color: /(background|color)$/i, date: /Date$/i } },
-    docs: { theme: temetTheme, toc: false, page: DocsPage },
+    docs: { container: ThemedDocsContainer, toc: false, page: DocsPage },
     viewport: {
       options: {
         w1214: { name: "1214 px", styles: { width: "1214px", height: "800px" }, type: "desktop" },

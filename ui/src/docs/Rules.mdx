@@ -10,14 +10,14 @@ each one; use that part instead of writing the markup again.
 | Rule | How |
 | --- | --- |
 | Every control and table comes from the package: no raw button, input, select, textarea or table element. | Button, InputGroup, HTMLSelect, TextArea, HTMLTable and the rest from `@temet-ai/design`. |
-| Dark only. There is no light theme. | The class `bp6-dark` on html and body. |
-| Surfaces are dark with a plum tint. | The theme's surface colours. Set no grey or background of your own. |
-| The accent is magenta: `#D41B6F` as a fill, `#F77CB3` as text and as the focus ring. | Blueprint's primary intent. |
+| Colours, type sizes, spacing and column widths come from the theme's tokens, which every theme sets with the same keys. | The `--tm-*` and `--bp-*` tokens; the theme is a class on html (see Theme, Colours). |
+| Surfaces are the theme's surface tokens, plum-tinted greys in both themes. | `--tm-surface-*`. Set no grey or background of your own. |
+| The accent is Blueprint's primary intent; each theme sets its fill and its text colour. Magenta in both themes. | Blueprint's primary intent. |
 | Status is an icon, a word and a colour together, never colour alone. | StatusTag. No coloured dot, coloured word or coloured tag on its own. |
 | Red never stands against green. Success is blue, warning yellow, danger red. | The theme's intents. Each meaning also has its own icon and word. |
 | No teal, cyan or brown. | Leave Blueprint's turquoise, cerulean and sepia colours unused. |
 | The attention colour goes on labels, borders and buttons, never as a fill behind content. | AttentionText, AttentionButton, CutPanel with `attention`. |
-| Yellow is never a wash on the dark ground: it reads olive. | Warning tags and callouts are outlined by the theme. |
+| In the dark theme a warning tag or callout is outlined, without a yellow wash. | The theme's overrides do this; nothing to add. |
 | No pills. Corners are 2 px, on tags, buttons, switches, inputs and progress bars. | Tag has no `round`; the theme squares Blueprint's round shapes. |
 | No coloured left border as a highlight. | A selected row is an accent wash with a line above and below: TableRow, PlusMinusTree. |
 | No chevrons to open and close. | PlusMinusTree and Disclosure use plus and minus. Section has no `collapsible`. |

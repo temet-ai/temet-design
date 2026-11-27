@@ -146,7 +146,7 @@ table.bp6-html-table,
    1 px border. Beats `.bp6-toast.bp6-intent-{primary,success,warning,danger}` { background-color;
    color } and their `.bp6-button` rules, which use !important. */
 .bp6-toast[class*="bp6-intent-"] {
-  background-color: var(--bp-palette-dark-gray-4);
+  background-color: var(--tm-surface-toast);
   color: var(--bp-typography-color-default-rest);
 }
 .bp6-toast.bp6-intent-primary { box-shadow: inset 0 0 0 1px var(--bp-intent-primary-rest), var(--bp-surface-shadow-3); }
@@ -162,7 +162,7 @@ table.bp6-html-table,
   color: var(--bp-typography-color-default-rest) !important;
 }
 .bp6-toast[class*="bp6-intent-"] .bp6-button:hover {
-  background-color: var(--bp-palette-dark-gray-5) !important;
+  background-color: var(--tm-surface-toast-hover) !important;
 }
 .bp6-toast[class*="bp6-intent-"] .bp6-button:last-child > .bp6-icon {
   color: var(--bp-typography-color-muted) !important;
@@ -174,22 +174,25 @@ table.bp6-html-table,
    color: var(--bp-palette-dark-gray-5) }` and the arrow's `fill: var(--bp-palette-light-gray-3)`. */
 .bp6-tooltip.bp6-dark .bp6-popover-content,
 .bp6-dark .bp6-tooltip .bp6-popover-content {
-  background: var(--bp-palette-dark-gray-5);
+  background: var(--tm-surface-tooltip);
   color: var(--bp-typography-color-default-rest);
 }
 .bp6-tooltip.bp6-dark .bp6-popover-arrow-fill,
 .bp6-dark .bp6-tooltip .bp6-popover-arrow-fill {
-  fill: var(--bp-palette-dark-gray-5);
+  fill: var(--tm-surface-tooltip);
 }
 
 /* ===== Table (@blueprintjs/table) ===== */
 
 /* Under the last row Blueprint's table shows its container colour, a lighter block than the cells.
    It takes the panel surface instead, so a short table ends where its rows end.
-   Beats `.bp6-dark .bp6-table-container` and `.bp6-dark .bp6-table-quadrant` { background-color: #383e47 }. */
+   Beats `.bp6-dark .bp6-table-container` and `.bp6-dark .bp6-table-quadrant` { background-color: #383e47 },
+   and the same two without .bp6-dark in the light theme. */
+.bp6-table-container,
+.bp6-table-quadrant,
 .bp6-dark .bp6-table-container,
 .bp6-dark .bp6-table-quadrant {
-  background-color: var(--bp-palette-dark-gray-1);
+  background-color: var(--tm-surface-panel);
 }
 
 /* ===== Selected rows ===== */
@@ -220,21 +223,27 @@ table.bp6-html-table tbody tr[aria-selected="true"] td,
 
 /* ===== Attention ===== */
 
-/* An outlined button in the dark theme keeps white text and a grey border whatever its intent
-   colour, so the attention colour never reaches it. temet's AttentionButton adds .tm-attention.
-   Beats `.bp6-dark .bp6-button.bp6-outlined { color: var(--bp-intent-default-foreground);
-   border-color: var(--bp-surface-border-color-strong) }`. */
+/* An outlined button keeps the default text colour and a grey border whatever its intent colour,
+   so the attention colour never reaches it. temet's AttentionButton adds .tm-attention.
+   Beats `.bp6-dark .bp6-button.bp6-outlined` and, in the light theme, `.bp6-button.bp6-outlined`
+   { color: var(--bp-intent-default-foreground); border-color: var(--bp-surface-border-color-strong) }. */
+.bp6-button.bp6-outlined.tm-attention,
+.bp6-button.bp6-outlined.tm-attention .bp6-button-text,
+.bp6-button.bp6-outlined.tm-attention .bp6-icon,
 .bp6-dark .bp6-button.bp6-outlined.tm-attention,
 .bp6-dark .bp6-button.bp6-outlined.tm-attention .bp6-button-text,
 .bp6-dark .bp6-button.bp6-outlined.tm-attention .bp6-icon {
   color: var(--tm-attention);
 }
+.bp6-button.bp6-outlined.tm-attention,
 .bp6-dark .bp6-button.bp6-outlined.tm-attention {
   border-color: var(--tm-attention);
 }
+.bp6-button.bp6-outlined.tm-attention:hover,
 .bp6-dark .bp6-button.bp6-outlined.tm-attention:hover {
   background-color: color-mix(in srgb, var(--tm-attention) 12%, transparent);
 }
+.bp6-button.bp6-outlined.tm-attention:active,
 .bp6-dark .bp6-button.bp6-outlined.tm-attention:active {
   background-color: color-mix(in srgb, var(--tm-attention) 20%, transparent);
 }
