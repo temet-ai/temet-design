@@ -46,21 +46,31 @@
   border-radius: var(--bp-surface-border-radius);
 }
 
-/* ===== No yellow tint on the dark ground ===== */
+/* ===== No yellow tint, in either theme ===== */
 
-/* A yellow wash on the dark ground reads olive-brown. A warning tag gets an outline in its text
-   colour instead. Beats `.bp6-dark .bp6-tag.bp6-minimal.bp6-intent-warning
-   { background-color: color-mix(in srgb, var(--bp-intent-warning-rest) 20%, transparent) }`. */
-.bp6-dark .bp6-tag.bp6-minimal.bp6-intent-warning {
+/* A yellow wash reads olive-brown, on the dark ground and as a beige fill on the light one. A
+   warning tag gets an outline in its text colour instead. Beats
+   `.bp6-dark .bp6-tag.bp6-minimal.bp6-intent-warning` and, in the light theme,
+   `.bp6-tag.bp6-minimal.bp6-intent-warning`
+   { background-color: color-mix(in srgb, var(--bp-intent-warning-rest) 10 to 20%, transparent) }. */
+.bp6-dark .bp6-tag.bp6-minimal.bp6-intent-warning,
+.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning {
   background-color: transparent;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
 }
 
-/* The same for a warning callout. Beats `.bp6-dark .bp6-callout.bp6-intent-warning:not(.bp6-minimal)
-   { background-color: color-mix(in srgb, var(--bp-intent-warning-rest) 20%, transparent) }`. */
+/* The same for a warning callout. Beats `.bp6-dark .bp6-callout.bp6-intent-warning:not(.bp6-minimal)`
+   and, in the light theme, `.bp6-callout.bp6-intent-warning:not(.bp6-minimal)`
+   { background-color: color-mix(in srgb, var(--bp-intent-warning-rest) 10 to 20%, transparent) }.
+   In the light theme the outline takes the warning text colour; the yellow fill colour is too
+   pale to see against white. */
 .bp6-dark .bp6-callout.bp6-intent-warning:not(.bp6-minimal) {
   background-color: transparent;
   box-shadow: inset 0 0 0 1px var(--bp-intent-warning-rest);
+}
+.tm-theme-light .bp6-callout.bp6-intent-warning:not(.bp6-minimal) {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--bp-typography-color-warning-rest);
 }
 
 /* In the light theme a minimal warning tag draws its text and icon in --bp-intent-warning-hover,
@@ -158,7 +168,7 @@ table.bp6-html-table,
 /* ===== Overlays ===== */
 
 /* A toast with an intent is a solid block of that colour in Blueprint: a full yellow or magenta
-   bar on the dark ground. temet's toast keeps the dark surface; the intent colours its icon and a
+   bar on the page. temet's toast keeps the theme's toast surface; the intent colours its icon and a
    1 px border. Beats `.bp6-toast.bp6-intent-{primary,success,warning,danger}` { background-color;
    color } and their `.bp6-button` rules, which use !important. */
 .bp6-toast[class*="bp6-intent-"] {
@@ -196,6 +206,13 @@ table.bp6-html-table,
 .bp6-tooltip.bp6-dark .bp6-popover-arrow-fill,
 .bp6-dark .bp6-tooltip .bp6-popover-arrow-fill {
   fill: var(--tm-surface-tooltip);
+}
+
+/* Blueprint's backdrop is black at 70 % in both of its themes, a heavy dark grey over a light
+   page. Each theme sets --tm-backdrop. Beats `.bp6-overlay-backdrop { background-color:
+   color-mix(in srgb, var(--bp-palette-black) 70%, transparent) }`; Blueprint has no dark variant. */
+.bp6-overlay-backdrop {
+  background-color: var(--tm-backdrop);
 }
 
 /* ===== Table (@blueprintjs/table) ===== */
