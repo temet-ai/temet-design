@@ -16,7 +16,7 @@ export const Default: Story = {};
 /** DecisionRow draws both: the deadline in AttentionText and the AttentionButton, in an attention panel as in temet-work's Needs you. Switch the attention colour on the toolbar. */
 export const InADecision: Story = {
   render: () => (
-    <CutPanel attention style={{ maxWidth: "calc(var(--tm-col-right) * 2)" }}>
+    <CutPanel attention>
       <DecisionRow
         inset
         issue="radar#51"
