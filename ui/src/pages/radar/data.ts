@@ -131,6 +131,23 @@ export const issue: {
   ],
 };
 
+/** Plans for issues other than radar#44 that have one so far. */
+export const plans: Record<string, IssuePlan> = {
+  "radar#47": {
+    folder: "omit:~/work/radar-3",
+    merge: "squash after CI and one approval",
+    checks: [
+      { doneWhen: "Each channel in the side bar shows its unread count", provenBy: "cargo nextest run -p radar-ui unread_counts", status: "waiting" },
+      { doneWhen: "Reading a channel clears its count", provenBy: "open #general, then check the side bar", status: "waiting" },
+      { doneWhen: "Muted channels show no count", provenBy: "cargo nextest run -p radar-ui muted", status: "waiting" },
+    ],
+  },
+};
+
+/** Rows of needsYou that are the same decision as one in the open issue's pane, by id. Overturning
+ *  either overturns both. */
+export const sameDecision: Record<string, string> = { n3: "d2" };
+
 // Decisions agents already made and acted on, for the person to read. Nothing waits on them; work
 // carries on. Sorted by how costly they get to undo, soonest point of no return first.
 export const needsYou: NeedsYouDecision[] = [

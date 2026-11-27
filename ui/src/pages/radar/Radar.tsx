@@ -6,7 +6,7 @@ import {
   Alert, AppShell, GroupList, IssuePane, IssueTable, MeterList, MilestonePanel, motion, NeedsYou, OverlayToaster, PageHeader,
   SegmentedControl, SideNav, type NeedsYouDecision, type Toaster,
 } from "@temet-ai/design";
-import { areas, groups, issue, limits, machines, needsYou, project } from "./data";
+import { areas, groups, issue, limits, machines, needsYou, plans, project, sameDecision } from "./data";
 
 const projectIcons: Record<string, JSX.Element> = {
   terminal: <Console />, database: <Database />, search: <Search />, link: <Link />, layout: <Layout />, server: <Desktop />, box: <Box />,
@@ -109,7 +109,8 @@ function Side({ selected, overturned, onOverturn }: { selected: string; overturn
           pull={issue.pull}
           rounds={issue.rounds}
           decisions={issue.decisions.map((d) => (overturned.has(d.id) ? { ...d, overturned: "Overturned just now" } : d))}
-          defaultTab="decisions"
+          // Its open decisions are already in Needs you, so the pane opens on the plan.
+          defaultTab="plan"
           onOverturn={(d) => onOverturn({ issue: issue.key, by: d.by, took: d.took, decision: d.id })}
         />
       ) : (
@@ -117,6 +118,8 @@ function Side({ selected, overturned, onOverturn }: { selected: string; overturn
           issueKey={i.key}
           title={i.title}
           stage={i.stage}
+          plan={plans[i.key]}
+          defaultTab={plans[i.key] ? "plan" : undefined}
           facts={[
             { label: "Milestone", value: ms.name },
             { label: "Group", value: i.group },
@@ -152,8 +155,13 @@ export function Radar() {
     if (!ask) return;
     const done = ask;
     setAsk(null);
-    if (done.need && done.row) motion.collapse(done.row, false).finished.then(() => setNeeds((list) => list.filter((n) => n !== done.need)));
-    if (done.decision) setOverturned((s) => new Set(s).add(done.decision!));
+    // A Needs-you row and a decision in the pane can be the same decision; overturning one overturns both.
+    const need = done.need ?? needs.find((n) => sameDecision[n.id] === done.decision);
+    const decision = done.decision ?? (done.need ? sameDecision[done.need.id] : undefined);
+    const drop = () => setNeeds((list) => list.filter((n) => n !== need));
+    if (need && done.row) motion.collapse(done.row, false).finished.then(drop);
+    else if (need) drop();
+    if (decision) setOverturned((s) => new Set(s).add(decision));
     toaster.current?.show({ message: `Overturned on ${done.issue}: ${done.took}`, icon: <Notifications />, timeout: 5000 });
   };
 
