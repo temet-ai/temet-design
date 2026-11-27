@@ -91,9 +91,10 @@
   --tm-edge-quiet: #14101a14;
   --tm-cut: 8px;
 
-  /* Attention ("needs me"). A darker orange than the dark theme's: 4.8 to 1 against
-     --tm-surface-page and 5.6 to 1 against white. */
-  --tm-attention: #ad4a00;
+  /* Attention ("needs me"). A red-orange (hue 13, lightness 40 %): 4.9 to 1 against
+     --tm-surface-page and 5.7 to 1 against white, outside the hue 15 to 45 band that reads brown
+     at this lightness, and apart from danger's crimson (hue 358). */
+  --tm-attention: #bf330c;
 
   /* The selected row: an accent wash with a line above and below. */
   --tm-selected-fill: color-mix(in srgb, var(--bp-palette-blue-3) 12%, transparent);
