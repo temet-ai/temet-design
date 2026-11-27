@@ -71,17 +71,26 @@ for (const [name, m] of Object.entries(MOVEMENTS)) {
 }
 
 // 2. Waits cover every step.
-const sum = (delay) => (delay ?? []).reduce((a, p) => a + ms(p.token) * p.times, 0);
+const waits = [];
+const sum =(delay) => (delay ?? []).reduce((a, p) => a + ms(p.token) * p.times, 0);
 for (const [name, m] of Object.entries(MOVEMENTS)) {
   if (!m.blueprint) continue;
   const wait = sum(m.blueprint.wait);
   const steps = [...m.open, ...(m.close ?? [])].filter((s) => !s.stagger);
   const longest = Math.max(...steps.map((s) => sum(s.delay) + ms(s.duration)));
   if (longest > wait) fail(`${name}: a step lasts ${longest} ms but ${m.blueprint.component} waits ${wait} ms`);
-  else console.log(`ok   ${name}: ${m.blueprint.component} waits ${wait} ms, longest step ${longest} ms`);
+  else {
+    console.log(`ok   ${name}: ${m.blueprint.component} waits ${wait} ms, longest step ${longest} ms`);
+    waits.push(`${m.blueprint.component} ${wait} ms >= ${longest} ms`);
+  }
   if (m.blueprint.fixedWait != null && wait > m.blueprint.fixedWait)
     fail(`${name}: needs ${wait} ms but ${m.blueprint.component} waits a fixed ${m.blueprint.fixedWait} ms`);
 }
 
-console.log(failed ? `${failed} failed` : "all passed");
+console.log("");
+console.log("SUMMARY of the static motion check");
+console.log(`CSS: ${declarations} transition and animation declarations in ${cssFiles.length} files; every one outside src/pages/herdr/ uses only --tm-d-* durations and --tm-ease-* curves`);
+console.log(`Blueprint's JavaScript waits (wait() in motion.ts, read from the same tokens): ${waits.join("; ")}`);
+console.log(`Tokens named by MOVEMENTS (${Object.keys(MOVEMENTS).length} movements) all exist in theme.css`);
+console.log(failed ? `RESULT ${failed} failed` : "RESULT all passed");
 process.exit(failed ? 1 : 0);

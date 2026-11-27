@@ -52,6 +52,9 @@ console.log = (...a) => {
   fs.appendFileSync(log, a.join(" ") + "\n");
 };
 
+// What passed, for the summary printed last: a reader of the last lines alone sees every verdict.
+const S = { moved: {}, reduced: [], tick: [], stories: {} };
+
 let failed = 0;
 const fail = (msg) => {
   failed++;
@@ -167,7 +170,10 @@ for (const [mode, theme, reduced] of [["dark", "dark", false], ["light", "light"
     const n = distinct(frames);
     if (!reduced) {
       if (n < 3) fail(`${mode}: ${title} shows ${n} different frames of ${frames.length}`);
-      else console.log(`ok   ${mode}: ${title}: ${n} different frames of ${frames.length}`);
+      else {
+        console.log(`ok   ${mode}: ${title}: ${n} different frames of ${frames.length}`);
+        (S.moved[slug(title)] ??= {})[mode] = n;
+      }
     } else {
       // Under reduced motion a demo may change at once or not at all while watched; what it must not
       // do is move. Every running animation and transition may change opacity only (a spinner's
@@ -181,7 +187,10 @@ for (const [mode, theme, reduced] of [["dark", "dark", false], ["light", "light"
         await sleep(80);
       }
       if (moved.size) fail(`${mode}: ${title} animates ${[...moved].join(", ")} under reduced motion`);
-      else console.log(`ok   ${mode}: ${title}: ${n} different frames of ${frames.length}, opacity only`);
+      else {
+        console.log(`ok   ${mode}: ${title}: ${n} different frames of ${frames.length}, opacity only`);
+        S.reduced.push(slug(title));
+      }
     }
   }
 
@@ -207,7 +216,10 @@ for (const [mode, theme, reduced] of [["dark", "dark", false], ["light", "light"
     }
     if (!values.has("100")) fail(`${mode}: 99 to 100 did not reach 100 while watched (${[...values].join(", ")})`);
     else if (seen.size > 1) fail(`${mode}: 99 to 100 moved the number or the text beside it: ${[...seen].join(" | ")}`);
-    else console.log(`ok   ${mode}: 99 to 100 (values ${[...values].join(", ")}): number box and "of 100 passed" stay at ${[...seen][0]}`);
+    else {
+      console.log(`ok   ${mode}: 99 to 100 (values ${[...values].join(", ")}): number box and "of 100 passed" stay at ${[...seen][0]}`);
+      S.tick.push(mode);
+    }
   }
 
   // 2. Blueprint's own overlay stories.
@@ -243,10 +255,25 @@ for (const [mode, theme, reduced] of [["dark", "dark", false], ["light", "light"
     else if (t.still) fail(`${mode}: ${name}: still mounted 1.5 s after closing`);
     else if (t.removed < t.ended) fail(`${mode}: ${name}: removed at ${t.removed} ms, before its transition ended at ${t.ended} ms`);
     else if (opened < 2) fail(`${mode}: ${name}: nothing changed while it opened`);
-    else console.log(`ok   ${mode}: ${name} story: last transition ended ${t.ended} ms after close, removed at ${t.removed} ms; ${opened} different frames opening`);
+    else {
+      console.log(`ok   ${mode}: ${name} story: last transition ended ${t.ended} ms after close, removed at ${t.removed} ms; ${opened} different frames opening`);
+      (S.stories[name] ??= []).push(`${mode} ${t.ended}<${t.removed}`);
+    }
   }
   p.close();
 }
 server.close();
-console.log(failed ? `${failed} failed` : "all passed");
+console.log("");
+console.log("SUMMARY of the motion browser check (Motion page and Blueprint's own overlay stories, static build)");
+console.log(
+  `Demos that move through steps (frames that differ, dark/light), ${Object.keys(S.moved).length} of ${DEMOS.length}: ` +
+    Object.entries(S.moved).map(([k, v]) => `${k} ${v.dark ?? "-"}/${v.light ?? "-"}`).join(", "),
+);
+console.log(`Reduced motion, only opacity animates, ${S.reduced.length} of ${DEMOS.length} demos: ${S.reduced.length === DEMOS.length ? "yes" : "no"}`);
+console.log(`99 to 100, number box and text beside it never move: ${S.tick.length === 2 ? "yes, dark and light" : "no"}`);
+console.log(
+  "Blueprint stories, content removed after its last transition ends (ms ended<removed): " +
+    Object.entries(S.stories).map(([k, v]) => `${k}: ${v.join(", ")}`).join("; "),
+);
+console.log(failed ? `RESULT ${failed} failed` : "RESULT all passed");
 process.exit(failed ? 1 : 0);
