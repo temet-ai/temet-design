@@ -5,6 +5,18 @@
 // them. They behave exactly as Blueprint's; a ref passed in arrives as a prop and goes through.
 // Popover is the exception: it is Blueprint's PopoverNext, see below.
 import {
+  Alert as BpAlert,
+  Collapse as BpCollapse,
+  ContextMenu as BpContextMenu,
+  type ContextMenuProps,
+  Dialog as BpDialog,
+  Drawer as BpDrawer,
+  Tooltip as BpTooltip,
+  type AlertProps,
+  type CollapseProps,
+  type DialogProps,
+  type DrawerProps,
+  type TooltipProps,
   FileInput as BpFileInput,
   HotkeysProvider as BpHotkeysProvider,
   Icon as BpIcon,
@@ -21,6 +33,43 @@ import {
 } from "@blueprintjs/core";
 import { Table as BpTable, type TableProps as BpTableProps } from "@blueprintjs/table";
 import type { PropsWithChildren } from "react";
+import { wait } from "./motion/motion";
+
+// Blueprint's overlays and Collapse wait a fixed time in JavaScript before they unmount their
+// content (300 ms for overlays and popovers, 200 ms for Collapse). These wrappers pass the time
+// the theme's motion tokens give instead (motion.ts `wait`), so the content stays until
+// motion.css has finished moving it. A `transitionDuration` passed in still wins.
+
+/** A modal window over the page, for a task that needs the person's full attention, such as editing an issue's plan. It opens and closes on the theme's motion tokens. */
+export function Dialog(props: DialogProps) {
+  return <BpDialog {...props} transitionDuration={props.transitionDuration ?? wait("dialog")} />;
+}
+
+/** A panel that slides in from an edge of the screen, for detail that sits beside the page, such as an agent's log. It moves on the theme's motion tokens. */
+export function Drawer(props: DrawerProps) {
+  return <BpDrawer {...props} transitionDuration={props.transitionDuration ?? wait("drawer")} />;
+}
+
+/** A modal question with a confirm and a cancel button, for an action that is hard to undo, such as Overturn. It opens and closes on the theme's motion tokens. */
+export function Alert(props: AlertProps) {
+  return <BpAlert {...props} transitionDuration={props.transitionDuration ?? wait("dialog")} />;
+}
+
+/** Shows and hides its children by growing and shrinking their height. temet's Disclosure uses it; it moves on the theme's motion tokens. */
+export function Collapse(props: CollapseProps) {
+  return <BpCollapse {...props} transitionDuration={props.transitionDuration ?? wait("collapseBlueprint")} />;
+}
+
+/** A menu that opens where the person right-clicks, such as an issue row's actions. It opens and closes on the theme's motion tokens. */
+export function ContextMenu(props: ContextMenuProps) {
+  const { popoverProps } = props;
+  return <BpContextMenu {...props} popoverProps={{ ...popoverProps, transitionDuration: popoverProps?.transitionDuration ?? wait("popover") }} />;
+}
+
+/** A short label shown on hover or focus, for the name of an icon-only control or the full text of a cut-short value. It appears on the theme's motion tokens. */
+export function Tooltip(props: TooltipProps) {
+  return <BpTooltip {...props} transitionDuration={props.transitionDuration ?? wait("tooltip")} />;
+}
 
 
 /** Blueprint's Icon, for an icon given by name. Prefer the icon components from @blueprintjs/icons, which need no loading. */
@@ -156,7 +205,7 @@ export interface PopoverProps extends Omit<PopoverNextProps, PopoverLocal> {
  * and DateInput already use PopoverNext. Position it with `placement`, such as "bottom-start".
  */
 export function Popover(props: PopoverProps) {
-  return <PopoverNext {...props} />;
+  return <PopoverNext {...props} transitionDuration={props.transitionDuration ?? wait("popover")} />;
 }
 
 type TableLocal =

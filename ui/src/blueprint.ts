@@ -48,14 +48,9 @@ export {
   NonIdealState,
   OverlayToaster,
   Toast,
-  // Overlays
-  Tooltip,
-  Dialog,
+  // Overlays (Tooltip, Dialog, Drawer, Alert and ContextMenu are wrapped in blueprint-wrapped.tsx)
   DialogBody,
   DialogFooter,
-  Drawer,
-  Alert,
-  ContextMenu,
   Menu,
   MenuItem,
   MenuDivider,
@@ -74,8 +69,7 @@ export {
   TagInput,
   EditableText,
   Label,
-  // Disclosure and keys
-  Collapse,
+  // Disclosure and keys (Collapse is wrapped in blueprint-wrapped.tsx)
   HotkeysTarget,
   useHotkeys,
   // Icons and setup

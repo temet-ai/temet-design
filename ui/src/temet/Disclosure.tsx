@@ -1,5 +1,6 @@
 import { useId, useState, type JSX, type ReactNode } from "react";
-import { Button, Collapse } from "@blueprintjs/core";
+import { Button } from "@blueprintjs/core";
+import { Collapse } from "../blueprint-wrapped";
 import { Minus, Plus } from "@blueprintjs/icons";
 
 export interface DisclosureProps {
