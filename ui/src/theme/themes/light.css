@@ -87,6 +87,8 @@
   --tm-surface-toast-hover: var(--bp-palette-light-gray-4);
   --tm-surface-tooltip: var(--bp-palette-dark-gray-5);
   --tm-backdrop: color-mix(in srgb, var(--bp-palette-dark-gray-1) 24%, transparent);
+  /* An overlay's edge (popover, menu, select): a 1 px ring, no blur. */
+  --tm-shadow-overlay: 0 0 0 1px var(--tm-edge);
   --tm-edge: #14101a2e;
   --tm-edge-quiet: #14101a14;
   --tm-cut: 8px;
