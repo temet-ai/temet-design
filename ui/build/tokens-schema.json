@@ -16,9 +16,9 @@
     },
     "units": {
       "type": "object",
-      "description": "Each token's type, with exactly the keys of every theme: colour (#rrggbbaa), px (number), ms (number), curve ([x1,y1,x2,y2]), number (a weight, line height, z-index or opacity), fonts (an array of family names) or shadow (an array of layers). A token has the same type in every theme. The build fails when these keys differ from a theme's.",
+      "description": "Each token's type, with exactly the keys of every theme: color (#rrggbbaa), px (number), ms (number), curve ([x1,y1,x2,y2]), number (a weight, line height, z-index or opacity), font-stack (an array of family names) or shadow (an array of layers). A token has the same type in every theme. The build fails when these keys differ from a theme's.",
       "propertyNames": { "pattern": "^--(bp6?|tm)-" },
-      "additionalProperties": { "enum": ["colour", "px", "ms", "curve", "number", "fonts", "shadow"] }
+      "additionalProperties": { "enum": ["color", "px", "ms", "curve", "number", "font-stack", "shadow"] }
     },
     "themes": {
       "type": "object",
