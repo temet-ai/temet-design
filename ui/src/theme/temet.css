@@ -387,6 +387,16 @@
   font-weight: var(--bp-typography-weight-default);
   color: var(--bp-typography-color-muted);
 }
+/* Where an agent runs moves under its role when the two do not fit on one line, so a machine and
+   model are read whole. ListRow's ellipsis still applies to a place longer than the whole line. */
+.tm-groups-group .tm-row-compact .tm-row-main {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.tm-groups-group .tm-row-compact .tm-row-meta {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
 /* The "No agents" row has no title, so its text starts on the same line as the rows' text. */
 .tm-groups-empty .tm-row-title {
   display: none;

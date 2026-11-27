@@ -41,7 +41,7 @@ export const Default: Story = {
   ),
 };
 
-/** Long names and places are cut short; the status keeps its whole word. */
+/** A long place moves under the role; a group name or place longer than the line is cut short. The status keeps its whole word. */
 export const LongNames: Story = {
   render: (args) => (
     <GroupList
