@@ -4,7 +4,7 @@
   "title": "dist/tokens.json",
   "description": "The theme file temet-work's GPUI app is generated from, written by build/export-tokens.ts at the end of npm run build. Keys of a theme are CSS custom property names verbatim (--tm-edge-quiet becomes TM_EDGE_QUIET in Rust); a key is never renamed or removed, and a renamed token keeps its old name as well. $defs.requiredKeys lists every key a theme must have: the build fails when one is missing, so the list only grows.",
   "type": "object",
-  "required": ["version", "commit", "settings", "themes", "fonts", "status", "stages", "parts", "components", "componentsCommit", "motion"],
+  "required": ["version", "commit", "settings", "units", "themes", "fonts", "status", "stages", "parts", "components", "componentsCommit", "motion"],
   "additionalProperties": false,
   "properties": {
     "version": { "type": "string", "description": "The package version in ui/package.json." },
@@ -13,6 +13,12 @@
       "type": "array",
       "items": { "type": "string", "pattern": "^--(bp6?|tm)-" },
       "description": "Tokens a person may override in temet-work's settings. The same for every theme; each is a key of every theme."
+    },
+    "units": {
+      "type": "object",
+      "description": "Each token's type, with exactly the keys of every theme: colour (#rrggbbaa), px (number), ms (number), curve ([x1,y1,x2,y2]), number (a weight, line height, z-index or opacity), fonts (an array of family names) or shadow (an array of layers). A token has the same type in every theme. The build fails when these keys differ from a theme's.",
+      "propertyNames": { "pattern": "^--(bp6?|tm)-" },
+      "additionalProperties": { "enum": ["colour", "px", "ms", "curve", "number", "fonts", "shadow"] }
     },
     "themes": {
       "type": "object",
@@ -73,7 +79,7 @@
     },
     "components": {
       "type": "object",
-      "description": "Measured from the rendered stories by build/measure-components.ts: components[theme][component][variant][state]. A variant is named by the element's variant classes (intent-primary minimal, tm-row tm-row-compact) or default; a state is rest, hover, active, focus or disabled. Every theme has the same components, variants and states.",
+      "description": "Measured from the rendered stories by build/measure-components.ts: components[theme][component][variant][state]. A variant is named by the variant classes of the element and of its component root or nearest tm-* ancestor (intent-primary minimal, tm-row tm-row-compact), prefixed with the sub-element (th:, td:, dialog-header:) where a component has several, or default; a state is rest, hover, active, focus or disabled. Every theme has the same components, variants and states.",
       "additionalProperties": {
         "type": "object",
         "additionalProperties": {
@@ -147,7 +153,7 @@
     },
     "measured": {
       "type": "object",
-      "required": ["background", "text", "border", "radius", "height", "padding", "fontSize", "fontWeight", "shadow"],
+      "required": ["background", "text", "border", "radius", "height", "padding", "fontSize", "fontWeight", "shadow", "outline"],
       "additionalProperties": false,
       "properties": {
         "background": { "$ref": "#/$defs/colour" },
@@ -165,7 +171,17 @@
         "padding": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "top, right, bottom, left in px" },
         "fontSize": { "type": "number" },
         "fontWeight": { "type": "number" },
-        "shadow": { "$ref": "#/$defs/shadow" }
+        "shadow": { "$ref": "#/$defs/shadow" },
+        "outline": {
+          "type": "object",
+          "description": "The focus ring: width and offset in px, colour null when there is none.",
+          "required": ["width", "color", "offset"],
+          "properties": {
+            "width": { "type": "number" },
+            "color": { "anyOf": [{ "$ref": "#/$defs/colour" }, { "type": "null" }] },
+            "offset": { "type": "number" }
+          }
+        }
       }
     },
     "step": {

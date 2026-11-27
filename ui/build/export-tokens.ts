@@ -3,6 +3,8 @@
 //
 //   version, commit         the package version and the commit the file was built from
 //   settings                tokens a user may override, the same for every theme
+//   units                   each key's type, the same keys as every theme: colour, px, ms, curve,
+//                           number, fonts or shadow
 //   themes {name: {...}}    every --bp-* and --tm-* key set on the page root, by its CSS name
 //                           verbatim, with values resolved by Chrome: colours "#rrggbbaa", lengths
 //                           px numbers, durations ms numbers, curves [x1,y1,x2,y2], font stacks
@@ -159,32 +161,44 @@ const CURVES: Record<string, number[]> = {
   "ease-in-out": [0.42, 0, 0.58, 1],
 };
 
+/** A token's type, the `units` entry temet-work picks its Rust type from. */
+export type Unit = "colour" | "px" | "ms" | "curve" | "number" | "fonts" | "shadow";
+
 /** One resolved value, typed from what it is. */
-function resolveValue(name: string, v: { raw: string; color: string | null; shadow: string | null }): Json {
+function resolveValue(name: string, v: { raw: string; color: string | null; shadow: string | null }): [Unit, Json] {
   const raw = v.raw;
   if (raw === "") throw new Error(`export-tokens: ${name} has no value on the page root`);
-  if (/family|^--tm-font-/.test(name)) return raw.split(",").map((s) => s.trim().replace(/^["']|["']$/g, ""));
-  if (v.color) return toHex(v.color);
-  if (v.shadow) return toShadow(v.shadow);
+  if (/family|^--tm-font-/.test(name)) return ["fonts", raw.split(",").map((s) => s.trim().replace(/^["']|["']$/g, ""))];
+  if (v.color) return ["colour", toHex(v.color)];
+  if (v.shadow) return ["shadow", toShadow(v.shadow)];
   let m = /^cubic-bezier\(([^)]*)\)$/.exec(raw);
-  if (m) return m[1].split(",").map((s) => +s.trim());
-  if (raw in CURVES) return CURVES[raw];
+  if (m) return ["curve", m[1].split(",").map((s) => +s.trim())];
+  if (raw in CURVES) return ["curve", CURVES[raw]];
   m = /^(-?[\d.]+)(ms|s)$/.exec(raw);
-  if (m) return +(+m[1] * (m[2] === "s" ? 1000 : 1)).toFixed(3);
+  if (m) return ["ms", +(+m[1] * (m[2] === "s" ? 1000 : 1)).toFixed(3)];
   m = /^(-?[\d.]+)px$/.exec(raw);
-  if (m) return +m[1];
-  if (/^-?[\d.]+$/.test(raw)) return +raw;
+  if (m) return ["px", +m[1]];
+  if (/^-?[\d.]+$/.test(raw)) return ["number", +raw];
   throw new Error(`export-tokens: ${name} = "${raw}" is not a colour, length, duration, curve, number, font stack or shadow`);
 }
 
+/** Each key's unit, which must be the same in every theme. */
+function unitsOf(themes: Record<string, { units: Record<string, Unit> }>): Record<string, Unit> {
+  const names = Object.keys(themes);
+  const units = themes[names[0]].units;
+  const clash = names.slice(1).flatMap((t) => Object.entries(themes[t].units).filter(([k, u]) => units[k] !== undefined && units[k] !== u).map(([k, u]) => `${k} is ${units[k]} in ${names[0]} and ${u} in ${t}`));
+  if (clash.length) throw new Error(`export-tokens: a token has a different type in two themes: ${clash.join(", ")}`);
+  return units;
+}
+
 /** Every theme's keys and resolved values, read in Chrome from the built theme.css. */
-export async function readThemeValues(themes: Record<string, string>): Promise<Record<string, Record<string, Json>>> {
+export async function readThemeValues(themes: Record<string, string>): Promise<Record<string, { values: Record<string, Json>; units: Record<string, Unit> }>> {
   const css = join(DIST, "theme.css");
   if (!existsSync(css)) throw new Error("export-tokens: dist/theme.css is missing; the library build writes it");
   const sheet = readFileSync(css, "utf8").replace(/<\/style/gi, "<\\/style");
   const page = await Page.open(PROBE_WIDTH, 900);
   try {
-    const out: Record<string, Record<string, Json>> = {};
+    const out: Record<string, { values: Record<string, Json>; units: Record<string, Unit> }> = {};
     for (const [name, classes] of Object.entries(themes)) {
       // The stylesheet is inlined: a linked file:// sheet is cross-origin to a data: page, and its
       // rules could not be read.
@@ -192,11 +206,12 @@ export async function readThemeValues(themes: Record<string, string>): Promise<R
       await page.goto(`data:text/html;base64,${Buffer.from(html).toString("base64")}`);
       const read = await page.eval<Read>(READ_IN_PAGE);
       const values: Record<string, Json> = {};
+      const units: Record<string, Unit> = {};
       for (const key of Object.keys(read).sort()) {
         if (key.startsWith("--bp-palette-") && !DOCUMENTED_RAMPS.test(key)) continue;
-        values[key] = resolveValue(key, read[key]);
+        [units[key], values[key]] = resolveValue(key, read[key]);
       }
-      out[name] = values;
+      out[name] = { values, units };
     }
     return out;
   } finally {
@@ -305,6 +320,12 @@ export function checkTokens(tokens: Record<string, Json>, previous: Record<strin
   const themes = tokens.themes as Record<string, Record<string, Json>>;
   const names = Object.keys(themes);
   const keysOf = (t: string) => Object.keys(themes[t]).sort();
+  const unitKeys = Object.keys((tokens.units ?? {}) as Record<string, Json>).sort();
+  for (const t of names) {
+    const a = keysOf(t);
+    const diff = [...a.filter((k) => !unitKeys.includes(k)).map((k) => `${k} has no unit`), ...unitKeys.filter((k) => !a.includes(k)).map((k) => `${k} has a unit but is not in ${t}`)];
+    if (diff.length) problems.push(`units and ${t} differ in keys: ${diff.join(", ")}`);
+  }
   for (const t of names.slice(1)) {
     const a = keysOf(names[0]), b = keysOf(t);
     const diff = [...a.filter((k) => !b.includes(k)).map((k) => `${k} only in ${names[0]}`), ...b.filter((k) => !a.includes(k)).map((k) => `${k} only in ${t}`)];
@@ -331,7 +352,9 @@ export function checkTokens(tokens: Record<string, Json>, previous: Record<strin
 export async function buildTokens(): Promise<Record<string, Json>> {
   checkThemeFiles();
   const pkg = JSON.parse(readFileSync(join(UI, "package.json"), "utf8")) as { version: string };
-  const themes = await readThemeValues(readThemes());
+  const read = await readThemeValues(readThemes());
+  const themes = Object.fromEntries(Object.entries(read).map(([t, r]) => [t, r.values]));
+  const units = unitsOf(read);
   const measuredFile = join(UI, "build/components.json");
   if (!existsSync(measuredFile)) throw new Error("export-tokens: build/components.json is missing; run node build/measure-components.ts with Storybook on 6106");
   const measured = JSON.parse(readFileSync(measuredFile, "utf8")) as { commit: string; parts: Json; components: Json };
@@ -340,6 +363,7 @@ export async function buildTokens(): Promise<Record<string, Json>> {
     version: pkg.version,
     commit: gitCommit(),
     settings: SETTINGS,
+    units,
     themes,
     fonts: FONTS,
     status: Object.entries(STATUS).map(([name, s]) => ({ name, word: s.word, icon: iconName(s.icon), intent: s.intent })),
