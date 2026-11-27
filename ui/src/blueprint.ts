@@ -61,7 +61,6 @@ export {
   MenuDivider,
   // Forms
   FormGroup,
-  InputGroup,
   TextArea,
   NumericInput,
   Checkbox,

@@ -48,3 +48,197 @@
 .tm-disclosure-head {
   font-weight: var(--bp-typography-weight-bold);
 }
+
+/* ===== Shared text ===== */
+.tm-mono {
+  font-family: var(--bp-typography-family-mono);
+  font-size: var(--tm-text-code);
+}
+
+/* ===== Heading ===== */
+.tm-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tm-space-4);
+  margin: 0;
+  font-weight: var(--tm-weight-heading);
+}
+.tm-heading-page {
+  font-size: var(--tm-text-page);
+  line-height: var(--tm-leading-page);
+}
+.tm-heading-pane {
+  margin-bottom: var(--tm-space-3);
+  font-size: var(--tm-text-pane);
+  line-height: var(--tm-leading-pane);
+}
+.tm-heading-section {
+  margin-bottom: var(--tm-space-3);
+  font-size: var(--tm-text-section);
+}
+.tm-heading-text {
+  min-width: 0;
+}
+.tm-heading-note {
+  flex: none;
+  font-size: var(--tm-text-small);
+  font-weight: var(--bp-typography-weight-default);
+  color: var(--bp-typography-color-muted);
+}
+
+/* ===== PropertyList ===== */
+/* Each pair is its own grid row through display: contents, so the labels share one column. */
+.tm-props {
+  display: grid;
+  grid-template-columns: var(--tm-label-width) minmax(0, 1fr);
+  gap: var(--tm-space-3) var(--tm-space-4);
+  margin: 0;
+}
+.tm-props-narrow {
+  grid-template-columns: var(--tm-label-width-narrow) minmax(0, 1fr);
+}
+.tm-props-item {
+  display: contents;
+}
+.tm-props dt {
+  color: var(--bp-typography-color-muted);
+}
+.tm-props dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tm-props dd.tm-props-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tm-space-2);
+}
+
+/* ===== Meter ===== */
+.tm-meter {
+  padding: var(--tm-space-1) var(--tm-space-2) var(--tm-space-3);
+}
+.tm-meter-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--tm-space-4);
+  margin-bottom: var(--tm-space-2);
+}
+.tm-meter-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tm-meter-reading {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tm-meter-note {
+  color: var(--bp-typography-color-muted);
+}
+
+/* ===== ListRow ===== */
+.tm-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tm-space-4);
+  padding: var(--tm-space-4) 0;
+  border-top: var(--bp-surface-border-width) solid var(--tm-edge-quiet);
+}
+.tm-row-inset {
+  padding-left: var(--tm-space-5);
+  padding-right: var(--tm-space-5);
+}
+.tm-row-main {
+  flex: 1;
+  min-width: 0;
+}
+.tm-row-strong {
+  font-weight: var(--tm-weight-heading);
+}
+/* A meta line can hold a tag beside text, so its items wrap as a row. */
+.tm-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tm-space-1) var(--tm-space-3);
+  font-size: var(--tm-text-small);
+  color: var(--bp-typography-color-muted);
+}
+.tm-row-body {
+  margin-top: var(--tm-space-3);
+}
+.tm-row-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-5);
+}
+/* Compact: one line at the side column's row height, the meta cut short before the end. */
+.tm-row-compact {
+  align-items: center;
+  min-height: var(--tm-row-side);
+  padding: var(--tm-space-1) var(--tm-space-2);
+}
+.tm-row-compact .tm-row-main {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tm-space-3);
+}
+.tm-row-compact .tm-row-title {
+  flex: none;
+}
+.tm-row-compact .tm-row-meta {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== AppShell ===== */
+.tm-shell {
+  display: grid;
+  grid-template-columns: var(--tm-col-left) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100vh;
+  background: var(--tm-surface-page);
+  color: var(--bp-typography-color-default-rest);
+}
+.tm-shell.tm-shell-side {
+  grid-template-columns: var(--tm-col-left) minmax(0, 1fr) var(--tm-col-right);
+}
+.tm-shell.tm-shell-top {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.tm-shell-bar {
+  grid-column: 1 / -1;
+  padding: var(--tm-space-3) var(--tm-space-5);
+  background: var(--tm-surface-panel);
+  border-bottom: var(--bp-surface-border-width) solid var(--tm-edge);
+}
+.tm-shell-col {
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-5);
+  padding: var(--tm-space-5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--tm-edge) transparent;
+}
+.tm-shell-nav {
+  gap: var(--tm-space-6);
+  padding: var(--tm-space-4);
+  background: var(--tm-surface-panel);
+  border-right: var(--bp-surface-border-width) solid var(--tm-edge);
+}
+.tm-shell-pane {
+  background: var(--tm-surface-panel);
+  border-left: var(--bp-surface-border-width) solid var(--tm-edge);
+}
