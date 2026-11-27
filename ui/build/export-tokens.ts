@@ -313,6 +313,81 @@ function copyFonts(): string[] {
   return copied;
 }
 
+// temet-work's GPUI parts look themselves up by the component look keys ("Component / variant /
+// state"), so the keys are an interface. LOOK_KEYS is the committed baseline; LOOK_KEY_RENAMES maps
+// an old key to its new name for a deliberate rename. The measurer adds new keys to the baseline
+// and refuses to write a measure that drops one; the build refuses a components.json whose keys
+// differ from the baseline after renames.
+export const LOOK_KEYS = "build/look-keys.json";
+export const LOOK_KEY_RENAMES = "build/look-key-renames.json";
+
+type Measures = Record<string, Record<string, Record<string, Record<string, unknown>>>>;
+
+/** Every "Component / variant / state" key of one theme's measures. */
+export function lookKeys(theme: Record<string, Record<string, Record<string, unknown>>>): string[] {
+  return Object.entries(theme)
+    .flatMap(([c, variants]) => Object.entries(variants).flatMap(([v, states]) => Object.keys(states).map((s) => `${c} / ${v} / ${s}`)))
+    .sort();
+}
+
+export function readLookKeys(): string[] {
+  const file = join(UI, LOOK_KEYS);
+  if (!existsSync(file)) throw new Error(`export-tokens: ${LOOK_KEYS} is missing; it is the committed list of component look keys temet-work reads`);
+  return (JSON.parse(readFileSync(file, "utf8")) as { keys: string[] }).keys;
+}
+
+export function readLookKeyRenames(): Record<string, string> {
+  const file = join(UI, LOOK_KEY_RENAMES);
+  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as { renames: Record<string, string> }).renames : {};
+}
+
+/** The baseline with every rename applied, each new name paired with the baseline key it came from. */
+export function expectedLookKeys(): Map<string, string> {
+  const renames = readLookKeyRenames();
+  return new Map(readLookKeys().map((k) => [renames[k] ?? k, k]));
+}
+
+/** Baseline keys (after renames) that `keys` lacks, named as "key" or "old -> new". */
+export function missingLookKeys(keys: string[]): string[] {
+  const have = new Set(keys);
+  return [...expectedLookKeys()].filter(([now]) => !have.has(now)).map(([now, old]) => (now === old ? now : `${old} -> ${now}`));
+}
+
+/** Throws unless every theme's measured keys equal the baseline after renames, naming each key. */
+export function checkLookKeys(components: Measures): void {
+  const expected = expectedLookKeys();
+  const problems = Object.entries(components).flatMap(([t, measures]) => {
+    const keys = lookKeys(measures);
+    const lost = missingLookKeys(keys).map((k) => `${t}: missing ${k}`);
+    const extra = keys.filter((k) => !expected.has(k)).map((k) => `${t}: not in the baseline ${k}`);
+    return [...lost, ...extra];
+  });
+  if (problems.length)
+    throw new Error(
+      `export-tokens: build/components.json does not match ${LOOK_KEYS}, the component look keys temet-work reads. ` +
+        `A missing key needs its part's naming restored, or an "old": "new" entry in ${LOOK_KEY_RENAMES}; ` +
+        `a key not in the baseline is added by re-running node build/measure-components.ts.\n  ${problems.join("\n  ")}`,
+    );
+}
+
+/** The newest commit that touched what the measures are read from. */
+const MEASURED_FROM = ["src/theme", "src/temet", "src/stories/blueprint"];
+
+/** Throws when the measures predate the last commit to the theme, the parts or the Blueprint stories. */
+export function checkMeasureFresh(measuredAt: string): void {
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: UI, encoding: "utf8" }).trim();
+  const last = git("log", "-1", "--format=%H", "--", ...MEASURED_FROM);
+  if (!last) return;
+  try {
+    git("merge-base", "--is-ancestor", last, measuredAt);
+  } catch {
+    throw new Error(
+      `export-tokens: build/components.json was measured at ${measuredAt.slice(0, 7)}, before ${last.slice(0, 7)} changed ${MEASURED_FROM.join(", ")}; ` +
+        `re-measure with Storybook on 6106: node build/measure-components.ts`,
+    );
+  }
+}
+
 /** Checks the file before it is written. Throws with every problem found. */
 export function checkTokens(tokens: Record<string, Json>, previous: Record<string, Json> | null): void {
   const problems: string[] = [];
@@ -358,6 +433,8 @@ export async function buildTokens(): Promise<Record<string, Json>> {
   const measuredFile = join(UI, "build/components.json");
   if (!existsSync(measuredFile)) throw new Error("export-tokens: build/components.json is missing; run node build/measure-components.ts with Storybook on 6106");
   const measured = JSON.parse(readFileSync(measuredFile, "utf8")) as { commit: string; parts: Json; components: Json };
+  checkMeasureFresh(measured.commit);
+  checkLookKeys(measured.components as Measures);
   const first = themes[Object.keys(themes)[0]];
   const tokens: Record<string, Json> = {
     version: pkg.version,

@@ -4,6 +4,13 @@
 //
 //   node build/measure-components.ts            (from ui/)
 //
+// temet-work looks its parts up by the component look keys ("Component / variant / state"). A key
+// is the component's name, the variant named from the element's classes plus those of its root or
+// nearest tm-* ancestor, and the state. build/look-keys.json is the committed baseline. A measure
+// that drops a baseline key writes nothing and names each dropped key. A deliberate rename goes in
+// build/look-key-renames.json as {"renames": {"old": "new"}}, and the commit message lists it as
+// `old -> new`. New keys are added to the baseline.
+//
 // For each component it opens the listed stories, takes every element the selector matches,
 // names its variant from its classes and attributes, forces each state with DevTools'
 // CSS.forcePseudoState (a disabled element is measured once, as "disabled"), and records the
@@ -15,7 +22,7 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Page } from "./chrome.ts";
-import { readThemes, toHex, toShadow } from "./export-tokens.ts";
+import { LOOK_KEYS, LOOK_KEY_RENAMES, lookKeys, missingLookKeys, readThemes, toHex, toShadow } from "./export-tokens.ts";
 
 const UI = join(dirname(fileURLToPath(import.meta.url)), "..");
 const STORYBOOK = process.env.STORYBOOK_URL ?? "http://127.0.0.1:6106";
@@ -274,10 +281,19 @@ async function main(): Promise<void> {
     });
     throw new Error(`measure-components: ${t} and ${themes[0]} measured different variants or states:\n  ${diff.join("\n  ")}`);
   }
+  // temet-work looks its parts up by these keys: a baseline key may only disappear through a rename.
+  const now = lookKeys(measured[themes[0]]);
+  const gone = missingLookKeys(now);
+  if (gone.length)
+    throw new Error(
+      `measure-components: ${gone.length} component look keys temet-work reads are missing from this measure; nothing written. ` +
+        `Restore the part's naming, or add each as "old": "new" to ${LOOK_KEY_RENAMES} and list it as \`old -> new\` in the commit message.\n  ${gone.join("\n  ")}`,
+    );
+  writeFileSync(join(UI, LOOK_KEYS), JSON.stringify({ keys: now }, null, 2) + "\n");
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: UI, encoding: "utf8" }).trim();
   const file = join(UI, "build/components.json");
   writeFileSync(file, JSON.stringify({ commit, storybook: STORYBOOK, parts, components: measured }, null, 2) + "\n");
-  console.log(`measure-components: wrote build/components.json (${parts.length} parts, ${SPECS.length} components, ${themes.length} themes)`);
+  console.log(`measure-components: wrote build/components.json (${parts.length} parts, ${SPECS.length} components, ${themes.length} themes) and ${LOOK_KEYS} (${now.length} keys)`);
 }
 
 await main();
