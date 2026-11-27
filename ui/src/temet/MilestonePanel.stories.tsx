@@ -28,6 +28,12 @@ export const NotStarted: Story = {
   args: { name: "radar 0.5", done: 0, total: 6, due: "16 Jan" },
 };
 
+/** A milestone with no issues: its name, its due date and "No issues". */
+export const Empty: Story = {
+  args: { name: "radar 0.6", done: 0, total: 0, due: "27 Feb" },
+  render: (args) => <MilestonePanel {...args} />,
+};
+
 /** Grouped by stage there is no milestone figure, so no bar. */
 export const ByStage: Story = {
   args: { name: "By stage", done: undefined, total: undefined, due: undefined, summary: "3 issues" },

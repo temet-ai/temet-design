@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ProgressBar, SectionCard } from "@blueprintjs/core";
 import { CutPanel, type CutPanelProps } from "./CutPanel";
+import { IssueTable } from "./IssueTable";
 import { Section } from "./Section";
 
 export interface MilestonePanelProps extends Omit<CutPanelProps, "attention" | "padded" | "children" | "title"> {
@@ -10,7 +11,7 @@ export interface MilestonePanelProps extends Omit<CutPanelProps, "attention" | "
   due?: string;
   /** How many of its issues are done. With `total`, draws the figure and a progress bar. */
   done?: number;
-  /** How many issues it has. */
+  /** How many issues it has. At 0 the panel shows only its name, its due date and "No issues". */
   total?: number;
   /** Text under the title in place of the done figure and due date, such as "7 issues". */
   summary?: string;
@@ -23,11 +24,15 @@ export interface MilestonePanelProps extends Omit<CutPanelProps, "attention" | "
 /**
  * A cut-corner panel for a milestone and its issues: the name, how many are done and when it is
  * due, a progress bar, and an IssueTable below. Without `done` and `total` it has no bar, for a
- * panel that groups issues by stage or group.
+ * panel that groups issues by stage or group. With `total` 0 it shows only the name, the due date
+ * and "No issues": no done figure, no bar and no table head, and `summary` and the children are
+ * left out.
  */
 export function MilestonePanel({ name, due, done, total, summary, headingLevel = 2, children, ...rest }: MilestonePanelProps) {
-  const counted = done != null && total != null;
-  const subtitle = summary ?? [counted && `${done} / ${total} done`, due && `due ${due}`].filter(Boolean).join(" · ");
+  const empty = total === 0;
+  const counted = !empty && done != null && total != null;
+  const dueText = due && `due ${due}`;
+  const subtitle = empty ? dueText : (summary ?? [counted && `${done} / ${total} done`, dueText].filter(Boolean).join(" · "));
   return (
     <CutPanel {...rest}>
       <Section
@@ -39,12 +44,12 @@ export function MilestonePanel({ name, due, done, total, summary, headingLevel =
         rightElement={
           counted ? (
             <div className="tm-milestone-bar">
-              <ProgressBar intent="primary" value={total ? done / total : 0} stripes={false} animate={false} aria-label={`${name}: ${done} of ${total} done`} />
+              <ProgressBar intent="primary" value={done / total} stripes={false} animate={false} aria-label={`${name}: ${done} of ${total} done`} />
             </div>
           ) : undefined
         }
       >
-        <SectionCard padded={false}>{children}</SectionCard>
+        <SectionCard padded={false}>{empty ? <IssueTable issues={[]} /> : children}</SectionCard>
       </Section>
     </CutPanel>
   );

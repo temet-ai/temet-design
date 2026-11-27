@@ -53,6 +53,7 @@ export const Narrow: Story = {
   decorators: [(Story) => <div style={{ maxWidth: "var(--tm-col-right-wide)" }}><Story /></div>],
 };
 
+/** With no issues there is no table and no head row. */
 export const Empty: Story = {
   args: { issues: [], selected: undefined },
 };

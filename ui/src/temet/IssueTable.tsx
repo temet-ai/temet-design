@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
-import { HTMLTable } from "@blueprintjs/core";
+import { HTMLTable, SectionCard } from "@blueprintjs/core";
 import { STAGE_NAMES, type StageName } from "./stages";
 import { StageTag } from "./StageTag";
 import { TableRow } from "./TableRow";
@@ -36,7 +36,7 @@ export interface IssueTableProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
 /**
  * temet-work's issues as a table of key, title, stage, agent and last change. Every table takes the
  * theme's column widths, so columns line up from panel to panel. A narrow table leaves out the
- * Agent column. With no issues it says "No issues".
+ * Agent column. With no issues it draws no table and no head row, only "No issues".
  */
 export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, className, ...rest }: IssueTableProps) {
   const self = useRef<HTMLDivElement>(null);
@@ -74,6 +74,14 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
     onSelect?.(key);
   };
 
+  // Not a table when empty: Blueprint rules off a table's first row, which would double the edge above it.
+  if (!issues.length)
+    return (
+      <div {...rest} ref={self} className={className}>
+        <SectionCard className="tm-issue-quiet">No issues</SectionCard>
+      </div>
+    );
+
   return (
     <div {...rest} ref={self} className={className}>
       <HTMLTable compact interactive={!!onSelect} className="tm-issues">
@@ -93,53 +101,43 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
             <th>Updated</th>
           </tr>
         </thead>
-        {issues.length === 0 && (
-          <tbody>
-            <tr>
-              <td colSpan={columns} className="tm-issue-quiet">
-                No issues
-              </td>
-            </tr>
+        {groups.map((g) => (
+          <tbody key={g.id}>
+            {groupBy && (
+              <tr>
+                <th colSpan={columns} scope="colgroup">
+                  <span className="tm-issue-group">
+                    {g.stage ? <StageTag stage={g.stage} /> : g.id}
+                    <span className="tm-issue-count">{g.issues.length === 1 ? "1 issue" : `${g.issues.length} issues`}</span>
+                  </span>
+                </th>
+              </tr>
+            )}
+            {g.issues.map((i) => (
+              <TableRow
+                key={i.key}
+                selected={onSelect || selected ? i.key === selected : undefined}
+                tabIndex={onSelect ? 0 : undefined}
+                onClick={onSelect && (() => onSelect(i.key))}
+                onKeyDown={onSelect && press(i.key)}
+              >
+                <td className="tm-mono tm-issue-key" title={i.key}>
+                  {i.key}
+                </td>
+                <td title={i.title}>
+                  <div className="tm-issue-title">{i.title}</div>
+                </td>
+                {showStage && (
+                  <td>
+                    <StageTag stage={i.stage} />
+                  </td>
+                )}
+                {agent && <td className="tm-issue-quiet">{i.agent ?? "None"}</td>}
+                <td className="tm-issue-quiet">{i.updated}</td>
+              </TableRow>
+            ))}
           </tbody>
-        )}
-        {issues.length > 0 &&
-          groups.map((g) => (
-            <tbody key={g.id}>
-              {groupBy && (
-                <tr>
-                  <th colSpan={columns} scope="colgroup">
-                    <span className="tm-issue-group">
-                      {g.stage ? <StageTag stage={g.stage} /> : g.id}
-                      <span className="tm-issue-count">{g.issues.length === 1 ? "1 issue" : `${g.issues.length} issues`}</span>
-                    </span>
-                  </th>
-                </tr>
-              )}
-              {g.issues.map((i) => (
-                <TableRow
-                  key={i.key}
-                  selected={onSelect || selected ? i.key === selected : undefined}
-                  tabIndex={onSelect ? 0 : undefined}
-                  onClick={onSelect && (() => onSelect(i.key))}
-                  onKeyDown={onSelect && press(i.key)}
-                >
-                  <td className="tm-mono tm-issue-key" title={i.key}>
-                    {i.key}
-                  </td>
-                  <td title={i.title}>
-                    <div className="tm-issue-title">{i.title}</div>
-                  </td>
-                  {showStage && (
-                    <td>
-                      <StageTag stage={i.stage} />
-                    </td>
-                  )}
-                  {agent && <td className="tm-issue-quiet">{i.agent ?? "None"}</td>}
-                  <td className="tm-issue-quiet">{i.updated}</td>
-                </TableRow>
-              ))}
-            </tbody>
-          ))}
+        ))}
       </HTMLTable>
     </div>
   );
