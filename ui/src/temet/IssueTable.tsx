@@ -1,0 +1,146 @@
+import { useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
+import { HTMLTable } from "@blueprintjs/core";
+import { STAGE_NAMES, type StageName } from "./stages";
+import { StageTag } from "./StageTag";
+import { TableRow } from "./TableRow";
+
+/** One issue as a row of the table. */
+export interface IssueSummary {
+  /** The issue's key, such as radar#44. */
+  key: string;
+  /** The issue's title. It takes up to two lines, then ends in an ellipsis. */
+  title: string;
+  /** Where the issue is in its work. */
+  stage: StageName;
+  /** The agent group working on it, used by groupBy="group". */
+  group?: string;
+  /** The agent holding it: role and runtime. Shows None when left out. */
+  agent?: string;
+  /** How long ago it changed, such as "4 min ago". */
+  updated: string;
+}
+
+export interface IssueTableProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "onSelect"> {
+  /** The issues, in order. */
+  issues: IssueSummary[];
+  /** Puts the issues under a row per stage (in the order of the stages, without the Stage column) or per agent group. To group by milestone, give each MilestonePanel its own table. */
+  groupBy?: "stage" | "group";
+  /** The key of the selected issue. */
+  selected?: string;
+  /** Called with an issue's key when its row is clicked, or Enter or Space is pressed on it. Without it rows cannot be selected. */
+  onSelect?: (key: string) => void;
+  /** Whether the Agent column shows. Left out, it shows when the table is wide enough to leave the title its room. */
+  showAgent?: boolean;
+}
+
+/**
+ * temet-work's issues as a table of key, title, stage, agent and last change. Every table takes the
+ * theme's column widths, so columns line up from panel to panel. A narrow table leaves out the
+ * Agent column. With no issues it says "No issues".
+ */
+export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, className, ...rest }: IssueTableProps) {
+  const self = useRef<HTMLDivElement>(null);
+  const [fits, setFits] = useState(true);
+  const showStage = groupBy !== "stage";
+
+  useLayoutEffect(() => {
+    const el = self.current;
+    if (!el) return;
+    const measure = () => {
+      const style = getComputedStyle(el);
+      const px = (name: string) => parseFloat(style.getPropertyValue(`--tm-issue-col-${name}`)) || 0;
+      const needs = px("key") + (showStage ? px("stage") : 0) + px("agent") + px("updated") + px("title-min");
+      setFits(el.clientWidth >= needs);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [showStage]);
+
+  const agent = showAgent ?? fits;
+  const columns = 3 + Number(showStage) + Number(agent);
+
+  const groups: { id: string; stage?: StageName; issues: IssueSummary[] }[] =
+    groupBy === "stage"
+      ? STAGE_NAMES.map((s) => ({ id: s, stage: s, issues: issues.filter((i) => i.stage === s) })).filter((g) => g.issues.length)
+      : groupBy === "group"
+        ? [...new Set(issues.map((i) => i.group ?? "No group"))].map((g) => ({ id: g, issues: issues.filter((i) => (i.group ?? "No group") === g) }))
+        : [{ id: "all", issues }];
+
+  const press = (key: string) => (e: KeyboardEvent) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    onSelect?.(key);
+  };
+
+  return (
+    <div {...rest} ref={self} className={className}>
+      <HTMLTable compact interactive={!!onSelect} className="tm-issues">
+        <colgroup>
+          <col className="tm-issue-col-key" />
+          <col />
+          {showStage && <col className="tm-issue-col-stage" />}
+          {agent && <col className="tm-issue-col-agent" />}
+          <col className="tm-issue-col-updated" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Title</th>
+            {showStage && <th>Stage</th>}
+            {agent && <th>Agent</th>}
+            <th>Updated</th>
+          </tr>
+        </thead>
+        {issues.length === 0 && (
+          <tbody>
+            <tr>
+              <td colSpan={columns} className="tm-issue-quiet">
+                No issues
+              </td>
+            </tr>
+          </tbody>
+        )}
+        {issues.length > 0 &&
+          groups.map((g) => (
+            <tbody key={g.id}>
+              {groupBy && (
+                <tr>
+                  <th colSpan={columns} scope="colgroup">
+                    <span className="tm-issue-group">
+                      {g.stage ? <StageTag stage={g.stage} /> : g.id}
+                      <span className="tm-issue-count">{g.issues.length === 1 ? "1 issue" : `${g.issues.length} issues`}</span>
+                    </span>
+                  </th>
+                </tr>
+              )}
+              {g.issues.map((i) => (
+                <TableRow
+                  key={i.key}
+                  selected={onSelect || selected ? i.key === selected : undefined}
+                  tabIndex={onSelect ? 0 : undefined}
+                  onClick={onSelect && (() => onSelect(i.key))}
+                  onKeyDown={onSelect && press(i.key)}
+                >
+                  <td className="tm-mono tm-issue-key" title={i.key}>
+                    {i.key}
+                  </td>
+                  <td title={i.title}>
+                    <div className="tm-issue-title">{i.title}</div>
+                  </td>
+                  {showStage && (
+                    <td>
+                      <StageTag stage={i.stage} />
+                    </td>
+                  )}
+                  {agent && <td className="tm-issue-quiet">{i.agent ?? "None"}</td>}
+                  <td className="tm-issue-quiet">{i.updated}</td>
+                </TableRow>
+              ))}
+            </tbody>
+          ))}
+      </HTMLTable>
+    </div>
+  );
+}

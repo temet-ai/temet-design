@@ -1,0 +1,72 @@
+import type { HTMLAttributes, ReactNode } from "react";
+import { Heading } from "./Heading";
+import { ListRow } from "./ListRow";
+import { StatusTag } from "./StatusTag";
+import type { StatusName } from "./status";
+
+export interface GroupListAgent {
+  /** A stable id for the agent. */
+  id: string;
+  /** The agent's role in its group, such as author or reviewer. */
+  role: ReactNode;
+  /** Where it runs, such as "omit · opus". Cut with an ellipsis when it does not fit. */
+  where?: string;
+  /** The full text shown on hover over `where`, such as "Claude · omit · opus". Defaults to `where`. */
+  detail?: string;
+  /** The agent's state, shown as a StatusTag. */
+  status: StatusName;
+}
+
+export interface GroupListGroup {
+  /** A stable id for the group. */
+  id: string;
+  /** The group's name. */
+  name: ReactNode;
+  /** Muted text at the right of the name, such as the milestone the group works on. */
+  note?: ReactNode;
+  /** The group's agents, in order. */
+  agents: GroupListAgent[];
+}
+
+export interface GroupListProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+  /** The heading over all the groups. */
+  title?: ReactNode;
+  /** The heading element's level, to fit the page's outline. Each group's name is one level below it. */
+  level?: 1 | 2 | 3 | 4 | 5;
+  /** The groups, in order. */
+  groups: GroupListGroup[];
+}
+
+/**
+ * Agent groups in a side column: each group's name and milestone over one row per agent with its
+ * role, where it runs and its status. A group with no agents says so.
+ */
+export function GroupList({ title = "Groups", level = 2, groups, ...rest }: GroupListProps) {
+  const Name = `h${level + 1}` as "h3";
+  return (
+    <section {...rest}>
+      <Heading className="tm-list-title" level={level}>
+        {title}
+      </Heading>
+      {groups.map((group) => (
+        <div className="tm-groups-group" key={group.id}>
+          <Name className="tm-groups-head">
+            <span className="tm-groups-name">{group.name}</span>
+            {group.note != null && <small className="tm-groups-note">{group.note}</small>}
+          </Name>
+          {group.agents.length === 0 && <ListRow compact title="" meta="No agents" />}
+          {group.agents.map((agent) => (
+            <ListRow
+              key={agent.id}
+              compact
+              strong
+              title={agent.role}
+              meta={agent.where != null && <span title={agent.detail ?? agent.where}>{agent.where}</span>}
+              end={<StatusTag status={agent.status} />}
+            />
+          ))}
+        </div>
+      ))}
+    </section>
+  );
+}
