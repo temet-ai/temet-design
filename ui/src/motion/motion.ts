@@ -26,11 +26,14 @@ export const still = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 
 const MOVES: DurationToken[] = ["--tm-d-small", "--tm-d-panel", "--tm-d-stage", "--tm-d-stagger"];
 
+/** A CSS time in ms: "250ms", or "0.25s" / ".25s" as a minifier writes it. */
+const ms = (v: string) => (parseFloat(v) || 0) * (/[^m]s$/.test(v) ? 1000 : 1);
+
 /** A duration in ms from its token. A movement is 0 under reduced motion. */
-export const d = (name: DurationToken, k = 1) => (still() && MOVES.includes(name) ? 0 : (parseFloat(tok(name)) || 0) * k);
+export const d = (name: DurationToken, k = 1) => (still() && MOVES.includes(name) ? 0 : ms(tok(name)) * k);
 
 /** The duration of a change of colour or opacity alone: --tm-d-state under reduced motion. */
-export const fade = (name: DurationToken, k = 1) => (still() ? (parseFloat(tok("--tm-d-state")) || 0) * k : d(name, k));
+export const fade = (name: DurationToken, k = 1) => (still() ? ms(tok("--tm-d-state")) * k : d(name, k));
 
 /** A delay written in tokens, in ms. */
 const after = (delay: Delay | undefined, k: number) => (delay ?? []).reduce((sum, p) => sum + d(p.token, k) * p.times, 0);
@@ -239,14 +242,15 @@ export function swap(from: Element, to: Element, { k = 1 }: Speed = {}) {
 }
 
 /** A number changes in place, such as 99 becoming 100: the old value rises out of its box and the new
- *  rises in. The box is as wide as the longest value it will hold (`chars`, in tabular figures), so
- *  the text beside it never moves. Under reduced motion the value changes at once. Returns the time. */
+ *  rises in. The box must be as wide as the longest value it will hold, in tabular figures, so the
+ *  text beside it never moves: the part sizes it, or `chars` sets it. Under reduced motion the value changes at once. Returns the time. */
 export function tick(box: HTMLElement, next: string, { k = 1, chars }: Speed & { chars?: number } = {}) {
   const [outStep, inStep] = M.tick.open;
   const current = box.textContent ?? "";
   box.style.display = "inline-block";
   box.style.fontVariantNumeric = "tabular-nums";
-  box.style.minWidth = `${chars ?? Math.max(current.length, next.length)}ch`;
+  // Without `chars` the part sizes the box itself, as wide as its longest value.
+  if (chars) box.style.minWidth = `${chars}ch`;
   box.style.verticalAlign = "bottom";
   if (still() || current === next) {
     box.textContent = next;

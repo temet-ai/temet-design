@@ -7,7 +7,7 @@
 // height, so nothing below it moves.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { Button, Collapse, Dialog, DialogBody, DialogFooter, Drawer, DrawerSize, HTMLTable, Menu, MenuItem, OverlayToaster, Spinner } from "@blueprintjs/core";
+import { Button, DialogBody, DialogFooter, DrawerSize, HTMLTable, Menu, MenuItem, OverlayToaster, Spinner } from "@blueprintjs/core";
 import { Archive, DocumentOpen, Duplicate, Edit, GitMerge, Person, Refresh, TickCircle, Undo } from "@blueprintjs/icons";
 import {
   MOVEMENTS,
@@ -31,7 +31,7 @@ import {
   type Movement,
   type Step,
 } from "../motion/motion";
-import { Popover } from "../blueprint-wrapped";
+import { Collapse, Dialog, Drawer, Popover } from "../blueprint-wrapped";
 import { CutPanel } from "../temet/CutPanel";
 import { Meter } from "../temet/Meter";
 import { StatusTag } from "../temet/StatusTag";
@@ -191,7 +191,7 @@ export function StreamDemo() {
         </div>
         <p>
           {review.split(" ").map((w, i) => (
-            <span className="tm-docs-word-stream" key={i} style={{ display: "inline-block", whiteSpace: "pre" }}>
+            <span className="tm-docs-word-stream" key={i}>
               {w}{" "}
             </span>
           ))}
@@ -409,20 +409,20 @@ export function TickFillDemo() {
     const [a, b] = root.querySelectorAll<HTMLElement>(".tm-docs-count");
     const [ma, mb] = root.querySelectorAll<HTMLElement>(".bp6-progress-meter");
     await pause(hold(k, 0.5));
-    const t1 = Math.max(tick(a, "100", { k, chars: 3 }), fill(ma, 1, { k }));
+    const t1 = Math.max(tick(a, "100", { k }), fill(ma, 1, { k }));
     await pause(hold(k, 0.5));
-    const t2 = Math.max(tick(b, "3", { k, chars: 1 }), fill(mb, 0.75, { k }));
+    const t2 = Math.max(tick(b, "3", { k }), fill(mb, 0.75, { k }));
     return Math.max(t1, t2);
   };
   return (
     <Demo title="Tick and fill: 99 checks become 100, a third build slot fills" height={110} reset={reset} run={run}>
-      <div style={{ display: "grid", gap: "calc(var(--bp-surface-spacing) * 3)" }}>
+      <div className="tm-docs-meters">
         <Meter
           label="Checks on radar#44"
           value={0.99}
           reading={
             <>
-              <span className="tm-docs-count" style={{ display: "inline-block", minWidth: "3ch", textAlign: "right" }}>
+              <span className="tm-docs-count">
                 99
               </span>{" "}
               of 100 passed
@@ -434,7 +434,7 @@ export function TickFillDemo() {
           value={0.5}
           reading={
             <>
-              <span className="tm-docs-count" style={{ display: "inline-block", minWidth: "1ch", textAlign: "right" }}>
+              <span className="tm-docs-count">
                 2
               </span>{" "}
               of 4 in use
@@ -497,6 +497,8 @@ export function PopoverDemo() {
       <Popover
         isOpen={open}
         usePortal={false}
+        autoFocus={false}
+        enforceFocus={false}
         placement="bottom-start"
         transitionDuration={transitionDuration}
         content={
