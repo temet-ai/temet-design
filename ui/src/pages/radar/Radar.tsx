@@ -67,7 +67,13 @@ function Middle({ selected, onSelect, needs, onOverturn }: { selected: string; o
           </MilestonePanel>
         ))
       ) : (
-        <MilestonePanel key={by} buildUp name={by === "stage" ? "By stage" : "By group"} summary={`${all.length} issues`}>
+        <MilestonePanel
+          key={by}
+          buildUp
+          name={by === "stage" ? "By stage" : "By group"}
+          // With one group, its own row already gives the count.
+          summary={new Set(all.map((i) => (by === "stage" ? i.stage : i.group))).size > 1 ? `${all.length} issues` : undefined}
+        >
           <IssueTable issues={all} groupBy={by} selected={selected} onSelect={onSelect} />
         </MilestonePanel>
       )}
