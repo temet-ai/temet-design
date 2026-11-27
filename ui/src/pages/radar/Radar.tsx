@@ -1,24 +1,34 @@
 // temet-work's main screen for one project (radar), composed from the design system's parts only.
-// The sample data is in ./data.ts; it has full detail for radar#44 only.
+// The sample data is in ./data.ts; radar#44 has a plan, pull request, review and decisions, radar#47 a plan.
 import { useEffect, useLayoutEffect, useRef, useState, type JSX } from "react";
 import { Box, Console, Database, Desktop, GitBranch, Layout, Link, Notifications, Search } from "@blueprintjs/icons";
 import {
   Alert, AppShell, GroupList, IssuePane, IssueTable, MeterList, MilestonePanel, motion, NeedsYou, OverlayToaster, PageHeader,
   SegmentedControl, SideNav, type NeedsYouDecision, type Toaster,
 } from "@temet-ai/design";
-import { areas, groups, issue, limits, machines, needsYou, plans, project, sameDecision } from "./data";
+import { areas, groups, issue, limits, machines, needProject, needsYou, plans, project, sameDecision } from "./data";
 
 const projectIcons: Record<string, JSX.Element> = {
   terminal: <Console />, database: <Database />, search: <Search />, link: <Link />, layout: <Layout />, server: <Desktop />, box: <Box />,
 };
-const navAreas = areas.map((a) => ({ ...a, projects: a.projects.map((p) => ({ ...p, icon: projectIcons[p.icon] })) }));
 
 type GroupBy = "milestone" | "stage" | "group";
 /** What an Overturn button asks to overturn. */
 type Ask = { issue: string; by: string; took: string; need?: NeedsYouDecision; row?: HTMLElement; decision?: string };
 
-function Nav() {
+/** The confirm question, such as "Overturn the arbiter's decision on radar#51? Claude chose to page the channel list…". */
+function question({ by, issue: key, took }: Ask) {
+  const [role, runtime] = by.split(" · ");
+  return `Overturn the ${role}'s decision on ${key}? ${runtime ?? role} chose to ${took.charAt(0).toLowerCase()}${took.slice(1)}.`;
+}
+
+function Nav({ needs }: { needs: NeedsYouDecision[] }) {
+  // Each project's count is what in Needs you belongs to it, so it drops when a decision is overturned.
   // The sample has data for radar only, so selecting another project changes nothing.
+  const navAreas = areas.map((a) => ({
+    ...a,
+    projects: a.projects.map((p) => ({ ...p, icon: projectIcons[p.icon], waiting: needs.filter((n) => needProject[n.id] === p.id).length })),
+  }));
   return (
     <SideNav areas={navAreas} selected={project.id}>
       <GroupList groups={groups} />
@@ -98,37 +108,29 @@ function Side({ selected, overturned, onOverturn }: { selected: string; overturn
   const ms = project.milestones.find((m) => m.issues.some((x) => x.key === shown))!;
   const i = ms.issues.find((x) => x.key === shown)!;
   const full = i.key === issue.key;
+  // Every issue shows the same facts first, then whatever it has so far as tabs.
   return (
     <div ref={region}>
-      {full ? (
-        <IssuePane
-          issueKey={issue.key}
-          title={issue.title}
-          stage={issue.stage}
-          plan={issue.plan}
-          pull={issue.pull}
-          rounds={issue.rounds}
-          decisions={issue.decisions.map((d) => (overturned.has(d.id) ? { ...d, overturned: "Overturned just now" } : d))}
-          // Its open decisions are already in Needs you, so the pane opens on the plan.
-          defaultTab="plan"
-          onOverturn={(d) => onOverturn({ issue: issue.key, by: d.by, took: d.took, decision: d.id })}
-        />
-      ) : (
-        <IssuePane
-          issueKey={i.key}
-          title={i.title}
-          stage={i.stage}
-          plan={plans[i.key]}
-          defaultTab={plans[i.key] ? "plan" : undefined}
-          facts={[
-            { label: "Milestone", value: ms.name },
-            { label: "Group", value: i.group },
-            { label: "Agent", value: i.agent },
-            { label: "Round", value: i.round > 0 ? i.round : "Not reviewed yet" },
-            { label: "Updated", value: i.updated },
-          ]}
-        />
-      )}
+      <IssuePane
+        key={i.key}
+        issueKey={i.key}
+        title={i.title}
+        stage={i.stage}
+        facts={[
+          { label: "Milestone", value: ms.name },
+          { label: "Group", value: i.group },
+          { label: "Agent", value: i.agent },
+          { label: "Round", value: i.round > 0 ? i.round : "Not reviewed yet" },
+          { label: "Updated", value: i.updated },
+        ]}
+        plan={full ? issue.plan : plans[i.key]}
+        pull={full ? issue.pull : undefined}
+        rounds={full ? issue.rounds : undefined}
+        decisions={full ? issue.decisions.map((d) => (overturned.has(d.id) ? { ...d, overturned: "Overturned just now" } : d)) : []}
+        // An issue's open decisions are already in Needs you, so the pane opens on the plan.
+        defaultTab="plan"
+        onOverturn={(d) => onOverturn({ issue: i.key, by: d.by, took: d.took, decision: d.id })}
+      />
     </div>
   );
 }
@@ -169,18 +171,14 @@ export function Radar() {
     <>
       <AppShell
         navLabel="Projects, agents and machines"
-        nav={<Nav />}
+        nav={<Nav needs={needs} />}
         sideLabel={`Issue ${selected}`}
         side={<Side selected={selected} overturned={overturned} onOverturn={setAsk} />}
       >
         <Middle selected={selected} onSelect={setSelected} needs={needs} onOverturn={setAsk} />
       </AppShell>
-      <Alert isOpen={!!ask} cancelButtonText="Cancel" confirmButtonText="Overturn" intent="primary" icon={<Notifications />} onCancel={() => setAsk(null)} onConfirm={overturn}>
-        {ask && (
-          <p>
-            Overturn {ask.by}'s decision on {ask.issue}: "{ask.took}"?
-          </p>
-        )}
+      <Alert isOpen={!!ask} cancelButtonText="Cancel" confirmButtonText="Overturn" intent="primary" onCancel={() => setAsk(null)} onConfirm={overturn}>
+        {ask && <p>{question(ask)}</p>}
       </Alert>
     </>
   );

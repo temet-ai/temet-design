@@ -28,12 +28,19 @@ export const areas: (Omit<SideNavArea, "projects"> & { projects: (Omit<SideNavAr
 
 export const groups: GroupListGroup[] = [
   {
-    id: "g1", name: "radar sign-in", note: "radar 0.4",
+    id: "g1", name: "radar slack", note: "radar 0.4, 0.5",
     agents: [
       { id: "a1", role: "refiner", where: "omit · opus", detail: "Claude · omit · opus", status: "idle" },
       { id: "a2", role: "author", where: "omit · sonnet", detail: "Claude · omit · sonnet", status: "running" },
       { id: "a3", role: "reviewer", where: "deus · gpt-5-codex", detail: "Codex · deus · gpt-5-codex", status: "waiting" },
       { id: "a4", role: "arbiter", where: "omit · opus", detail: "Claude · omit · opus", status: "idle" },
+    ],
+  },
+  {
+    id: "g3", name: "radar terminal", note: "radar 0.4, 0.5",
+    agents: [
+      { id: "a7", role: "author", where: "deus · sonnet", detail: "Claude · deus · sonnet", status: "running" },
+      { id: "a8", role: "reviewer", where: "omit · gpt-5-codex", detail: "Codex · omit · gpt-5-codex", status: "running" },
     ],
   },
   {
@@ -66,18 +73,18 @@ export const project: { id: string; name: string; tracker: string; codeHost: str
     {
       name: "radar 0.4", due: "12 Dec", done: 7, total: 12,
       issues: [
-        { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review", group: "radar sign-in", agent: "reviewer · Codex", updated: "4 min ago", round: 2 },
-        { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter", group: "radar sign-in", agent: "arbiter · Claude", updated: "11 min ago", round: 3 },
-        { key: "radar#47", title: "Show unread counts per channel in the side bar", stage: "refining", group: "radar sign-in", agent: "refiner · Claude", updated: "20 min ago", round: 0 },
-        { key: "radar#39", title: "Resize no longer clears the screen on kitty", stage: "deployed", group: "radar sign-in", agent: "—", updated: "2 h ago", round: 1 },
-        { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "checks", group: "radar sign-in", agent: "author · Claude", updated: "26 min ago", round: 1 },
+        { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review", group: "radar slack", agent: "reviewer · Codex", updated: "4 min ago", round: 2 },
+        { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter", group: "radar slack", agent: "arbiter · Claude", updated: "11 min ago", round: 3 },
+        { key: "radar#47", title: "Show unread counts per channel in the side bar", stage: "refining", group: "radar slack", agent: "refiner · Claude", updated: "20 min ago", round: 0 },
+        { key: "radar#39", title: "Resize no longer clears the screen on kitty", stage: "deployed", group: "radar terminal", agent: "—", updated: "2 h ago", round: 1 },
+        { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "working", group: "radar terminal", agent: "author · Claude", updated: "26 min ago", round: 1 },
       ],
     },
     {
       name: "radar 0.5", due: "16 Jan", done: 0, total: 6,
       issues: [
-        { key: "radar#55", title: "Search messages across every connected workspace", stage: "working", group: "radar sign-in", agent: "author · Claude", updated: "1 min ago", round: 0 },
-        { key: "radar#58", title: "Mouse selection copies over OSC 52 inside tmux", stage: "merging", group: "radar sign-in", agent: "—", updated: "8 min ago", round: 2 },
+        { key: "radar#55", title: "Search messages across every connected workspace", stage: "working", group: "radar slack", agent: "author · Claude", updated: "1 min ago", round: 0 },
+        { key: "radar#58", title: "Mouse selection copies over OSC 52 inside tmux", stage: "in review", group: "radar terminal", agent: "reviewer · Codex", updated: "8 min ago", round: 2 },
       ],
     },
   ],
@@ -143,6 +150,9 @@ export const plans: Record<string, IssuePlan> = {
     ],
   },
 };
+
+/** The project each needsYou row belongs to, by id, so the side nav counts what waits on the person. */
+export const needProject: Record<string, string> = { n1: "radar", n2: "guild-ui", n3: "radar", n4: "mike" };
 
 /** Rows of needsYou that are the same decision as one in the open issue's pane, by id. Overturning
  *  either overturns both. */
