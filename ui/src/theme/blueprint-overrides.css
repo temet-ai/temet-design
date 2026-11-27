@@ -1,4 +1,5 @@
-/* Every override of Blueprint's own CSS: the only file whose selectors reach into bp6-* classes.
+/* Every override of Blueprint's own CSS except its transitions, which motion.css overrides with
+ * the motion tokens. These two are the only files whose selectors reach into bp6-* classes.
  *
  * Each rule says why it exists and which Blueprint rule it beats. On a Blueprint upgrade, search
  * node_modules/@blueprintjs/<package>/lib/css/ for each "Beats" selector and check that it still
@@ -60,6 +61,21 @@
 .bp6-dark .bp6-callout.bp6-intent-warning:not(.bp6-minimal) {
   background-color: transparent;
   box-shadow: inset 0 0 0 1px var(--bp-intent-warning-rest);
+}
+
+/* In the light theme a minimal warning tag draws its text and icon in --bp-intent-warning-hover,
+   the bright yellow the theme also uses for a solid warning button's hover fill; on the light
+   ground it cannot be read. It takes the warning text colour instead. Beats
+   `.bp6-tag.bp6-minimal.bp6-intent-warning { color: var(--bp-intent-warning-hover) }` and the
+   icon's `fill`. */
+.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning,
+.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning .bp6-tag-remove {
+  color: var(--bp-typography-color-warning-rest);
+}
+.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning > .bp6-icon,
+.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning .bp6-icon-standard,
+.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning .bp6-icon-large {
+  fill: var(--bp-typography-color-warning-rest);
 }
 
 /* ===== No chevrons ===== */
@@ -246,4 +262,18 @@ table.bp6-html-table tbody tr[aria-selected="true"] td,
 .bp6-button.bp6-outlined.tm-attention:active,
 .bp6-dark .bp6-button.bp6-outlined.tm-attention:active {
   background-color: color-mix(in srgb, var(--tm-attention) 20%, transparent);
+}
+
+/* ===== IssueTable ===== */
+
+/* temet's IssueTable uses 8 px side padding, as the radar screen did, so a key such as guild#212
+   stays whole in its column. Beats `table.bp6-html-table th, table.bp6-html-table td`
+   { padding: 11px }. */
+table.bp6-html-table.tm-issues th,
+table.bp6-html-table.tm-issues td {
+  padding-left: var(--tm-space-4);
+  padding-right: var(--tm-space-4);
+}
+table.bp6-html-table.tm-issues td.tm-issue-key {
+  padding-right: var(--tm-space-1);
 }

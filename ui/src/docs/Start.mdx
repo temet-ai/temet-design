@@ -14,8 +14,7 @@ Rules needs it.
 // once, at the app's entry
 import "@temet-ai/design/theme.css";
 import "@temet-ai/design/fonts.css";
-document.documentElement.classList.add("bp6-dark");
-document.body.classList.add("bp6-dark");
+document.documentElement.classList.add("bp6-dark"); // or "tm-theme-light"
 
 // in a screen
 import { Button, CutPanel, Section, SectionCard, StatusTag } from "@temet-ai/design";
@@ -27,8 +26,9 @@ import { GitMerge } from "@blueprintjs/icons";
 - `fonts.css` loads the theme's faces: Archivo for text, Big Shoulders Display for figures and IBM
   Plex Mono for code, all under the SIL Open Font License, so a desktop app can embed the same files.
 - Import components from `@temet-ai/design`, icons from `@blueprintjs/icons`.
-- The dark theme is the class `bp6-dark` on the html and body elements. On the body it also
-  reaches the portals that popovers, dialogs and toasts render into.
+- The theme is one class on the html element: `bp6-dark` for the dark theme, `tm-theme-light` for
+  the light one. Both set the same tokens. Put no theme class on the body; the portals that
+  popovers, dialogs and toasts render into follow the html element.
 
 ## What comes from where
 

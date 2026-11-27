@@ -5,7 +5,8 @@ import { KeyComboTag, Menu, MenuDivider, MenuItem } from "@temet-ai/design";
 const meta = {
   title: "Blueprint/Menu",
   component: Menu,
-  args: { large: false },
+  args: { size: "medium" },
+  argTypes: { size: { control: "inline-radio", options: ["small", "medium", "large"] } },
   decorators: [(Story) => <div style={{ width: 260 }}><Story /></div>],
   render: (args) => (
     <Menu {...args}>

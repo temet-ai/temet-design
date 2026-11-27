@@ -7,7 +7,7 @@ const meta = {
   component: Toast,
   args: { message: "radar#44 moved to in review", icon: "git-merge", intent: "primary", timeout: 0, onDismiss: () => {} },
   argTypes: {
-    intent: { control: "inline-radio", options: ["none", "primary", "success", "warning", "danger"], description: "Colours the icon and the border; the toast keeps the dark surface." },
+    intent: { control: "inline-radio", options: ["none", "primary", "success", "warning", "danger"], description: "Colours the icon and the border; the toast keeps the theme's toast surface." },
     message: { description: "What happened, in a few words." },
     icon: { description: "An icon name drawn before the message." },
     timeout: { description: "Milliseconds before it closes by itself; 0 keeps it until dismissed." },
