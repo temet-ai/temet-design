@@ -148,6 +148,8 @@
   --tm-issue-col-stage: 120px;
   --tm-issue-col-agent: 124px;
   --tm-issue-col-updated: 88px;
+  --tm-issue-col-title-min: 272px;
+  --tm-meter-inline-width: 140px;
 }
 
 /* Media queries cannot read custom properties: 1299px is --tm-screen-medium less 1, 1600px is
