@@ -69,6 +69,8 @@
   .docblock-argstable tbody td:nth-child(3):has(> div)::before { content: "default"; }
   /* No pills: Storybook's true/false switch for a boolean prop, squared. */
   .docblock-argstable label:has(> input[type="checkbox"]), .docblock-argstable label:has(> input[type="checkbox"]) > span { border-radius: 2px !important; }
+  /* Its knob without Storybook's blurred shadow. */
+  .docblock-argstable label:has(> input[type="checkbox"]) > span { box-shadow: none !important; }
 
   /* The loading skeleton in the theme's surfaces. */
   .sb-preparing-docs, .sb-preparing-story { background-color: var(--tm-surface-page) !important; }
