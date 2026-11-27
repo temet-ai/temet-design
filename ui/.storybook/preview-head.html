@@ -45,13 +45,18 @@
   /* A radio control's options on one line, so the control is no taller than its row. */
   .docblock-argstable td fieldset:has(> label > input[type="radio"]) { display: flex !important; flex-flow: row wrap !important; gap: 2px 14px; }
   .docblock-argstable td fieldset:has(> label > input[type="radio"]) > label { margin: 0 !important; }
+  /* A control's selected radio and checkbox in the accent, in place of the browser's blue (which
+     is this theme's success colour). */
+  .docblock-argstable input:is([type="radio"], [type="checkbox"]) { accent-color: var(--bp-intent-primary-rest); }
   /* A select or text field no wider than its values need. */
   .docblock-argstable td :is(select, textarea, input[type="text"], input[type="number"]),
   .docblock-argstable td:nth-child(4) > :has(select) { display: block; max-width: 320px; }
   /* The values a radio or select already lists are not repeated as a row of chips above it. */
   .docblock-argstable tbody tr:has(> td:nth-child(4) :is(fieldset, select)) > td:nth-child(2) > div + div { display: none; }
-  /* Default and control: left out when there is none (Storybook prints "-"); a real default
-     reads "default true". */
+  /* Description, default and control: left out when there is none (Storybook prints "-"); a
+     real default reads "default true". */
+  .docblock-argstable tbody td:nth-child(4):not(:has(*)),
+  .docblock-argstable tbody td:nth-child(2) > div:only-child:has(> span:not([class]):only-child),
   .docblock-argstable tbody td:nth-child(3):has(> span:not([class]):only-child),
   .docblock-argstable tbody td:nth-child(4):has(.sbdocs-argcontrol-placeholder) { display: none; }
   .docblock-argstable tbody td:nth-child(3):has(> div) { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; color: var(--bp-typography-color-muted); font-size: 12px; }
