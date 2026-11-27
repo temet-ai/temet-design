@@ -28,6 +28,7 @@ export const Default: Story = {};
 
 export const OpenedByButton: Story = {
   args: { isOpen: false, usePortal: true },
+  parameters: { layout: "padded" },
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (

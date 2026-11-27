@@ -32,6 +32,7 @@ export const FromBottom: Story = { args: { position: "bottom", size: 200 } };
 
 export const OpenedByButton: Story = {
   args: { isOpen: false, usePortal: true },
+  parameters: { layout: "padded" },
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (

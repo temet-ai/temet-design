@@ -69,6 +69,7 @@ export const WithQuery: Story = { args: { query: "radar" } };
 
 export const OpenedByButton: Story = {
   args: { isOpen: false, overlayProps: { usePortal: true } },
+  parameters: { layout: "padded" },
   render: function Render(args) {
     const issues: Issue[] = [
       { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review" },
