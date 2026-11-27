@@ -59,10 +59,11 @@ export function arrive(
 ) {
   const each = fade(step.duration, k);
   const gap = d(step.stagger ?? "--tm-d-stagger", k);
-  const y = lift(from === "above");
-  rows.forEach((row, i) =>
-    play(row, [{ opacity: 0, transform: y }, { opacity: 1, transform: "none" }], each, ease(step), { delay: start + i * gap, fill: "backwards" }),
-  );
+  // Under reduced motion the rows only fade in.
+  const frames: Keyframe[] = still()
+    ? [{ opacity: 0 }, { opacity: 1 }]
+    : [{ opacity: 0, transform: lift(from === "above") }, { opacity: 1, transform: "none" }];
+  rows.forEach((row, i) => play(row, frames, each, ease(step), { delay: start + i * gap, fill: "backwards" }));
   return start + Math.max(0, rows.length - 1) * gap + each;
 }
 
