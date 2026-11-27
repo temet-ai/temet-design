@@ -647,7 +647,7 @@ export function MotionTokens() {
               <code>{name}</code>
             </td>
             <td>
-              <code>{value(name)}</code>
+              <code>{name.startsWith("--tm-d-") ? `${Math.round(parseFloat(value(name)) * (/[^m]s$/.test(value(name)) ? 1000 : 1))} ms` : value(name)}</code>
             </td>
             <td>{use}</td>
           </tr>
