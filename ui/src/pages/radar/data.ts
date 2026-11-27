@@ -76,7 +76,7 @@ export const project: { id: string; name: string; tracker: string; codeHost: str
         { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review", group: "radar slack", agent: "reviewer · Codex", updated: "4 min ago", round: 2 },
         { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter", group: "radar slack", agent: "arbiter · Claude", updated: "11 min ago", round: 3 },
         { key: "radar#47", title: "Show unread counts per channel in the side bar", stage: "refining", group: "radar slack", agent: "refiner · Claude", updated: "20 min ago", round: 0 },
-        { key: "radar#39", title: "Resize no longer clears the screen on kitty", stage: "deployed", group: "radar terminal", agent: "—", updated: "2 h ago", round: 1 },
+        { key: "radar#39", title: "Resize no longer clears the screen on kitty", stage: "deployed", group: "radar terminal", updated: "2 h ago", round: 1 },
         { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "working", group: "radar terminal", agent: "author · Claude", updated: "26 min ago", round: 1 },
       ],
     },

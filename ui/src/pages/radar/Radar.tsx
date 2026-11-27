@@ -118,7 +118,7 @@ function Side({ selected, overturned, onOverturn }: { selected: string; overturn
         facts={[
           { label: "Milestone", value: ms.name },
           { label: "Group", value: i.group },
-          { label: "Agent", value: i.agent },
+          { label: "Agent", value: i.agent ?? "None" },
           { label: "Round", value: i.round > 0 ? i.round : "Not reviewed yet" },
           { label: "Updated", value: i.updated },
         ]}
