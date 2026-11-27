@@ -12,3 +12,4 @@ import "@blueprintjs/labs/lib/css/blueprint-labs.css";
 import "./theme.css";
 import "./blueprint-overrides.css";
 import "./temet.css";
+import "./motion.css";

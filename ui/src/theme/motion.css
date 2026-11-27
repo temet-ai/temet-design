@@ -1,0 +1,343 @@
+/* How Blueprint's overlays move: Popover, Tooltip, Dialog, Drawer, Toast, Collapse, PanelStack and
+ * ProgressBar, on the --tm-d-* durations and --tm-ease-* curves in theme.css. Each block follows the
+ * movement of the same name in src/motion/movements.ts; change both together. Blueprint's JavaScript
+ * waits a fixed time before it unmounts an overlay's content, and wait() in src/motion/motion.ts gives
+ * that time from the same tokens; every exit below ends inside it.
+ *
+ * This file loads after Blueprint's CSS and selects into bp6-* classes. Each rule says which
+ * Blueprint rule it beats. On a Blueprint upgrade, search
+ * node_modules/@blueprintjs/core/lib/css/blueprint.css for each "Beats" selector and check that it
+ * still exists with the property named; if Blueprint changed it, change or drop the rule here.
+ */
+
+/* Rows arriving from below or from above, staggered by --tm-d-stagger: arrive in movements.ts. */
+@keyframes tm-arrive-below {
+  from { opacity: 0; transform: translateY(var(--tm-rise)); }
+}
+@keyframes tm-arrive-above {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--tm-rise))); }
+}
+
+/* ===== Popover: unfold, then fold ===== */
+
+/* The surface opens downward from its control's edge instead of growing from a third of its size.
+   The clip leaves --tm-slide of room for the shadow outside the surface.
+   Beats `.bp6-popover-enter > .bp6-popover, .bp6-popover-appear > .bp6-popover { transform: scale(0.3) }`
+   and `.bp6-popover-enter-active > .bp6-popover, .bp6-popover-appear-active > .bp6-popover`
+   { transition-duration: 300ms; transition-property: transform; transition-timing-function: cubic-bezier(0.54, 1.12, 0.38, 1.11) }. */
+.bp6-popover-enter > .bp6-popover,
+.bp6-popover-appear > .bp6-popover {
+  transform: none;
+  clip-path: inset(calc(-1 * var(--tm-slide)) calc(-1 * var(--tm-slide)) 100% calc(-1 * var(--tm-slide)));
+}
+.bp6-popover-enter-active > .bp6-popover,
+.bp6-popover-appear-active > .bp6-popover {
+  transform: none;
+  clip-path: inset(calc(-1 * var(--tm-slide)));
+  transition: clip-path var(--tm-d-small) var(--tm-ease-out);
+}
+
+/* Its menu items arrive one after another once it opens. The rule also matches -enter-done, so an
+   item still arriving when Blueprint swaps the class keeps going. */
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done)
+  > .bp6-popover:not(.bp6-tooltip)
+  .bp6-menu
+  > li {
+  animation: tm-arrive-above var(--tm-d-small) var(--tm-ease-out) backwards;
+}
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(2) { animation-delay: calc(1 * var(--tm-d-stagger)); }
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(3) { animation-delay: calc(2 * var(--tm-d-stagger)); }
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(4) { animation-delay: calc(3 * var(--tm-d-stagger)); }
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(5) { animation-delay: calc(4 * var(--tm-d-stagger)); }
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(6) { animation-delay: calc(5 * var(--tm-d-stagger)); }
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(n + 7) { animation-delay: calc(6 * var(--tm-d-stagger)); }
+
+/* It closes by fading over --tm-d-state, faster than it opened.
+   Beats `.bp6-popover-exit > .bp6-popover { transform: scale(1) }` and
+   `.bp6-popover-exit-active > .bp6-popover` { transition-duration: 300ms; transition-property: transform }. */
+.bp6-popover-exit > .bp6-popover {
+  transform: none;
+  opacity: 1;
+}
+.bp6-popover-exit-active > .bp6-popover {
+  transform: none;
+  opacity: 0;
+  transition: opacity var(--tm-d-state) var(--tm-ease-in);
+}
+
+/* The transition container no longer fades a popover that unfolds; it still fades a tooltip and a
+   minimal popover, below.
+   Beats `.bp6-popover-transition-container.bp6-popover-enter, .bp6-popover-transition-container.bp6-popover-appear { opacity: 0 }`
+   and its -enter-active and -exit-active rules { transition-duration: 100ms; transition-property: opacity }. */
+.bp6-popover-transition-container:is(.bp6-popover-enter, .bp6-popover-appear, .bp6-popover-enter-active, .bp6-popover-appear-active):not(
+    :has(> .bp6-tooltip, > .bp6-minimal, > .bp6-popover-minimal-animation)
+  ) {
+  opacity: 1;
+  transition: none;
+}
+.bp6-popover-transition-container.bp6-popover-exit-active:not(:has(> .bp6-tooltip, > .bp6-minimal, > .bp6-popover-minimal-animation)) {
+  opacity: 1;
+  transition: none;
+}
+
+/* ===== Tooltip and minimal Popover: show, then hide ===== */
+
+/* They fade in place over --tm-d-small and out over --tm-d-state, without scaling.
+   Beats `.bp6-popover-enter > .bp6-tooltip, .bp6-popover-appear > .bp6-tooltip { transform: scale(0.8) }`,
+   `.bp6-popover-enter-active > .bp6-tooltip` and `.bp6-popover-exit-active > .bp6-tooltip`
+   { transition-duration: 100ms; transition-property: transform }, the same rules for
+   `.bp6-popover.bp6-minimal` and `.bp6-popover-minimal-animation`, and
+   `.bp6-popover-transition-container.bp6-popover-enter-active` { transition-duration: 100ms }. */
+:is(.bp6-popover-enter, .bp6-popover-appear, .bp6-popover-enter-active, .bp6-popover-appear-active, .bp6-popover-exit, .bp6-popover-exit-active)
+  > :is(.bp6-tooltip, .bp6-popover.bp6-minimal, .bp6-popover.bp6-popover-minimal-animation) {
+  transform: none;
+  transition: none;
+}
+.bp6-popover-transition-container:is(.bp6-popover-enter-active, .bp6-popover-appear-active):has(
+    > .bp6-tooltip,
+    > .bp6-minimal,
+    > .bp6-popover-minimal-animation
+  ) {
+  transition: opacity var(--tm-d-small) var(--tm-ease-out);
+}
+.bp6-popover-transition-container.bp6-popover-exit-active:has(> .bp6-tooltip, > .bp6-minimal, > .bp6-popover-minimal-animation) {
+  transition: opacity var(--tm-d-state) var(--tm-ease-in);
+}
+
+/* ===== Overlay backdrop ===== */
+
+/* Beats `.bp6-overlay-backdrop.bp6-overlay-enter-active, .bp6-overlay-backdrop.bp6-overlay-appear-active`
+   and `.bp6-overlay-backdrop.bp6-overlay-exit-active` { transition-duration: 200ms; transition-timing-function: cubic-bezier(0.4, 1, 0.75, 0.9) }. */
+.bp6-overlay-backdrop:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active) {
+  transition: opacity var(--tm-d-small) var(--tm-ease-out);
+}
+.bp6-overlay-backdrop.bp6-overlay-exit-active {
+  transition: opacity var(--tm-d-small) var(--tm-ease-in);
+}
+
+/* ===== Dialog: its area opens from the top, then its header, body and footer arrive ===== */
+
+/* Beats `.bp6-overlay-enter > .bp6-dialog, .bp6-dialog-container.bp6-overlay-appear > .bp6-dialog { opacity: 0; transform: scale(0.5) }`
+   and `.bp6-dialog-container.bp6-overlay-enter-active > .bp6-dialog, .bp6-dialog-container.bp6-overlay-appear-active > .bp6-dialog`
+   { opacity: 1; transform: scale(1); transition-duration: 300ms; transition-timing-function: cubic-bezier(0.54, 1.12, 0.38, 1.11) }. */
+.bp6-overlay-enter > .bp6-dialog,
+.bp6-dialog-container.bp6-overlay-appear > .bp6-dialog {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 100% 0);
+}
+.bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active) > .bp6-dialog {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0);
+  transition: clip-path var(--tm-d-panel) var(--tm-ease-out);
+}
+.bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > .bp6-dialog > * {
+  animation: tm-arrive-below var(--tm-d-small) var(--tm-ease-out) calc(0.5 * var(--tm-d-panel)) backwards;
+}
+.bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > .bp6-dialog > :nth-child(2) {
+  animation-delay: calc(0.5 * var(--tm-d-panel) + var(--tm-d-stagger));
+}
+.bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > .bp6-dialog > :nth-child(n + 3) {
+  animation-delay: calc(0.5 * var(--tm-d-panel) + 2 * var(--tm-d-stagger));
+}
+
+/* It leaves by fading over --tm-d-small.
+   Beats `.bp6-dialog-container.bp6-overlay-exit > .bp6-dialog { opacity: 1; transform: scale(1) }` and
+   `.bp6-dialog-container.bp6-overlay-exit-active > .bp6-dialog` { opacity: 0; transform: scale(0.5); transition-duration: 300ms }. */
+.bp6-dialog-container.bp6-overlay-exit > .bp6-dialog {
+  opacity: 1;
+  transform: none;
+}
+.bp6-dialog-container.bp6-overlay-exit-active > .bp6-dialog {
+  opacity: 0;
+  transform: none;
+  transition: opacity var(--tm-d-small) var(--tm-ease-in);
+}
+
+/* ===== Drawer: pane, from the edge it is placed on ===== */
+
+/* Blueprint's start and end positions stay; only the time and curve change, and the contents
+   arrive once the drawer is in place.
+   Beats `.bp6-drawer.bp6-position-{top,bottom,left,right}.bp6-overlay-enter-active, ...-appear-active`
+   { transition-duration: 200ms; transition-timing-function: cubic-bezier(0.4, 1, 0.75, 0.9) } and
+   `.bp6-drawer.bp6-position-{top,bottom,left,right}.bp6-overlay-exit-active` { transition-duration: 100ms }. */
+.bp6-drawer:is(.bp6-position-top, .bp6-position-bottom, .bp6-position-left, .bp6-position-right):is(.bp6-overlay-enter-active, .bp6-overlay-appear-active) {
+  transition: transform var(--tm-d-panel) var(--tm-ease-out);
+}
+.bp6-drawer:is(.bp6-position-top, .bp6-position-bottom, .bp6-position-left, .bp6-position-right).bp6-overlay-exit-active {
+  transition: transform var(--tm-d-small) var(--tm-ease-in);
+}
+.bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > * {
+  animation: tm-arrive-below var(--tm-d-small) var(--tm-ease-out) var(--tm-d-panel) backwards;
+}
+.bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > :nth-child(2) {
+  animation-delay: calc(var(--tm-d-panel) + var(--tm-d-stagger));
+}
+.bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > :nth-child(n + 3) {
+  animation-delay: calc(var(--tm-d-panel) + 2 * var(--tm-d-stagger));
+}
+
+/* ===== Toast: over the toaster's edge and back the way it came ===== */
+
+/* OverlayToaster waits 350 ms and has no prop for it; the longest step here is --tm-d-small, and the
+   toasts beside a leaving one finish at --tm-d-stagger + --tm-d-state.
+   Beats `.bp6-toast-enter, .bp6-toast.bp6-toast-appear { transform: translateY(-40px) }`,
+   `.bp6-toast.bp6-toast-enter ~ .bp6-toast, .bp6-toast.bp6-toast-appear ~ .bp6-toast { transform: translateY(-40px) }`,
+   `.bp6-toast.bp6-toast-enter-active, .bp6-toast.bp6-toast-appear-active` and their `~ .bp6-toast`
+   { transition-duration: 300ms; transition-timing-function: cubic-bezier(0.54, 1.12, 0.38, 1.11) },
+   `.bp6-toast.bp6-toast-exit { opacity: 1; filter: blur(0) }`,
+   `.bp6-toast.bp6-toast-exit-active` { opacity: 0; filter: blur(10px); transition-duration: 300ms } and
+   `.bp6-toast.bp6-toast-exit-active ~ .bp6-toast` { transition-delay: 50ms; transition-duration: 100ms }. */
+.bp6-toast-enter,
+.bp6-toast.bp6-toast-appear,
+.bp6-toast.bp6-toast-enter ~ .bp6-toast,
+.bp6-toast.bp6-toast-appear ~ .bp6-toast {
+  transform: translateY(calc(-1 * var(--tm-slide)));
+}
+.bp6-toast-enter,
+.bp6-toast.bp6-toast-appear {
+  opacity: 0;
+}
+.bp6-toast:is(.bp6-toast-enter-active, .bp6-toast-appear-active) {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform var(--tm-d-small) var(--tm-ease-out),
+    opacity var(--tm-d-small) var(--tm-ease-out);
+}
+.bp6-toast:is(.bp6-toast-enter-active, .bp6-toast-appear-active) ~ .bp6-toast {
+  transform: none;
+  transition: transform var(--tm-d-small) var(--tm-ease-out);
+}
+.bp6-toast.bp6-toast-exit {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.bp6-toast.bp6-toast-exit-active {
+  opacity: 0;
+  filter: none;
+  transform: translateY(calc(-1 * var(--tm-slide)));
+  transition:
+    transform var(--tm-d-small) var(--tm-ease-in),
+    opacity var(--tm-d-small) var(--tm-ease-in);
+}
+.bp6-toast.bp6-toast-exit-active ~ .bp6-toast {
+  transition: transform var(--tm-d-state) var(--tm-ease-out) var(--tm-d-stagger);
+}
+
+/* A toaster at the bottom: its toasts come up from the bottom edge.
+   Beats `.bp6-toast-container-bottom .bp6-toast.bp6-toast-enter:not(.bp6-toast-enter-active), ...`
+   { transform: translateY(calc(var(--bp-surface-spacing) * 5 + 40px)) }. */
+.bp6-toast-container-bottom .bp6-toast.bp6-toast-enter:not(.bp6-toast-enter-active),
+.bp6-toast-container-bottom .bp6-toast.bp6-toast-enter:not(.bp6-toast-enter-active) ~ .bp6-toast,
+.bp6-toast-container-bottom .bp6-toast.bp6-toast-appear:not(.bp6-toast-appear-active),
+.bp6-toast-container-bottom .bp6-toast.bp6-toast-appear:not(.bp6-toast-appear-active) ~ .bp6-toast,
+.bp6-toast-container-bottom .bp6-toast.bp6-toast-exit-active {
+  transform: translateY(var(--tm-slide));
+}
+
+/* ===== Collapse ===== */
+
+/* Collapse waits one time whichever way it goes (200 ms by default, or the transitionDuration from
+   wait("collapseBlueprint")), so the height opens and closes on one duration and the symmetric curve.
+   Beats `.bp6-collapse` { transition: height 200ms cubic-bezier(0.4, 1, 0.75, 0.9) } and
+   `.bp6-collapse .bp6-collapse-body` { transition: transform 200ms cubic-bezier(0.4, 1, 0.75, 0.9) }. */
+.bp6-collapse {
+  transition: height var(--tm-d-small) var(--tm-ease-state);
+}
+.bp6-collapse .bp6-collapse-body {
+  transition: transform var(--tm-d-small) var(--tm-ease-state);
+}
+
+/* ===== PanelStack: the next panel slides in from the right ===== */
+
+/* PanelStack waits 400 ms and has no prop for it; both steps end before that.
+   Beats `.bp6-panel-stack2-push .bp6-panel-stack2-enter-active, ...-appear-active`,
+   `.bp6-panel-stack2-push .bp6-panel-stack2-exit-active` and the same `-pop` rules
+   { transition-duration: 400ms; transition-timing-function: ease }. */
+:is(.bp6-panel-stack2-push, .bp6-panel-stack2-pop) :is(.bp6-panel-stack2-enter-active, .bp6-panel-stack2-appear-active) {
+  transition:
+    transform var(--tm-d-panel) var(--tm-ease-out),
+    opacity var(--tm-d-panel) var(--tm-ease-out);
+}
+:is(.bp6-panel-stack2-push, .bp6-panel-stack2-pop) .bp6-panel-stack2-exit-active {
+  transition:
+    transform var(--tm-d-small) var(--tm-ease-in),
+    opacity var(--tm-d-small) var(--tm-ease-in);
+}
+
+/* ===== ProgressBar: fill ===== */
+
+/* Beats `.bp6-progress-bar .bp6-progress-meter` { transition: width 200ms cubic-bezier(0.4, 1, 0.75, 0.9) }. */
+.bp6-progress-bar .bp6-progress-meter {
+  transition: width var(--tm-d-panel) var(--tm-ease-out);
+}
+
+/* ===== Reduced motion ===== */
+
+/* Nothing moves: what appears or leaves fades over --tm-d-state, and a change of size happens at
+   once. wait() in motion.ts returns --tm-d-state or 0 to match. */
+@media (prefers-reduced-motion: reduce) {
+  .bp6-popover-enter > .bp6-popover,
+  .bp6-popover-appear > .bp6-popover,
+  .bp6-popover-enter-active > .bp6-popover,
+  .bp6-popover-appear-active > .bp6-popover,
+  .bp6-overlay-enter > .bp6-dialog,
+  .bp6-dialog-container.bp6-overlay-appear > .bp6-dialog,
+  .bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active) > .bp6-dialog {
+    clip-path: none;
+  }
+  .bp6-popover-transition-container:is(.bp6-popover-enter, .bp6-popover-appear),
+  .bp6-overlay-enter > .bp6-dialog,
+  .bp6-dialog-container.bp6-overlay-appear > .bp6-dialog,
+  .bp6-drawer:is(.bp6-overlay-enter, .bp6-overlay-appear),
+  .bp6-panel-stack2-enter,
+  .bp6-panel-stack2-appear {
+    opacity: 0;
+  }
+  .bp6-popover-transition-container:is(.bp6-popover-enter, .bp6-popover-appear, .bp6-popover-enter-active, .bp6-popover-appear-active, .bp6-popover-exit-active),
+  .bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active, .bp6-overlay-exit-active) > .bp6-dialog,
+  .bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active, .bp6-overlay-exit-active),
+  .bp6-overlay-backdrop:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active, .bp6-overlay-exit-active),
+  .bp6-toast:is(.bp6-toast-enter-active, .bp6-toast-appear-active, .bp6-toast-exit-active),
+  :is(.bp6-panel-stack2-push, .bp6-panel-stack2-pop) :is(.bp6-panel-stack2-enter-active, .bp6-panel-stack2-appear-active, .bp6-panel-stack2-exit-active) {
+    transform: none;
+    transition: opacity var(--tm-d-state) var(--tm-ease-state);
+  }
+  .bp6-popover-transition-container:is(.bp6-popover-enter-active, .bp6-popover-appear-active) {
+    opacity: 1;
+  }
+  .bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active) > .bp6-dialog,
+  .bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active),
+  :is(.bp6-panel-stack2-push, .bp6-panel-stack2-pop) :is(.bp6-panel-stack2-enter-active, .bp6-panel-stack2-appear-active) {
+    opacity: 1;
+  }
+  .bp6-popover-transition-container.bp6-popover-exit-active,
+  .bp6-drawer.bp6-overlay-exit-active,
+  :is(.bp6-panel-stack2-push, .bp6-panel-stack2-pop) .bp6-panel-stack2-exit-active {
+    opacity: 0;
+  }
+  .bp6-drawer:is(.bp6-overlay-enter, .bp6-overlay-appear, .bp6-overlay-exit-active),
+  .bp6-toast-enter,
+  .bp6-toast.bp6-toast-appear,
+  .bp6-toast.bp6-toast-exit-active,
+  .bp6-toast ~ .bp6-toast,
+  .bp6-panel-stack2-enter,
+  .bp6-panel-stack2-appear,
+  .bp6-panel-stack2-exit-active {
+    transform: none !important;
+  }
+  .bp6-toast.bp6-toast-exit-active ~ .bp6-toast,
+  .bp6-collapse,
+  .bp6-collapse .bp6-collapse-body,
+  .bp6-progress-bar .bp6-progress-meter {
+    transition: none;
+  }
+  :is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li,
+  .bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > .bp6-dialog > *,
+  .bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > * {
+    animation: none;
+  }
+}

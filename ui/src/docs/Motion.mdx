@@ -1,37 +1,72 @@
 import { Meta } from "@storybook/addon-docs/blocks";
-import { ArriveDemo, BuildUpDemo, ChangeDemo, CollapseDemo, EdgeDemo, GrowDemo, PaneDemo, SwapDemo, UnfoldDemo } from "./MotionDemos";
+import {
+  ArriveDemo,
+  BlueprintCollapseDemo,
+  BuildUpDemo,
+  ChangeDemo,
+  CollapseDemo,
+  DialogDemo,
+  DrawerDemo,
+  EdgeDemo,
+  ExpandDemo,
+  GrowDemo,
+  MotionTokens,
+  MovementTable,
+  PaneDemo,
+  PopoverDemo,
+  StreamDemo,
+  SwapDemo,
+  TickFillDemo,
+  ToastDemo,
+  UnfoldDemo,
+} from "./MotionDemos";
 
 <Meta title="Theme/Motion" />
 
 # Motion
 
-Every movement in temet's parts comes from `motion` in this package, which takes its durations
-and curves from the theme's tokens. Blueprint animates its own popovers, dialogs and Collapse.
+Every movement in temet's parts comes from `motion` in this package, and Blueprint's popovers,
+tooltips, dialogs, drawers, toasts, Collapse, PanelStack and ProgressBar move on the same tokens
+through the package's stylesheet. Both read one table of movements, `motion.MOVEMENTS`, which
+`dist/tokens.json` also carries for the desktop app.
 
 ```tsx
 import { motion } from "@temet-ai/design";
 motion.buildUp(panelElement);
+<Dialog transitionDuration={motion.wait("dialog")} />
 ```
 
-| Token | Value | For |
-| --- | --- | --- |
-| `--tm-d-state` | 100 ms | a change of colour or opacity alone |
-| `--tm-d-small` | 200 ms | a small movement, a row arriving, closing |
-| `--tm-d-panel` | 250 ms | a panel or pane opening |
-| `--tm-d-stage` | 350 ms | a border drawing |
-| `--tm-d-stagger` | 60 ms | the gap between rows arriving |
-| `--tm-ease-out` | cubic-bezier(0, 0, 0, 1) | arriving |
-| `--tm-ease-in` | cubic-bezier(0.3, 0, 1, 1) | leaving |
+Blueprint waits a fixed time before it removes an overlay's content. `motion.wait()` gives that
+time from the tokens, so the content stays until its movement has finished.
 
-With reduced motion turned on in the system, a movement is instant and a fade takes
-`--tm-d-state`. The demos then wait for Play.
+<MotionTokens />
+
+Under reduced motion nothing moves. What appears or leaves fades over `--tm-d-state`, a change of
+size or value happens at once, and the demos wait for Play.
+
+## Temet's parts
 
 <BuildUpDemo />
 <ArriveDemo />
+<StreamDemo />
 <GrowDemo />
+<ExpandDemo />
 <UnfoldDemo />
 <PaneDemo />
 <EdgeDemo />
 <CollapseDemo />
 <SwapDemo />
+<TickFillDemo />
 <ChangeDemo />
+
+## Blueprint's overlays
+
+<PopoverDemo />
+<DialogDemo />
+<DrawerDemo />
+<ToastDemo />
+<BlueprintCollapseDemo />
+
+## Every movement
+
+<MovementTable />
