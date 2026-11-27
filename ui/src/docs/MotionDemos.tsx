@@ -133,7 +133,7 @@ const issues: [string, string, StageName][] = [
 /** A panel builds up: its area opens from the top, its border draws along the cut, its rows arrive. */
 export function BuildUpDemo() {
   return (
-    <Demo title="Build up: a panel arrives" height={150} run={(root, k) => buildUp(root.querySelector<HTMLElement>(".tm-cut")!, { k })}>
+    <Demo title="Build up: a panel arrives" height={116} run={(root, k) => buildUp(root.querySelector<HTMLElement>(".tm-cut")!, { k })}>
       <CutPanel>
         <HTMLTable compact style={{ width: "100%" }}>
           <tbody>
@@ -156,7 +156,7 @@ export function BuildUpDemo() {
 /** Rows arrive one after another from the top. */
 export function ArriveDemo() {
   return (
-    <Demo title="Arrive: rows come in turn" height={130} run={(root, k) => arrive([...root.querySelectorAll(".tm-docs-row")], { k })}>
+    <Demo title="Arrive: rows come in turn" height={100} run={(root, k) => arrive([...root.querySelectorAll(".tm-docs-row")], { k })}>
       {[
         ["refiner", "Claude · opus · omit", "idle"],
         ["author", "Claude · sonnet · omit", "running"],
@@ -181,7 +181,7 @@ export function StreamDemo() {
   return (
     <Demo
       title="Stream: a review comment arrives as it is written"
-      height={110}
+      height={84}
       run={(root, k) => stream([...root.querySelectorAll(".tm-docs-word-stream")], { k })}
     >
       <CutPanel>
@@ -215,7 +215,7 @@ export function GrowDemo() {
     return grow(body, false, { k });
   };
   return (
-    <Demo title="Grow: a part opens and closes" height={150} reset={reset} run={run}>
+    <Demo title="Grow: a part opens and closes" height={110} reset={reset} run={run}>
       <div className="tm-docs-row">
         <strong>Round 1 · reviewer · Codex</strong>
         <StatusTag status="blocked" />
