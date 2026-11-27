@@ -48,6 +48,12 @@
   /* A control's selected radio and checkbox in the accent, in place of the browser's blue (which
      is this theme's success colour). */
   .docblock-argstable input:is([type="radio"], [type="checkbox"]) { accent-color: var(--bp-intent-primary-rest); }
+  /* A range control's track is a flat line in the theme's border colour, in place of Storybook's
+     green fill (green is no colour in this theme); the value is printed beside it. */
+  .docblock-argstable input[type="range"] { accent-color: var(--bp-intent-primary-rest); }
+  .docblock-argstable input[type="range"]::-webkit-slider-runnable-track { background: var(--bp-surface-border-color-strong) !important; }
+  .docblock-argstable input[type="range"]::-moz-range-track { background: var(--bp-surface-border-color-strong) !important; }
+  .docblock-argstable input[type="range"]::-moz-range-progress { background: var(--bp-intent-primary-rest) !important; }
   /* A select or text field no wider than its values need. */
   .docblock-argstable td :is(select, textarea, input[type="text"], input[type="number"]),
   .docblock-argstable td:nth-child(4) > :has(select) { display: block; max-width: 320px; }
