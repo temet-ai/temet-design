@@ -28,6 +28,18 @@
 .sbdocs.sbdocs-preview > div:first-child {
   background: transparent;
 }
+/* Storybook's zoom wrapper fixes its height to a measurement of the story's first layout; when the
+   frame is sized to its story, a story that grows after that measurement (fonts loading, a
+   narrower width than the first layout) is clipped. The wrapper takes its content's height. */
+.sbdocs.sbdocs-preview .docs-story > div:first-child {
+  height: auto !important;
+}
+/* A code block on an MDX page (Using the package, Motion) floats on Storybook's drop shadow; it takes
+   the same flat 1 px edge as the story frames. */
+.sbdocs .docblock-source {
+  box-shadow: none;
+  border: 1px solid var(--tm-edge);
+}
 /* An overlay story renders in its own frame (an iframe), which has no width of its own to fit. */
 .sbdocs.sbdocs-preview:has(iframe) {
   width: auto;
