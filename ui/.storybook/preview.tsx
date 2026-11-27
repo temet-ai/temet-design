@@ -1,7 +1,6 @@
 import type { Preview } from "@storybook/react-vite";
 import type { ArgTypesEnhancer } from "storybook/internal/types";
-import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
-import { addons } from "storybook/preview-api";
+import { UPDATE_GLOBALS } from "storybook/internal/core-events";
 import { withThemeByClassName } from "@storybook/addon-themes";
 import { DocsContainer, type DocsContainerProps } from "@storybook/addon-docs/blocks";
 import { useEffect, useState } from "react";
@@ -18,6 +17,9 @@ import { DocsPage } from "./DocsPage";
 const themes: Record<string, string> = { dark: "bp6-dark tm-theme-dark", light: "tm-theme-light" };
 const themeClassList = [...new Set(Object.values(themes).flatMap((c) => c.split(" ")))];
 
+// Creating the decorator also registers the themes with the toolbar menu.
+const themeDecorator = withThemeByClassName({ themes, defaultTheme: defaultThemeName, parentSelector: "html" });
+
 // Docs pages with no story of their own get no decorator, so the theme is also applied from the
 // globals here, and the docs container follows it.
 let currentTheme = defaultThemeName;
@@ -31,16 +33,26 @@ function applyTheme(name: unknown) {
 }
 const urlTheme = new URLSearchParams(window.location.search).get("globals")?.match(/(?:^|;)theme:([^;]+)/)?.[1];
 applyTheme(urlTheme ? decodeURIComponent(urlTheme) : defaultThemeName);
-const channel = addons.getChannel();
-channel.on(SET_GLOBALS, ({ globals }: { globals?: Record<string, unknown> }) => applyTheme(globals?.theme));
-channel.on(GLOBALS_UPDATED, ({ globals }: { globals?: Record<string, unknown> }) => applyTheme(globals?.theme));
 
+// The docs page's own channel carries the toolbar's changes; the channel this module could reach
+// when it loads is not the one the toolbar talks to.
+type GlobalsEvent = { globals?: Record<string, unknown> };
 function ThemedDocsContainer(props: DocsContainerProps) {
   const [name, setName] = useState(currentTheme);
   useEffect(() => {
     themeListeners.add(setName);
-    return () => void themeListeners.delete(setName);
-  }, []);
+    // Only the toolbar's own request: on a component's docs page the preview later emits
+    // setGlobals and globalsUpdated carrying the page's starting theme, not the one chosen.
+    const onUpdate = ({ globals }: GlobalsEvent) => {
+      if (globals && "theme" in globals) applyTheme(globals.theme);
+    };
+    const channel = props.context.channel;
+    channel.on(UPDATE_GLOBALS, onUpdate);
+    return () => {
+      themeListeners.delete(setName);
+      channel.off(UPDATE_GLOBALS, onUpdate);
+    };
+  }, [props.context.channel]);
   return <DocsContainer {...props} theme={storybookThemes[name]} />;
 }
 
@@ -76,7 +88,9 @@ const controlsByType: ArgTypesEnhancer = ({ argTypes }) =>
 
 const preview: Preview = {
   argTypesEnhancers: [controlsByType],
-  decorators: [withThemeByClassName({ themes, defaultTheme: defaultThemeName, parentSelector: "html" })],
+  // On a docs page ThemedDocsContainer sets the class; the decorator there re-applies the globals
+  // its stories rendered with, which lag a toolbar change.
+  decorators: [(Story, context) => (context.viewMode === "docs" ? Story() : themeDecorator(Story, context))],
   initialGlobals: { theme: defaultThemeName },
   tags: ["autodocs"],
   parameters: {

@@ -27,9 +27,9 @@
   --bp-palette-green-6: #99c4ff;
 
   /* Warning: yellow fills; orange-1 and -2 are the warning as text on the light ground, a dark
-     amber that keeps 4.5 to 1 against white. */
-  --bp-palette-orange-1: #7d6100;
-  --bp-palette-orange-2: #8f6f00;
+     amber at 5.3 to 1 against --tm-surface-page and 6.1 to 1 against white. */
+  --bp-palette-orange-1: #6b5200;
+  --bp-palette-orange-2: #7a5e00;
   --bp-palette-orange-3: #dcbb2a;
   --bp-palette-orange-4: #e6c935;
   --bp-palette-orange-5: #f0d455;
@@ -90,9 +90,9 @@
   --tm-edge-quiet: #14101a14;
   --tm-cut: 8px;
 
-  /* Attention ("needs me"). A darker orange than the dark theme's, so that it keeps 4.5 to 1
-     against white. */
-  --tm-attention: #c25400;
+  /* Attention ("needs me"). A darker orange than the dark theme's: 4.8 to 1 against
+     --tm-surface-page and 5.6 to 1 against white. */
+  --tm-attention: #ad4a00;
 
   /* The selected row: an accent wash with a line above and below. */
   --tm-selected-fill: color-mix(in srgb, var(--bp-palette-blue-3) 12%, transparent);

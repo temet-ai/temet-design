@@ -15,7 +15,7 @@ spacing steps and column widths. Every theme file sets exactly the same keys.
 
 | Theme | File | Class on `<html>` |
 | --- | --- | --- |
-| dark | `themes/dark.css` | `bp6-dark` (also applies with no class) |
+| dark | `themes/dark.css` | `bp6-dark` |
 | light | `themes/light.css` | `tm-theme-light`, without `bp6-dark` |
 
 To switch, change the class on `<html>`. Popovers, dialogs and toasts render inside it and follow.
@@ -94,8 +94,8 @@ theme sets the ramps. The ramps keep Blueprint's names:
 | `--bp-palette-gray-*`, `dark-gray-*`, `black` | plum-tinted greys | text and Blueprint's grounds |
 
 The ramps hold the same colours in both themes, except `orange-1` and `-2`, which are a darker
-amber in the light theme so that warning text stays readable on white. A part reads a surface from
-`--tm-surface-*`, never from a grey ramp step: `dark-gray-1` is dark in both themes.
+amber in the light theme so that warning text stays readable on white. The grey ramp steps hold the same greys in both themes (`dark-gray-1` is dark in each);
+the surfaces that change with the theme are the `--tm-surface-*` tokens above.
 
 The JavaScript constants in `@blueprintjs/colors` keep Blueprint's original values: `Colors.BLUE3`
 is still blue. For anything that carries meaning, use the CSS variables.

@@ -4,7 +4,7 @@
  * variables, and temet's --tm-* tokens for what Blueprint has no variable for (surfaces, edges,
  * attention colour, cut corners, selected rows, type scale, spacing, column widths). Each theme
  * is one file in themes/, and every theme file sets the same keys:
- *   themes/dark.css   on :root and .bp6-dark: a page with no theme class is dark.
+ *   themes/dark.css   on .bp6-dark (and on :root, so the tokens resolve with no class).
  *   themes/light.css  on .tm-theme-light, put on <html> in place of bp6-dark.
  * To switch, change the class on <html>; portals (popovers, dialogs, toasts) render inside it and
  * follow. Motion tokens are the same in every theme and stay in this file.

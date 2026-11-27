@@ -16,7 +16,7 @@ const config: StorybookConfig = {
   ],
   framework: { name: "@storybook/react-vite", options: {} },
   features: {
-    // Dark only: the backgrounds tool would offer light grounds the system never uses.
+    // The theme menu in the toolbar sets the ground; the backgrounds tool would offer others.
     backgrounds: false,
     // The component manifest that @storybook/addon-mcp serves to agents.
     componentsManifest: true,

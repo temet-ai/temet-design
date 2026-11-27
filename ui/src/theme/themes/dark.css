@@ -1,5 +1,6 @@
-/* The dark theme. It applies on :root, so a page with no theme class is dark, and on any element
- * with Blueprint's class bp6-dark. light.css sets exactly the same custom properties; a theme
+/* The dark theme, on any element with Blueprint's class bp6-dark. Its values are also on :root,
+ * so that the tokens resolve on a page with no theme class; Blueprint's own styles there are its
+ * light ones, so a dark page needs bp6-dark on <html>. light.css sets exactly the same custom properties; a theme
  * is a full set of values for these keys, and adding a key means adding it to every theme file.
  *
  * Ramp names do not match their colours (see the header of theme.css):
