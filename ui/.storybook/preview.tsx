@@ -34,6 +34,23 @@ function applyTheme(name: unknown) {
 const urlTheme = new URLSearchParams(window.location.search).get("globals")?.match(/(?:^|;)theme:([^;]+)/)?.[1];
 applyTheme(urlTheme ? decodeURIComponent(urlTheme) : defaultThemeName);
 
+// A story that a docs page shows in its own frame (overlays do) loads without the globals; it
+// takes the theme of the docs page around it, and follows it when the toolbar changes it.
+function parentPreviewHtml(): HTMLElement | null {
+  try {
+    if (window.parent === window || !("__STORYBOOK_PREVIEW__" in window.parent)) return null;
+    return window.parent.document.documentElement;
+  } catch {
+    return null;
+  }
+}
+const parentHtml = parentPreviewHtml();
+if (parentHtml) {
+  const follow = () => applyTheme(Object.keys(themes).find((n) => parentHtml.classList.contains(themes[n].split(" ")[0])));
+  follow();
+  new MutationObserver(follow).observe(parentHtml, { attributes: true, attributeFilter: ["class"] });
+}
+
 // The docs page's own channel carries the toolbar's changes; the channel this module could reach
 // when it loads is not the one the toolbar talks to.
 type GlobalsEvent = { globals?: Record<string, unknown> };
@@ -90,7 +107,7 @@ const preview: Preview = {
   argTypesEnhancers: [controlsByType],
   // On a docs page ThemedDocsContainer sets the class; the decorator there re-applies the globals
   // its stories rendered with, which lag a toolbar change.
-  decorators: [(Story, context) => (context.viewMode === "docs" ? Story() : themeDecorator(Story, context))],
+  decorators: [(Story, context) => (context.viewMode === "docs" || parentHtml ? Story() : themeDecorator(Story, context))],
   initialGlobals: { theme: defaultThemeName },
   tags: ["autodocs"],
   parameters: {
