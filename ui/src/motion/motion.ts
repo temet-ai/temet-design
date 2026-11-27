@@ -44,17 +44,19 @@ const lift = (up = false) => (still() ? "none" : `translateY(${up ? "-" : ""}${t
 
 /** How long Blueprint's JavaScript must wait before it unmounts a component's content, in ms: pass it
  *  as `transitionDuration` to Dialog, Drawer, Overlay2, Popover, Tooltip or Collapse. It covers the
- *  longest step in ui/src/theme/motion.css, and is --tm-d-state (or 0) under reduced motion. */
+ *  longest step in ui/src/theme/motion.css. Under reduced motion it is --tm-d-state, the length of a
+ *  fade; never 0, because Blueprint's Collapse does not finish closing when it waits 0 ms. */
 export function wait(name: "popover" | "tooltip" | "dialog" | "drawer" | "collapseBlueprint" | "toast" | "panelStack") {
-  const m = M[name];
-  if (still()) return m.reduced.kind === "fade" ? fade("--tm-d-state") : 0;
-  return after(m.blueprint.wait, 1);
+  if (still()) return fade("--tm-d-state");
+  return after(M[name].blueprint.wait, 1);
 }
 
 /** Rows arrive one after another from the top: the last step of every build-up.
  *  Returns the time in ms until the last row has arrived. */
-export function arrive(rows: Element[], { k = 1, start = 0, from = "below" }: Speed & { start?: number; from?: "below" | "above" } = {}) {
-  const step = M.arrive.open[0];
+export function arrive(
+  rows: Element[],
+  { k = 1, start = 0, from = "below", step = M.arrive.open[0] }: Speed & { start?: number; from?: "below" | "above"; step?: Step } = {},
+) {
   const each = fade(step.duration, k);
   const gap = d(step.stagger ?? "--tm-d-stagger", k);
   const y = lift(from === "above");
@@ -87,7 +89,7 @@ export function grow(body: HTMLElement, open: boolean, { k = 1, rows = [], rest 
     },
     () => undefined,
   );
-  if (open && rows.length) return Math.max(t, arrive(rows, { k, from: "above" }));
+  if (open && rows.length) return Math.max(t, arrive(rows, { k, from: "above", step: M.grow.open[1] }));
   return t;
 }
 
@@ -132,7 +134,7 @@ export function pane(el: Element, open: boolean, { k = 1, parts = [] }: Speed & 
   const off: Keyframe = still() ? { opacity: 0 } : { transform: "translateX(100%)" };
   if (open) {
     play(el, [off, on], t, ease(step));
-    return Math.max(t, arrive(parts, { k, start: after(M.pane.open[1].delay, k) }));
+    return Math.max(t, arrive(parts, { k, start: after(M.pane.open[1].delay, k), step: M.pane.open[1] }));
   }
   play(el, [on, off], t, ease(step), { fill: "forwards" });
   return t;
@@ -214,7 +216,7 @@ export function buildUp(panel: HTMLElement, { k = 1, lead = 0, rows }: Speed & {
     panel.style.background = "";
   };
   play(path, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], line, ease(lineStep), { delay: drawAt, fill: "both" }).finished.then(done, done);
-  return Math.max(arrive(items, { k, start: lead + after(rowStep.delay, k) }), drawAt + line, lead + area);
+  return Math.max(arrive(items, { k, start: lead + after(rowStep.delay, k), step: rowStep }), drawAt + line, lead + area);
 }
 
 /** The content of a region changes in place, such as a new issue in the side pane: the old content
@@ -227,7 +229,7 @@ export function change(region: Element, swapIn: () => void, rows: () => Element[
   window.setTimeout(() => {
     swapIn();
     region.getAnimations().forEach((a) => a.cancel());
-    requestAnimationFrame(() => arrive(rows(), { k }));
+    requestAnimationFrame(() => arrive(rows(), { k, step: row }));
   }, out);
   return out + d(row.stagger ?? "--tm-d-stagger", k) * 5 + fade(row.duration, k);
 }

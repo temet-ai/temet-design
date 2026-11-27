@@ -37,20 +37,37 @@
   transition: clip-path var(--tm-d-small) var(--tm-ease-out);
 }
 
-/* Its menu items arrive one after another once it opens. The rule also matches -enter-done, so an
-   item still arriving when Blueprint swaps the class keeps going. */
+/* A popover placed above, left or right of its control opens away from the control the same way. */
+:is(.bp6-popover-enter, .bp6-popover-appear) > .bp6-popover[class*="bp6-popover-placement-top"] {
+  clip-path: inset(100% calc(-1 * var(--tm-slide)) calc(-1 * var(--tm-slide)) calc(-1 * var(--tm-slide)));
+}
+:is(.bp6-popover-enter, .bp6-popover-appear) > .bp6-popover[class*="bp6-popover-placement-right"] {
+  clip-path: inset(calc(-1 * var(--tm-slide)) 100% calc(-1 * var(--tm-slide)) calc(-1 * var(--tm-slide)));
+}
+:is(.bp6-popover-enter, .bp6-popover-appear) > .bp6-popover[class*="bp6-popover-placement-left"] {
+  clip-path: inset(calc(-1 * var(--tm-slide)) calc(-1 * var(--tm-slide)) calc(-1 * var(--tm-slide)) 100%);
+}
+:is(.bp6-popover-enter-active, .bp6-popover-appear-active) > .bp6-popover[class*="bp6-popover-placement-"] {
+  clip-path: inset(calc(-1 * var(--tm-slide)));
+}
+
+/* The items of a menu that is the popover's whole content arrive one after another once it opens.
+   A menu inside other content, such as a Select's filtered list, is left alone, so typing does not
+   replay it. The rule also matches -enter-done, so an item still arriving when Blueprint swaps the
+   class keeps going. */
 :is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done)
-  > .bp6-popover:not(.bp6-tooltip)
-  .bp6-menu
+  > .bp6-popover:not(.bp6-tooltip, .bp6-minimal, .bp6-popover-minimal-animation)
+  > .bp6-popover-content
+  > .bp6-menu
   > li {
   animation: tm-arrive-above var(--tm-d-small) var(--tm-ease-out) backwards;
 }
-:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(2) { animation-delay: calc(1 * var(--tm-d-stagger)); }
-:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(3) { animation-delay: calc(2 * var(--tm-d-stagger)); }
-:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(4) { animation-delay: calc(3 * var(--tm-d-stagger)); }
-:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(5) { animation-delay: calc(4 * var(--tm-d-stagger)); }
-:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(6) { animation-delay: calc(5 * var(--tm-d-stagger)); }
-:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li:nth-child(n + 7) { animation-delay: calc(6 * var(--tm-d-stagger)); }
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover:not(.bp6-tooltip, .bp6-minimal, .bp6-popover-minimal-animation) > .bp6-popover-content > .bp6-menu > li:nth-child(2) { animation-delay: calc(1 * var(--tm-d-stagger)); }
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover:not(.bp6-tooltip, .bp6-minimal, .bp6-popover-minimal-animation) > .bp6-popover-content > .bp6-menu > li:nth-child(3) { animation-delay: calc(2 * var(--tm-d-stagger)); }
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover:not(.bp6-tooltip, .bp6-minimal, .bp6-popover-minimal-animation) > .bp6-popover-content > .bp6-menu > li:nth-child(4) { animation-delay: calc(3 * var(--tm-d-stagger)); }
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover:not(.bp6-tooltip, .bp6-minimal, .bp6-popover-minimal-animation) > .bp6-popover-content > .bp6-menu > li:nth-child(5) { animation-delay: calc(4 * var(--tm-d-stagger)); }
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover:not(.bp6-tooltip, .bp6-minimal, .bp6-popover-minimal-animation) > .bp6-popover-content > .bp6-menu > li:nth-child(6) { animation-delay: calc(5 * var(--tm-d-stagger)); }
+:is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover:not(.bp6-tooltip, .bp6-minimal, .bp6-popover-minimal-animation) > .bp6-popover-content > .bp6-menu > li:nth-child(n + 7) { animation-delay: calc(6 * var(--tm-d-stagger)); }
 
 /* It closes by fading over --tm-d-state, faster than it opened.
    Beats `.bp6-popover-exit > .bp6-popover { transform: scale(1) }` and
@@ -278,66 +295,63 @@
 /* ===== Reduced motion ===== */
 
 /* Nothing moves: what appears or leaves fades over --tm-d-state, and a change of size happens at
-   once. wait() in motion.ts returns --tm-d-state or 0 to match. */
+   once. wait() in motion.ts returns --tm-d-state to match. Every declaration here is
+   !important, because the rules above and some of Blueprint's are more specific than a rule that
+   has to cover every state at once, and under reduced motion none of them may win. */
 @media (prefers-reduced-motion: reduce) {
-  .bp6-popover-enter > .bp6-popover,
-  .bp6-popover-appear > .bp6-popover,
-  .bp6-popover-enter-active > .bp6-popover,
-  .bp6-popover-appear-active > .bp6-popover,
-  .bp6-overlay-enter > .bp6-dialog,
-  .bp6-dialog-container.bp6-overlay-appear > .bp6-dialog,
-  .bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active) > .bp6-dialog {
-    clip-path: none;
-  }
-  .bp6-popover-transition-container:is(.bp6-popover-enter, .bp6-popover-appear),
-  .bp6-overlay-enter > .bp6-dialog,
-  .bp6-dialog-container.bp6-overlay-appear > .bp6-dialog,
-  .bp6-drawer:is(.bp6-overlay-enter, .bp6-overlay-appear),
-  .bp6-panel-stack2-enter,
-  .bp6-panel-stack2-appear {
-    opacity: 0;
-  }
-  .bp6-popover-transition-container:is(.bp6-popover-enter, .bp6-popover-appear, .bp6-popover-enter-active, .bp6-popover-appear-active, .bp6-popover-exit-active),
-  .bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active, .bp6-overlay-exit-active) > .bp6-dialog,
-  .bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active, .bp6-overlay-exit-active),
-  .bp6-overlay-backdrop:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active, .bp6-overlay-exit-active),
-  .bp6-toast:is(.bp6-toast-enter-active, .bp6-toast-appear-active, .bp6-toast-exit-active),
-  :is(.bp6-panel-stack2-push, .bp6-panel-stack2-pop) :is(.bp6-panel-stack2-enter-active, .bp6-panel-stack2-appear-active, .bp6-panel-stack2-exit-active) {
-    transform: none;
-    transition: opacity var(--tm-d-state) var(--tm-ease-state);
-  }
-  .bp6-popover-transition-container:is(.bp6-popover-enter-active, .bp6-popover-appear-active) {
-    opacity: 1;
-  }
-  .bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active) > .bp6-dialog,
-  .bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active),
-  :is(.bp6-panel-stack2-push, .bp6-panel-stack2-pop) :is(.bp6-panel-stack2-enter-active, .bp6-panel-stack2-appear-active) {
-    opacity: 1;
-  }
-  .bp6-popover-transition-container.bp6-popover-exit-active,
-  .bp6-drawer.bp6-overlay-exit-active,
-  :is(.bp6-panel-stack2-push, .bp6-panel-stack2-pop) .bp6-panel-stack2-exit-active {
-    opacity: 0;
-  }
-  .bp6-drawer:is(.bp6-overlay-enter, .bp6-overlay-appear, .bp6-overlay-exit-active),
-  .bp6-toast-enter,
-  .bp6-toast.bp6-toast-appear,
-  .bp6-toast.bp6-toast-exit-active,
-  .bp6-toast ~ .bp6-toast,
-  .bp6-panel-stack2-enter,
-  .bp6-panel-stack2-appear,
-  .bp6-panel-stack2-exit-active {
+  /* No clip, no transform: the surfaces keep their shape and place. */
+  .bp6-popover-transition-container > .bp6-popover,
+  .bp6-dialog-container > .bp6-dialog,
+  .bp6-drawer,
+  .bp6-toast,
+  .bp6-panel-stack2-view {
+    clip-path: none !important;
     transform: none !important;
   }
-  .bp6-toast.bp6-toast-exit-active ~ .bp6-toast,
+
+  /* No rows arriving. */
+  .bp6-popover-transition-container > .bp6-popover > .bp6-popover-content > .bp6-menu > li,
+  .bp6-dialog-container > .bp6-dialog > *,
+  .bp6-drawer > * {
+    animation: none !important;
+  }
+
+  /* What appears starts transparent... */
+  .bp6-popover-transition-container:is(.bp6-popover-enter, .bp6-popover-appear),
+  .bp6-overlay-backdrop:is(.bp6-overlay-enter, .bp6-overlay-appear),
+  :is(.bp6-overlay-enter, .bp6-overlay-appear) > .bp6-dialog,
+  .bp6-drawer:is(.bp6-overlay-enter, .bp6-overlay-appear),
+  .bp6-toast:is(.bp6-toast-enter, .bp6-toast-appear),
+  .bp6-panel-stack2-view:is(.bp6-panel-stack2-enter, .bp6-panel-stack2-appear) {
+    opacity: 0 !important;
+    transition: none !important;
+  }
+  /* ...and fades in over --tm-d-state. */
+  .bp6-popover-transition-container:is(.bp6-popover-enter-active, .bp6-popover-appear-active),
+  .bp6-overlay-backdrop:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active),
+  :is(.bp6-overlay-enter-active, .bp6-overlay-appear-active) > .bp6-dialog,
+  .bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active),
+  .bp6-toast:is(.bp6-toast-enter-active, .bp6-toast-appear-active),
+  .bp6-panel-stack2-view:is(.bp6-panel-stack2-enter-active, .bp6-panel-stack2-appear-active) {
+    opacity: 1 !important;
+    transition: opacity var(--tm-d-state) var(--tm-ease-state) !important;
+  }
+  /* What leaves fades out over --tm-d-state. */
+  .bp6-popover-transition-container.bp6-popover-exit-active,
+  .bp6-overlay-backdrop.bp6-overlay-exit-active,
+  .bp6-overlay-exit-active > .bp6-dialog,
+  .bp6-drawer.bp6-overlay-exit-active,
+  .bp6-toast.bp6-toast-exit-active,
+  .bp6-panel-stack2-view.bp6-panel-stack2-exit-active {
+    opacity: 0 !important;
+    transition: opacity var(--tm-d-state) var(--tm-ease-state) !important;
+  }
+
+  /* A change of size or value happens at once. Toasts beside a leaving one do not slide, because no
+     toast has a transform above. */
   .bp6-collapse,
   .bp6-collapse .bp6-collapse-body,
   .bp6-progress-bar .bp6-progress-meter {
-    transition: none;
-  }
-  :is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover .bp6-menu > li,
-  .bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > .bp6-dialog > *,
-  .bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > * {
-    animation: none;
+    transition: none !important;
   }
 }

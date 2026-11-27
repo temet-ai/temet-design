@@ -579,7 +579,7 @@ export function ToastDemo() {
     t.dismiss(second);
     await pause(hold(k, 0.5));
     t.dismiss(first);
-    await pause(350);
+    await pause(MOVEMENTS.toast.blueprint.fixedWait);
     return 0;
   };
   return (
