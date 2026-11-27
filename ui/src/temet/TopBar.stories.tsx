@@ -1,11 +1,36 @@
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Help, User } from "@blueprintjs/icons";
 import { AppShell, Button, TopBar } from "@temet-ai/design";
 
+// AppShell fills the window. On the docs page the example is cut off at the bottom of the shell's
+// bar, so the props table follows the bar.
+function BarFrame({ children }: { children: ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = frame.current!;
+    const bar = el.querySelector<HTMLElement>(".tm-shell-bar")!;
+    const fit = () => {
+      el.style.height = `${bar.offsetHeight}px`;
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(bar);
+    return () => watch.disconnect();
+  }, []);
+  return (
+    // The docs frame is as wide as its story: asking for the window's width fills the column.
+    <div ref={frame} style={{ overflow: "hidden", width: "100vw", maxWidth: "100%" }}>
+      {children}
+    </div>
+  );
+}
+
 const meta = {
   title: "temet/TopBar",
   component: TopBar,
-  parameters: { layout: "fullscreen" },
+  parameters: { layout: "fullscreen", docs: { source: { excludeDecorators: true } } },
+  decorators: [(Story, context) => (context.viewMode === "docs" ? <BarFrame><Story /></BarFrame> : <Story />)],
 } satisfies Meta<typeof TopBar>;
 export default meta;
 type Story = StoryObj<typeof meta>;
