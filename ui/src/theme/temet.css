@@ -17,7 +17,7 @@
 }
 .tm-cut-body {
   --tm-cut-in: calc(var(--tm-cut) - 0.59px);
-  background: var(--bp-palette-dark-gray-1);
+  background: var(--tm-surface-panel);
   clip-path: polygon(var(--tm-cut-in) 0, 100% 0, 100% calc(100% - var(--tm-cut-in)), calc(100% - var(--tm-cut-in)) 100%, 0 100%, 0 var(--tm-cut-in));
 }
 .tm-cut-body.tm-padded {
