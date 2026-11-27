@@ -13,6 +13,7 @@ Rules needs it.
 ```tsx
 // once, at the app's entry
 import "@temet-ai/design/theme.css";
+import "@temet-ai/design/fonts.css";
 document.documentElement.classList.add("bp6-dark");
 document.body.classList.add("bp6-dark");
 
@@ -23,6 +24,8 @@ import { GitMerge } from "@blueprintjs/icons";
 
 - `theme.css` holds Blueprint's CSS for every package, the theme, and temet's classes. Import no
   Blueprint CSS of your own.
+- `fonts.css` loads the theme's faces: Archivo for text, Big Shoulders Display for figures and IBM
+  Plex Mono for code, all under the SIL Open Font License, so a desktop app can embed the same files.
 - Import components from `@temet-ai/design`, icons from `@blueprintjs/icons`.
 - The dark theme is the class `bp6-dark` on the html and body elements. On the body it also
   reaches the portals that popovers, dialogs and toasts render into.
@@ -51,8 +54,8 @@ import { GitMerge } from "@blueprintjs/icons";
   turns each literal that is a palette colour into its palette variable while Vite loads the file,
   so the theme reaches those rules too.
 
-The toolbar's paintbrush switches the attention colour between yellow and the accent. Both stay
-until one is chosen.
+The attention colour ("needs me") belongs to the theme: each theme sets `--tm-attention`, and the
+dark theme's is lavender.
 
 ## Commands
 

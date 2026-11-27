@@ -1,0 +1,18 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Faces, TypeScale } from "./TypeScale";
+
+<Meta title="Theme/Type" />
+
+# Type
+
+Three faces, all under the SIL Open Font License, so the desktop apps can embed the same files.
+A theme swaps a face by setting its `--tm-font-*` token; `fonts.css` loads them.
+
+<Faces />
+
+## Sizes
+
+Body and control text share `--tm-text-body`, 13 px; Blueprint's buttons, inputs, tabs and
+tables follow it.
+
+<TypeScale />

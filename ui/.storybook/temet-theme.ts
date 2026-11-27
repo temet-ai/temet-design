@@ -26,6 +26,7 @@ export const temetTheme = create({
   buttonBorder: "#ffffff3d",
   booleanBg: "#241d2d",
   booleanSelectedBg: "#d41b6f",
-  fontBase: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif',
-  fontCode: 'ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace',
+  // The theme's faces (src/theme/fonts.css). The docs pages load them; the sidebar falls back.
+  fontBase: '"Archivo Variable", Archivo, system-ui, sans-serif',
+  fontCode: '"IBM Plex Mono", ui-monospace, monospace',
 });

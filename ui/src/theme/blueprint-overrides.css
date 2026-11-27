@@ -113,6 +113,23 @@
   line-height: var(--bp-typography-line-height-default);
 }
 
+/* ===== Type size ===== */
+
+/* Body and control text is the theme's --tm-text-body (13 px). Buttons, inputs and selects read
+   --bp-typography-size-body-medium, which theme.css sets; these rules hard-code 14 px.
+   Beats `body`, `.bp6-ui-text`, `.bp6-running-text`, `.bp6-callout`, `table.bp6-html-table`,
+   `.bp6-tab`, `.bp6-table-column-name` and `.bp6-table-header-content` { font-size: 14px }. */
+body,
+.bp6-ui-text,
+.bp6-running-text,
+.bp6-callout,
+table.bp6-html-table,
+.bp6-tab,
+.bp6-table-column-name,
+.bp6-table-header-content {
+  font-size: var(--tm-text-body);
+}
+
 /* ===== Progress ===== */
 
 /* The empty track is half-transparent black, which vanishes on the plum surfaces; a 0 % bar

@@ -1,5 +1,5 @@
 // Colour swatches for the Theme page. Each reads its variable's value from the page, so it shows
-// what the theme sets now, including the attention colour the toolbar picked.
+// what the theme sets now, and reads it again when the theme changes.
 import { useEffect, useRef, useState } from "react";
 import "./docs.css";
 
@@ -28,7 +28,7 @@ function Swatch({ variable, use }: { variable: string; use: string }) {
     const read = () => ref.current && setValue(getComputedStyle(ref.current).backgroundColor);
     read();
     const watch = new MutationObserver(read);
-    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-attention"] });
+    watch.observe(document.documentElement, { attributes: true });
     return () => watch.disconnect();
   }, []);
   return (

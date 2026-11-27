@@ -42,7 +42,19 @@
   .docblock-argstable tbody td:nth-child(4) { padding-top: 0 !important; }
   .docblock-argstable td { overflow-wrap: anywhere; }
   /* A radio control's options on one line, so the control is no taller than its row. */
-  .docblock-argstable td fieldset:has(> label > input[type="radio"]) { display: flex !important; flex-wrap: wrap; gap: 2px 14px; }
+  .docblock-argstable td fieldset:has(> label > input[type="radio"]) { display: flex !important; flex-flow: row wrap !important; gap: 2px 14px; }
+  .docblock-argstable td fieldset:has(> label > input[type="radio"]) > label { margin: 0 !important; }
+  /* A select or text field no wider than its values need. */
+  .docblock-argstable td :is(select, textarea, input[type="text"], input[type="number"]),
+  .docblock-argstable td:nth-child(4) > :has(select) { display: block; max-width: 320px; }
+  /* The values a radio or select already lists are not repeated as a row of chips above it. */
+  .docblock-argstable tbody tr:has(> td:nth-child(4) :is(fieldset, select)) > td:nth-child(2) > div + div { display: none; }
+  /* Default and control: left out when there is none (Storybook prints "-"); a real default
+     reads "default true". */
+  .docblock-argstable tbody td:nth-child(3):has(> span:not([class]):only-child),
+  .docblock-argstable tbody td:nth-child(4):has(.sbdocs-argcontrol-placeholder) { display: none; }
+  .docblock-argstable tbody td:nth-child(3):has(> div) { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; color: #a8a0b4; font-size: 12px; }
+  .docblock-argstable tbody td:nth-child(3):has(> div)::before { content: "default"; }
   /* No pills: Storybook's true/false switch for a boolean prop, squared. */
   .docblock-argstable label:has(> input[type="checkbox"]), .docblock-argstable label:has(> input[type="checkbox"]) > span { border-radius: 2px !important; }
 
@@ -53,6 +65,9 @@
   .sb-preparing-docs .sb-previewBlock_header, .sb-preparing-docs .sb-previewBlock_body { background-color: #1b1622 !important; border-color: #ffffff24 !important; }
 
   @media (max-width: 600px) {
+    /* More of a phone's width for the examples: smaller page and frame padding. */
+    .sbdocs.sbdocs-wrapper { padding: 24px 16px !important; }
+    .sbdocs .docs-story > div:first-child { padding: 12px !important; }
     .sbdocs code, .sbdocs pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
     /* Markdown tables stack: each row's first cell, then the rest indented and muted. */
     .sbdocs-content > table thead { display: none; }

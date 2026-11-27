@@ -1,0 +1,11 @@
+/* The theme's three faces, all under the SIL Open Font License, so an app can embed them:
+ *   Archivo (text, with its width axis), Big Shoulders Display (figures), IBM Plex Mono (code).
+ * Import this once beside theme.css. It is kept out of theme.css because a library build inlines
+ * every font file into the stylesheet; a desktop app embeds the same files from these packages.
+ * The faces are named by the --tm-font-* tokens in theme.css, so a theme can swap them. */
+@import "@fontsource-variable/archivo/wdth";
+@import "@fontsource/big-shoulders-display/600";
+@import "@fontsource/big-shoulders-display/700";
+@import "@fontsource/ibm-plex-mono/400";
+@import "@fontsource/ibm-plex-mono/500";
+@import "@fontsource/ibm-plex-mono/600";

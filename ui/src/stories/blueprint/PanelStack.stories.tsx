@@ -37,6 +37,7 @@ const meta = {
   args: { initialPanel: { title: "radar 0.4", renderPanel: (props: PanelProps<object>) => <Milestone {...props} /> } },
   decorators: [(Story) => <div style={{ width: 360, height: 170, display: "grid" }}><Story /></div>],
   parameters: { docs: { story: { inline: false, height: "200px" } } },
+  argTypes: { className: { description: "Class names for the stack's outer element." } },
 } satisfies Meta<typeof PanelStack>;
 export default meta;
 type Story = StoryObj<typeof meta>;

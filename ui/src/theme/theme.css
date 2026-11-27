@@ -86,7 +86,10 @@
   /* Focus ring: the accent as it reads on dark. */
   --bp-emphasis-focus-color: var(--bp-palette-blue-5);
 
-  --bp-typography-family-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  /* Faces and sizes come from the --tm-font-* and --tm-text-* tokens below. */
+  --bp-typography-family-default: var(--tm-font-text);
+  --bp-typography-family-mono: var(--tm-font-code);
+  --bp-typography-size-body-medium: var(--tm-text-body);
 }
 
 .bp6-dark,
@@ -102,10 +105,23 @@
 
 /* ===== 2. temet's tokens ===== */
 :root {
-  /* Attention: the colour of what asks for the person ("Needs you", Overturn). It goes on
-     labels, borders and buttons, never as a tinted fill. Two candidates until Dawid picks one;
-     the Storybook toolbar switches html[data-attention]. Yellow is the default. */
-  --tm-attention: var(--bp-palette-orange-5);
+  /* Type. The theme's faces (fonts.css loads them; all OFL) and its sizes. Body and control
+     text is 13 px; change --tm-text-body to change both. */
+  --tm-font-text: "Archivo Variable", Archivo, system-ui, sans-serif;
+  --tm-font-figure: "Big Shoulders Display", "Archivo Variable", sans-serif;
+  --tm-font-code: "IBM Plex Mono", ui-monospace, monospace;
+  --tm-text-page: 20px;
+  --tm-text-pane: 16px;
+  --tm-text-section: 14px;
+  --tm-text-body: 13px;
+  --tm-text-small: 12px;
+  --tm-text-code: 12px;
+  --tm-weight-heading: 600;
+
+  /* Attention ("needs me"): the colour of what asks for the person, such as Needs you and
+     Overturn. It goes on labels, borders and buttons, never as a tinted fill. Each theme sets
+     its own; it is neither the accent nor the warning yellow. Lavender in the dark theme. */
+  --tm-attention: #b79cff;
 
   /* Edges and cut corners. A panel's corners are cut at top left and bottom right. */
   --tm-edge: #ffffff2e;
@@ -130,12 +146,4 @@
   --tm-ease-spatial: cubic-bezier(0.27, 1.06, 0.18, 1);
   --tm-rise: 4px;
   --tm-slide: 24px;
-}
-
-html[data-attention="yellow"] {
-  --tm-attention: var(--bp-palette-orange-5);
-}
-
-html[data-attention="accent"] {
-  --tm-attention: var(--bp-palette-blue-5);
 }

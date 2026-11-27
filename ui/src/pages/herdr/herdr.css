@@ -571,6 +571,6 @@
 .hd-tooltip .bp6-popover-content { font-size: 12px; white-space: pre-line; padding: 6px 9px; }
 
 /* The Board story: Raster's states side by side. */
-.hd-board { display: grid; grid-template-columns: repeat(auto-fill, 270px); justify-content: center; gap: 16px; padding: 16px; min-height: 100vh; align-content: start; background: var(--hd-canvas); }
+.hd-board { display: grid; grid-template-columns: repeat(auto-fit, 270px); justify-content: center; gap: 16px; padding: 16px; min-height: 100vh; align-content: start; background: var(--hd-canvas); }
 .hd-board-cell { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; background: var(--hd-chrome); border: 1px solid var(--hd-border); border-radius: 8px; padding: 6px 0 0; }
 .hd-board-cell figcaption { padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--hd-muted); }
