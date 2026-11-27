@@ -17,6 +17,9 @@
 @keyframes tm-arrive-above {
   from { opacity: 0; transform: translateY(calc(-1 * var(--tm-rise))); }
 }
+@keyframes tm-fade-in {
+  from { opacity: 0; }
+}
 
 /* ===== Popover: unfold, then fold ===== */
 
@@ -206,26 +209,43 @@
    `.bp6-toast.bp6-toast-exit { opacity: 1; filter: blur(0) }`,
    `.bp6-toast.bp6-toast-exit-active` { opacity: 0; filter: blur(10px); transition-duration: 300ms } and
    `.bp6-toast.bp6-toast-exit-active ~ .bp6-toast` { transition-delay: 50ms; transition-duration: 100ms }. */
+/* A toast arrives by a keyframe animation that starts when Blueprint gives it -enter or -appear,
+   instead of a transition between those classes and -active. Blueprint moves only the last of
+   several Toasts written as children of one OverlayToaster through its classes, and leaves the
+   others at -appear for good; an animation still finishes for those, where a transition would
+   leave them at their start state. So no start state holds an offset or opacity at rest. */
+@keyframes tm-toast-in {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--tm-slide))); }
+}
+@keyframes tm-toast-in-bottom {
+  from { opacity: 0; transform: translateY(var(--tm-slide)); }
+}
+@keyframes tm-toast-make-room {
+  from { transform: translateY(calc(-1 * var(--tm-slide))); }
+}
+@keyframes tm-toast-make-room-bottom {
+  from { transform: translateY(var(--tm-slide)); }
+}
 .bp6-toast-enter,
 .bp6-toast.bp6-toast-appear,
 .bp6-toast.bp6-toast-enter ~ .bp6-toast,
-.bp6-toast.bp6-toast-appear ~ .bp6-toast {
-  transform: translateY(calc(-1 * var(--tm-slide)));
-}
-.bp6-toast-enter,
-.bp6-toast.bp6-toast-appear {
-  opacity: 0;
-}
-.bp6-toast:is(.bp6-toast-enter-active, .bp6-toast-appear-active) {
-  opacity: 1;
-  transform: none;
-  transition:
-    transform var(--tm-d-small) var(--tm-ease-out),
-    opacity var(--tm-d-small) var(--tm-ease-out);
-}
+.bp6-toast.bp6-toast-appear ~ .bp6-toast,
+.bp6-toast:is(.bp6-toast-enter-active, .bp6-toast-appear-active),
 .bp6-toast:is(.bp6-toast-enter-active, .bp6-toast-appear-active) ~ .bp6-toast {
   transform: none;
-  transition: transform var(--tm-d-small) var(--tm-ease-out);
+  transition: none;
+}
+.bp6-toast:is(.bp6-toast-enter, .bp6-toast-appear) {
+  animation: tm-toast-in var(--tm-d-small) var(--tm-ease-out) backwards;
+}
+.bp6-toast:is(.bp6-toast-enter, .bp6-toast-appear) ~ .bp6-toast {
+  animation: tm-toast-make-room var(--tm-d-small) var(--tm-ease-out);
+}
+.bp6-toast-container-bottom .bp6-toast:is(.bp6-toast-enter, .bp6-toast-appear) {
+  animation-name: tm-toast-in-bottom;
+}
+.bp6-toast-container-bottom .bp6-toast:is(.bp6-toast-enter, .bp6-toast-appear) ~ .bp6-toast {
+  animation-name: tm-toast-make-room-bottom;
 }
 .bp6-toast.bp6-toast-exit {
   opacity: 1;
@@ -244,13 +264,16 @@
   transition: transform var(--tm-d-state) var(--tm-ease-out) var(--tm-d-stagger);
 }
 
-/* A toaster at the bottom: its toasts come up from the bottom edge.
+/* A toaster at the bottom: its toasts come up from the bottom edge (the animations above) and leave
+   the same way.
    Beats `.bp6-toast-container-bottom .bp6-toast.bp6-toast-enter:not(.bp6-toast-enter-active), ...`
    { transform: translateY(calc(var(--bp-surface-spacing) * 5 + 40px)) }. */
 .bp6-toast-container-bottom .bp6-toast.bp6-toast-enter:not(.bp6-toast-enter-active),
 .bp6-toast-container-bottom .bp6-toast.bp6-toast-enter:not(.bp6-toast-enter-active) ~ .bp6-toast,
 .bp6-toast-container-bottom .bp6-toast.bp6-toast-appear:not(.bp6-toast-appear-active),
-.bp6-toast-container-bottom .bp6-toast.bp6-toast-appear:not(.bp6-toast-appear-active) ~ .bp6-toast,
+.bp6-toast-container-bottom .bp6-toast.bp6-toast-appear:not(.bp6-toast-appear-active) ~ .bp6-toast {
+  transform: none;
+}
 .bp6-toast-container-bottom .bp6-toast.bp6-toast-exit-active {
   transform: translateY(var(--tm-slide));
 }
@@ -321,17 +344,22 @@
   .bp6-overlay-backdrop:is(.bp6-overlay-enter, .bp6-overlay-appear),
   :is(.bp6-overlay-enter, .bp6-overlay-appear) > .bp6-dialog,
   .bp6-drawer:is(.bp6-overlay-enter, .bp6-overlay-appear),
-  .bp6-toast:is(.bp6-toast-enter, .bp6-toast-appear),
   .bp6-panel-stack2-view:is(.bp6-panel-stack2-enter, .bp6-panel-stack2-appear) {
     opacity: 0 !important;
     transition: none !important;
+  }
+  /* A toast fades in by animation, for the reason given in the toast section above. */
+  .bp6-toast:is(.bp6-toast-enter, .bp6-toast-appear) {
+    animation: tm-fade-in var(--tm-d-state) var(--tm-ease-state) backwards !important;
+  }
+  .bp6-toast:is(.bp6-toast-enter, .bp6-toast-appear) ~ .bp6-toast {
+    animation: none !important;
   }
   /* ...and fades in over --tm-d-state. */
   .bp6-popover-transition-container:is(.bp6-popover-enter-active, .bp6-popover-appear-active),
   .bp6-overlay-backdrop:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active),
   :is(.bp6-overlay-enter-active, .bp6-overlay-appear-active) > .bp6-dialog,
   .bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-appear-active),
-  .bp6-toast:is(.bp6-toast-enter-active, .bp6-toast-appear-active),
   .bp6-panel-stack2-view:is(.bp6-panel-stack2-enter-active, .bp6-panel-stack2-appear-active) {
     opacity: 1 !important;
     transition: opacity var(--tm-d-state) var(--tm-ease-state) !important;
