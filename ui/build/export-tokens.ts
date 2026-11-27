@@ -7,6 +7,7 @@
 //                           verbatim, with values resolved by Chrome: colours "#rrggbbaa", lengths
 //                           px numbers, durations ms numbers, curves [x1,y1,x2,y2], font stacks
 //                           arrays, shadows arrays of layers; every theme has the same keys
+//   fonts                   each TTF in dist/fonts/ with its family, weight and licence file
 //   status, stages          from src/temet/status.ts and stages.ts, icons by Blueprint icon name
 //   components, parts       measured from the rendered stories (build/components.json, written by
 //                           build/measure-components.ts against a running Storybook)
@@ -264,16 +265,33 @@ function gitCommit(): string {
   }
 }
 
-/** Copies build/fonts/<face>/ (TTF or OTF files and their licence) to dist/fonts/<face>/. */
+/** The font files in build/fonts/, copied to dist/fonts/: TTF from each face's upstream repository
+ *  (build/fonts/<face>/SOURCE.txt says which commit), since GPUI's Linux text stack cannot read
+ *  woff2. The variable file is listed with weight null and the axes it has. */
+const FONTS: { family: string; weight: number | null; axes?: string[]; file: string; licence: string }[] = [
+  { family: "Archivo", weight: 400, file: "fonts/archivo/Archivo-Regular.ttf", licence: "fonts/archivo/OFL.txt" },
+  { family: "Archivo", weight: 500, file: "fonts/archivo/Archivo-Medium.ttf", licence: "fonts/archivo/OFL.txt" },
+  { family: "Archivo", weight: 600, file: "fonts/archivo/Archivo-SemiBold.ttf", licence: "fonts/archivo/OFL.txt" },
+  { family: "Archivo", weight: 700, file: "fonts/archivo/Archivo-Bold.ttf", licence: "fonts/archivo/OFL.txt" },
+  { family: "Archivo", weight: null, axes: ["wdth", "wght"], file: "fonts/archivo/Archivo[wdth,wght].ttf", licence: "fonts/archivo/OFL.txt" },
+  { family: "Big Shoulders Display", weight: 600, file: "fonts/big-shoulders-display/BigShouldersDisplay-SemiBold.ttf", licence: "fonts/big-shoulders-display/OFL.txt" },
+  { family: "Big Shoulders Display", weight: 700, file: "fonts/big-shoulders-display/BigShouldersDisplay-Bold.ttf", licence: "fonts/big-shoulders-display/OFL.txt" },
+  { family: "IBM Plex Mono", weight: 400, file: "fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf", licence: "fonts/ibm-plex-mono/LICENSE.txt" },
+  { family: "IBM Plex Mono", weight: 500, file: "fonts/ibm-plex-mono/IBMPlexMono-Medium.ttf", licence: "fonts/ibm-plex-mono/LICENSE.txt" },
+  { family: "IBM Plex Mono", weight: 600, file: "fonts/ibm-plex-mono/IBMPlexMono-SemiBold.ttf", licence: "fonts/ibm-plex-mono/LICENSE.txt" },
+];
+
+/** Copies build/fonts/<face>/ to dist/fonts/<face>/, after checking every listed file is there. */
 function copyFonts(): string[] {
-  const src = join(UI, "build/fonts");
-  if (!existsSync(src)) return [];
+  const src = join(UI, "build");
+  const missing = FONTS.flatMap((f) => [f.file, f.licence]).filter((p) => !existsSync(join(src, p)));
+  if (missing.length) throw new Error(`export-tokens: font files missing from build/: ${[...new Set(missing)].join(", ")}`);
   const copied: string[] = [];
-  for (const face of readdirSync(src, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+  for (const face of readdirSync(join(src, "fonts"), { withFileTypes: true }).filter((d) => d.isDirectory())) {
     const to = join(DIST, "fonts", face.name);
     mkdirSync(to, { recursive: true });
-    for (const f of readdirSync(join(src, face.name))) {
-      copyFileSync(join(src, face.name, f), join(to, f));
+    for (const f of readdirSync(join(src, "fonts", face.name))) {
+      copyFileSync(join(src, "fonts", face.name, f), join(to, f));
       copied.push(`fonts/${face.name}/${f}`);
     }
   }
@@ -323,6 +341,7 @@ export async function buildTokens(): Promise<Record<string, Json>> {
     commit: gitCommit(),
     settings: SETTINGS,
     themes,
+    fonts: FONTS,
     status: Object.entries(STATUS).map(([name, s]) => ({ name, word: s.word, icon: iconName(s.icon), intent: s.intent })),
     stages: Object.entries(STAGES).map(([name, icon]) => ({ name, icon: iconName(icon) })),
     parts: measured.parts,

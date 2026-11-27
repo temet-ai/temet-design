@@ -4,7 +4,7 @@
   "title": "dist/tokens.json",
   "description": "The theme file temet-work's GPUI app is generated from, written by build/export-tokens.ts at the end of npm run build. Keys of a theme are CSS custom property names verbatim (--tm-edge-quiet becomes TM_EDGE_QUIET in Rust); a key is never renamed or removed, and a renamed token keeps its old name as well. $defs.requiredKeys lists every key a theme must have: the build fails when one is missing, so the list only grows.",
   "type": "object",
-  "required": ["version", "commit", "settings", "themes", "status", "stages", "parts", "components", "componentsCommit", "motion"],
+  "required": ["version", "commit", "settings", "themes", "fonts", "status", "stages", "parts", "components", "componentsCommit", "motion"],
   "additionalProperties": false,
   "properties": {
     "version": { "type": "string", "description": "The package version in ui/package.json." },
@@ -19,6 +19,22 @@
       "description": "Every theme in the Storybook toolbar, by name. Every theme has exactly the same keys.",
       "minProperties": 2,
       "additionalProperties": { "$ref": "#/$defs/theme" }
+    },
+    "fonts": {
+      "type": "array",
+      "description": "Every TTF in dist/fonts/, from each face's upstream repository (dist/fonts/<face>/SOURCE.txt names the commit). weight is null for a variable file, which lists its axes.",
+      "items": {
+        "type": "object",
+        "required": ["family", "weight", "file", "licence"],
+        "additionalProperties": false,
+        "properties": {
+          "family": { "type": "string" },
+          "weight": { "type": ["number", "null"] },
+          "axes": { "type": "array", "items": { "type": "string" } },
+          "file": { "type": "string", "pattern": "^fonts/.+\\.(ttf|otf)$" },
+          "licence": { "type": "string", "pattern": "^fonts/" }
+        }
+      }
     },
     "status": {
       "type": "array",
