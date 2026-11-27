@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 
 /** Searching the issues, named by its aria-label. */
 export const SearchIssues: Story = {
-  args: { leftIcon: <Search />, "aria-label": "Search issues", defaultValue: "keyring" },
+  args: { type: "search", leftIcon: <Search />, "aria-label": "Search issues", defaultValue: "keyring" },
 };
 
 /** A labelled field from FormGroup. */
