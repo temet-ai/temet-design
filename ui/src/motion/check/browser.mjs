@@ -42,6 +42,15 @@ const hasMagick = (() => {
   }
 })();
 
+// Everything printed also goes to <out>/check.log, so a failure is not lost to a cut-off output tail.
+fs.mkdirSync(out, { recursive: true });
+const log = fs.createWriteStream(path.join(out, "check.log"));
+const print = console.log;
+console.log = (...a) => {
+  print(...a);
+  log.write(a.join(" ") + "\n");
+};
+
 let failed = 0;
 const fail = (msg) => {
   failed++;

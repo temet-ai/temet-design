@@ -44,10 +44,11 @@ const lift = (up = false) => (still() ? "none" : `translateY(${up ? "-" : ""}${t
 
 /** How long Blueprint's JavaScript must wait before it unmounts a component's content, in ms: pass it
  *  as `transitionDuration` to Dialog, Drawer, Overlay2, Popover, Tooltip or Collapse. It covers the
- *  longest step in ui/src/theme/motion.css. Under reduced motion it is --tm-d-state, the length of a
- *  fade; never 0, because Blueprint's Collapse does not finish closing when it waits 0 ms. */
+ *  longest step in ui/src/theme/motion.css, plus a margin of --tm-d-stagger. Under reduced motion it
+ *  is the length of a fade, --tm-d-state, plus the same margin; never 0, because Blueprint's
+ *  Collapse does not finish closing when it waits 0 ms. */
 export function wait(name: "popover" | "tooltip" | "dialog" | "drawer" | "collapseBlueprint" | "toast" | "panelStack") {
-  if (still()) return fade("--tm-d-state");
+  if (still()) return fade("--tm-d-state") + ms(tok("--tm-d-stagger"));
   return after(M[name].blueprint.wait, 1);
 }
 

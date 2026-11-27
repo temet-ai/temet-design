@@ -65,6 +65,10 @@ const FADE: Reduced = { kind: "fade", duration: "--tm-d-state", curve: "--tm-eas
 const INSTANT: Reduced = { kind: "instant" };
 const t = (token: DurationToken, times = 1) => ({ token, times });
 
+/** Added to every Blueprint wait: on a busy page Blueprint's timer can fire before the last frame of
+ *  a transition of the same length has been drawn, and the content would vanish a frame early. */
+const MARGIN = t("--tm-d-stagger");
+
 const rowArrives = (what: string, from: "below" | "above", delay?: Delay): Step => ({
   what,
   from: { opacity: 0, translateY: from === "below" ? "--tm-rise" : "-(--tm-rise)" },
@@ -205,14 +209,14 @@ export const MOVEMENTS = {
     ],
     close: [leaves(".bp6-popover")],
     reduced: FADE,
-    blueprint: { component: "Popover", wait: [t("--tm-d-small")] },
+    blueprint: { component: "Popover", wait: [t("--tm-d-small"), MARGIN] },
   },
   tooltip: {
     for: "Blueprint's Tooltip and minimal Popover: show, then hide.",
     open: [{ what: ".bp6-popover-transition-container", from: { opacity: 0 }, to: { opacity: 1 }, duration: "--tm-d-small", curve: "--tm-ease-out" }],
     close: [leaves(".bp6-popover-transition-container")],
     reduced: FADE,
-    blueprint: { component: "Tooltip", wait: [t("--tm-d-small")] },
+    blueprint: { component: "Tooltip", wait: [t("--tm-d-small"), MARGIN] },
   },
   dialog: {
     for: "Blueprint's Dialog: the backdrop dims, the dialog opens from its top edge, then its header, body and footer arrive.",
@@ -226,7 +230,7 @@ export const MOVEMENTS = {
       { ...leaves(".bp6-overlay-backdrop"), duration: "--tm-d-small" },
     ],
     reduced: FADE,
-    blueprint: { component: "Dialog, Overlay2", wait: [t("--tm-d-panel")] },
+    blueprint: { component: "Dialog, Overlay2", wait: [t("--tm-d-panel"), MARGIN] },
   },
   drawer: {
     for: "Blueprint's Drawer: pane, from whichever edge it is placed on.",
@@ -240,7 +244,7 @@ export const MOVEMENTS = {
       { ...leaves(".bp6-overlay-backdrop"), duration: "--tm-d-small" },
     ],
     reduced: FADE,
-    blueprint: { component: "Drawer", wait: [t("--tm-d-panel")] },
+    blueprint: { component: "Drawer", wait: [t("--tm-d-panel"), MARGIN] },
   },
   toast: {
     for: "Blueprint's Toast: it comes in over the toaster's edge and leaves the way it came; the toasts beside it move to make room.",
@@ -254,14 +258,14 @@ export const MOVEMENTS = {
     ],
     reduced: FADE,
     // OverlayToaster passes 350 ms to its transitions and has no prop for it; every step above ends by then.
-    blueprint: { component: "OverlayToaster", wait: [t("--tm-d-small")], fixedWait: 350 },
+    blueprint: { component: "OverlayToaster", wait: [t("--tm-d-small"), MARGIN], fixedWait: 350 },
   },
   collapseBlueprint: {
     for: "Blueprint's Collapse: its height opens and closes on one duration, because Collapse waits the same time either way.",
     open: [{ what: ".bp6-collapse", from: { height: 0 }, to: { height: "auto" }, duration: "--tm-d-small", curve: "--tm-ease-state" }],
     close: [{ what: ".bp6-collapse", from: { height: "auto" }, to: { height: 0 }, duration: "--tm-d-small", curve: "--tm-ease-state" }],
     reduced: INSTANT,
-    blueprint: { component: "Collapse", wait: [t("--tm-d-small")] },
+    blueprint: { component: "Collapse", wait: [t("--tm-d-small"), MARGIN] },
   },
   panelStack: {
     for: "Blueprint's PanelStack: the next panel slides in from the right over the one before; back slides it out again.",
@@ -269,7 +273,7 @@ export const MOVEMENTS = {
     close: [{ what: ".bp6-panel-stack2-exit", from: { translateX: 0 }, to: { translateX: "100%" }, duration: "--tm-d-small", curve: "--tm-ease-in" }],
     reduced: FADE,
     // PanelStack waits 400 ms and has no prop for it; both steps end before that.
-    blueprint: { component: "PanelStack", wait: [t("--tm-d-panel")], fixedWait: 400 },
+    blueprint: { component: "PanelStack", wait: [t("--tm-d-panel"), MARGIN], fixedWait: 400 },
   },
   meter: {
     for: "Blueprint's ProgressBar: fill, through a CSS transition on the meter's width.",
