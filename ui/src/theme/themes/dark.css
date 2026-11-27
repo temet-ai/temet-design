@@ -93,6 +93,7 @@
   --tm-surface-toast: var(--bp-palette-dark-gray-4);
   --tm-surface-toast-hover: var(--bp-palette-dark-gray-5);
   --tm-surface-tooltip: var(--bp-palette-dark-gray-5);
+  --tm-backdrop: color-mix(in srgb, var(--bp-palette-black) 70%, transparent);
   --tm-edge: #ffffff2e;
   --tm-edge-quiet: #ffffff14;
   --tm-cut: 8px;
