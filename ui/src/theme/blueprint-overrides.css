@@ -232,6 +232,31 @@ textarea.bp6-input {
   background-color: var(--tm-backdrop);
 }
 
+/* Popovers, menus and selects float on Blueprint's stock elevation shadow, a soft blurred cloud.
+   temet's overlays have a flat 1 px edge, as CutPanel does: --tm-shadow-overlay, set per theme.
+   Beats `.bp6-popover`, `.bp6-dark .bp6-popover` and `.bp6-submenu.bp6-popover > .bp6-popover-content`
+   (light and dark) { box-shadow: 0 0 0 1px ..., 0 20px 25px -5px ..., 0 10px 15px -3px ... }, the
+   arrow's `::before` { box-shadow: 1px 1px 6px ... } and its border's `fill: black; fill-opacity`. */
+.bp6-popover,
+.bp6-popover.bp6-dark,
+.bp6-dark .bp6-popover,
+.bp6-submenu.bp6-popover > .bp6-popover-content,
+.bp6-submenu.bp6-popover.bp6-dark > .bp6-popover-content,
+.bp6-dark .bp6-submenu.bp6-popover > .bp6-popover-content {
+  box-shadow: var(--tm-shadow-overlay);
+}
+.bp6-popover .bp6-popover-arrow::before,
+.bp6-popover.bp6-dark .bp6-popover-arrow::before,
+.bp6-dark .bp6-popover .bp6-popover-arrow::before {
+  box-shadow: none;
+}
+.bp6-popover .bp6-popover-arrow-border,
+.bp6-popover.bp6-dark .bp6-popover-arrow-border,
+.bp6-dark .bp6-popover .bp6-popover-arrow-border {
+  fill: var(--tm-edge);
+  fill-opacity: 1;
+}
+
 /* An overlay moves focus to its start focus trap, an empty div as wide as the overlay, when it
    opens. Its focus ring is a coloured bar across the page that marks no control. Beats `:focus
    { outline: ... solid 2px }` for the two trap divs only; every control keeps its ring. */

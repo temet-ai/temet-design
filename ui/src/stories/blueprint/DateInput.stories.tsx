@@ -15,6 +15,8 @@ const meta = {
     onChange: fn(),
     popoverProps: { minimal: true },
   },
+  // The locale object prints its functions' source as a control; it is set in code only.
+  argTypes: { locale: { control: false } },
   parameters: { docs: { story: { inline: false, height: "420px" } } },
   decorators: [(Story) => <div style={{ width: 280, minHeight: 400 }}><Story /></div>],
 } satisfies Meta<typeof DateInput>;

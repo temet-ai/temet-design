@@ -47,7 +47,9 @@ import { GitMerge } from "@blueprintjs/icons";
 
 ## The theme
 
-- `src/theme/theme.css` sets Blueprint's `--bp-*` variables and adds temet's `--tm-*` tokens.
+- Each theme is one file in `src/theme/themes/` that sets Blueprint's `--bp-*` variables and
+  temet's `--tm-*` tokens, the same keys in every file. `src/theme/theme.css` holds the motion
+  tokens, which every theme shares.
 - `src/theme/blueprint-overrides.css` holds every rule that changes Blueprint's own CSS. Each rule
   names the Blueprint rule it beats, so it can be checked on a Blueprint upgrade.
 - Blueprint writes many of its colours into its CSS as literal values. `build/tokenise-blueprint.ts`

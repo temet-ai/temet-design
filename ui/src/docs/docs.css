@@ -1,3 +1,38 @@
+/* The frame around each story on a docs page. Storybook draws a full-column box with rounded
+   corners and a drop shadow; here it is as wide as its story (never narrower than the frame's
+   own toolbar needs) and cut at top left and bottom right like CutPanel, the 1 px edge following
+   the cut: the frame's background is the edge colour, and a layer 1 px inside it, clipped by the
+   cut less the border's diagonal (0.59 px), is the page's own ground, which a story is drawn on. */
+.sbdocs.sbdocs-preview {
+  width: fit-content;
+  min-width: min(100%, var(--tm-col-right-narrow));
+  max-width: 100%;
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--tm-edge);
+  clip-path: polygon(var(--tm-cut) 0, 100% 0, 100% calc(100% - var(--tm-cut)), calc(100% - var(--tm-cut)) 100%, 0 100%, 0 var(--tm-cut));
+}
+.sbdocs.sbdocs-preview::before {
+  --tm-cut-in: calc(var(--tm-cut) - 0.59px);
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--tm-surface-page);
+  clip-path: polygon(var(--tm-cut-in) 0, 100% 0, 100% calc(100% - var(--tm-cut-in)), calc(100% - var(--tm-cut-in)) 100%, 0 100%, 0 var(--tm-cut-in));
+}
+/* The frame's toolbar (zoom and open buttons) has its own panel fill, which would hide the cut. */
+.sbdocs.sbdocs-preview > div:first-child {
+  background: transparent;
+}
+/* An overlay story renders in its own frame (an iframe), which has no width of its own to fit. */
+.sbdocs.sbdocs-preview:has(iframe) {
+  width: auto;
+}
+
 /* Layout of the docs pages' own examples (swatches, type scale and motion demos). Colours, gaps
    and type sizes come from the theme's tokens, so each example follows the theme in the toolbar. */
 .tm-docs-swatches {

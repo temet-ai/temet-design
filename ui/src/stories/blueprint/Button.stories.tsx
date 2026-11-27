@@ -32,7 +32,6 @@ export const Variants: Story = {
   ),
 };
 
-/** Intents in the temet theme: primary is magenta, success blue, warning yellow, danger red. */
 export const Intents: Story = {
   render: (args) => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(5, max-content)", gap: 8 }}>
@@ -65,7 +64,7 @@ export const States: Story = {
   ),
 };
 
-/** Hover, focus and pressed, all at once (storybook-addon-pseudo-states). */
+/** Hover, focus and pressed, side by side. */
 export const PseudoStates: Story = {
   parameters: { pseudo: { hover: ["#hover"], focusVisible: ["#focus"], active: ["#active"] } },
   render: (args) => (
