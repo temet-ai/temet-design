@@ -6,9 +6,10 @@ const meta = {
   title: "Blueprint/Dialog",
   component: Dialog,
   args: { isOpen: true, usePortal: false, title: "Reassign radar#44", icon: "edit", onClose: () => {} },
-  parameters: { docs: { story: { inline: false, height: "420px" } } },
+  // The dialog's backdrop fills the whole view: the story's own window, or the docs frame.
+  parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "420px" } } },
   render: (args) => (
-    <div style={{ position: "relative", height: 400 }}>
+    <div style={{ position: "relative", height: "100vh" }}>
       <Dialog {...args}>
         <DialogBody>
           <FormGroup label="Agent" labelFor="agent">

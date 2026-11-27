@@ -10,9 +10,9 @@ const meta = {
   decorators: [(Story) => <div style={{ width: 260 }}><Story /></div>],
   render: (args) => (
     <Menu {...args}>
-      <MenuItem icon={<DocumentOpen />} text="Open" label="o" />
-      <MenuItem icon={<Duplicate />} text="Copy key" label="y" />
-      <MenuItem icon={<Edit />} text="Reassign" label="r" />
+      <MenuItem icon={<DocumentOpen />} text="Open" label="O" />
+      <MenuItem icon={<Duplicate />} text="Copy key" label="Y" />
+      <MenuItem icon={<Edit />} text="Reassign" label="R" />
       <MenuDivider />
       <MenuItem icon={<Undo />} text="Overturn decision" />
     </Menu>

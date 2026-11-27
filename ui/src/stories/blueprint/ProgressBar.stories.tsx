@@ -29,7 +29,7 @@ export const BuildSlots: Story = {
       </div>
       <div>
         <div>mac: 2 of 2 slots</div>
-        <ProgressBar {...args} value={1} intent="warning" />
+        <ProgressBar {...args} value={1} intent="primary" />
       </div>
     </div>
   ),

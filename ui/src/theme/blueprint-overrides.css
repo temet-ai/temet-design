@@ -68,6 +68,24 @@
   background-color: transparent;
   box-shadow: inset 0 0 0 1px var(--bp-intent-warning-rest);
 }
+
+/* Every other intent callout in the dark theme, drawn the same way: an outline in the intent
+   colour, with Blueprint's coloured icon and title, and no wash. A tinted wash over the dark
+   ground turns brown under deuteranopia. Beats `.bp6-dark .bp6-callout.bp6-intent-{primary,
+   success,danger}:not(.bp6-minimal) { background-color: color-mix(in srgb, var(--bp-intent-*-rest)
+   20%, transparent) }`. */
+.bp6-dark .bp6-callout.bp6-intent-primary:not(.bp6-minimal) {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--bp-intent-primary-rest);
+}
+.bp6-dark .bp6-callout.bp6-intent-success:not(.bp6-minimal) {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--bp-intent-success-rest);
+}
+.bp6-dark .bp6-callout.bp6-intent-danger:not(.bp6-minimal) {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--bp-intent-danger-rest);
+}
 .tm-theme-light .bp6-callout.bp6-intent-warning:not(.bp6-minimal) {
   background-color: transparent;
   box-shadow: inset 0 0 0 1px var(--bp-typography-color-warning-rest);
@@ -168,15 +186,18 @@ table.bp6-html-table,
 }
 
 /* Blueprint's headings run from 36 px down to 14 px, so an H1 or H2 shouts over 13 px text. Each
-   level takes a size from temet's heading scale instead: H1 the page title, H2 and H3 a pane
-   title, H4 to H6 a section title. Beats `.bp6-running-text h1` to `h6` and `h1.bp6-heading` to
-   `h6.bp6-heading` { font-size: 36px, 28px, 22px, 18px, 16px, 14px; line-height }. */
+   level takes a step of temet's scale instead: H1 the page title, H2 a pane title, H3 a section
+   title, H4 to H6 body size in the heading weight, H5 and H6 also muted. Beats
+   `.bp6-running-text h1` to `h6` and `h1.bp6-heading` to `h6.bp6-heading`
+   { font-size: 36px, 28px, 22px, 18px, 16px, 14px; line-height }. */
 .bp6-running-text h1, h1.bp6-heading { font-size: var(--tm-text-page); line-height: var(--tm-leading-page); }
-.bp6-running-text h2, h2.bp6-heading,
-.bp6-running-text h3, h3.bp6-heading { font-size: var(--tm-text-pane); line-height: var(--tm-leading-pane); }
+.bp6-running-text h2, h2.bp6-heading { font-size: var(--tm-text-pane); line-height: var(--tm-leading-pane); }
+.bp6-running-text h3, h3.bp6-heading { font-size: var(--tm-text-section); line-height: var(--bp-typography-line-height-default); }
 .bp6-running-text h4, h4.bp6-heading,
 .bp6-running-text h5, h5.bp6-heading,
-.bp6-running-text h6, h6.bp6-heading { font-size: var(--tm-text-section); line-height: var(--bp-typography-line-height-default); }
+.bp6-running-text h6, h6.bp6-heading { font-size: var(--tm-text-body); line-height: var(--bp-typography-line-height-default); }
+.bp6-running-text h5, h5.bp6-heading,
+.bp6-running-text h6, h6.bp6-heading { color: var(--bp-typography-color-muted); }
 
 /* Blueprint sets no font on a text area, so it shows the browser's monospace beside the sans of
    every other input. Beats the user agent's `textarea { font-family: monospace }`. */

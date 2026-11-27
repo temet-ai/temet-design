@@ -64,7 +64,6 @@ export const States: Story = {
   ),
 };
 
-/** Hover, focus and pressed, side by side. */
 export const PseudoStates: Story = {
   parameters: { pseudo: { hover: ["#hover"], focusVisible: ["#focus"], active: ["#active"] } },
   render: (args) => (

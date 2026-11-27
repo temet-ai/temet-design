@@ -6,7 +6,7 @@ import { Menu, MenuItem } from "@temet-ai/design";
 const meta = {
   title: "Blueprint/MenuItem",
   component: MenuItem,
-  args: { text: "Reassign", icon: <Edit />, label: "r", onClick: fn() },
+  args: { text: "Reassign", icon: <Edit />, label: "R", onClick: fn() },
   argTypes: {
     intent: { control: "inline-radio", options: ["none", "primary", "success", "warning", "danger"] },
   },
@@ -24,10 +24,10 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 /** The item for the row the keyboard or the open submenu is on. */
-export const Active: Story = { args: { text: "Open", icon: <DocumentOpen />, label: "o", active: true } };
+export const Active: Story = { args: { text: "Open", icon: <DocumentOpen />, label: "O", active: true } };
 
 /** A state the item is in, such as the current sort order. */
-export const Selected: Story = { args: { text: "Copy key", icon: <Duplicate />, label: "y", roleStructure: "listoption", selected: true } };
+export const Selected: Story = { args: { text: "Copy key", icon: <Duplicate />, label: "Y", roleStructure: "listoption", selected: true } };
 
 export const Danger: Story = { args: { text: "Overturn decision", icon: <Undo />, label: undefined, intent: "danger" } };
 

@@ -21,7 +21,7 @@ const meta = {
         <tr><td>radar#44</td><td>Signing in from radar stores a user token that outlives a restart</td><td><Tag>in review</Tag></td><td>reviewer · Codex</td><td>4 min ago</td></tr>
         <tr><td>radar#51</td><td>Slack channel list pages past 1,000 channels</td><td><Tag>with arbiter</Tag></td><td>arbiter · Claude</td><td>11 min ago</td></tr>
         <tr><td>radar#47</td><td>Show unread counts per channel in the side bar</td><td><Tag>refining</Tag></td><td>refiner · Claude</td><td>20 min ago</td></tr>
-        <tr><td>radar#39</td><td>Resize no longer clears the screen on kitty</td><td><Tag>deployed</Tag></td><td>none</td><td>2 h ago</td></tr>
+        <tr><td>radar#39</td><td>Resize no longer clears the screen on kitty</td><td><Tag>deployed</Tag></td><td>—</td><td>2 h ago</td></tr>
       </tbody>
     </HTMLTable>
   ),

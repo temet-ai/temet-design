@@ -4,7 +4,7 @@ import { Button, NonIdealState } from "@temet-ai/design";
 const meta = {
   title: "Blueprint/NonIdealState",
   component: NonIdealState,
-  args: { icon: "issue", title: "No issues in this milestone", description: "radar 0.5 has no issues yet." },
+  args: { icon: "inbox", title: "No issues in this milestone", description: "Issues added to radar 0.5 appear here." },
   argTypes: { layout: { control: "inline-radio", options: ["vertical", "horizontal"] } },
   decorators: [(Story) => <div style={{ width: 480 }}><Story /></div>],
 } satisfies Meta<typeof NonIdealState>;

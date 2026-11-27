@@ -21,14 +21,15 @@ const meta = {
     overlayProps: { usePortal: false },
     onClose: fn(),
   },
-  parameters: { docs: { story: { inline: false, height: "420px" } } },
-  decorators: [(Story) => <div style={{ height: 400, position: "relative" }}><Story /></div>],
+  // The omnibar's backdrop fills the whole view: the story's own window, or the docs frame.
+  parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "420px" } } },
+  decorators: [(Story) => <div style={{ height: "100vh", position: "relative" }}><Story /></div>],
   render: function Render(args) {
     const issues: Issue[] = [
       { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review" },
       { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter" },
       { key: "radar#47", title: "Show unread counts per channel in the side bar", stage: "refining" },
-      { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "checks" },
+      { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "working" },
       { key: "mike#318", title: "Session list loses its scroll position after a refresh", stage: "working" },
       { key: "guild#209", title: "Checkout total ignores the discount on a second visit", stage: "in review" },
     ];

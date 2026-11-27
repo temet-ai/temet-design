@@ -4,15 +4,17 @@ import { Cell, Column, HotkeysProvider, Table } from "@temet-ai/design";
 const meta = {
   title: "Blueprint/Table",
   component: Table,
-  args: { numRows: 6, columnWidths: [90, 380, 110, 140, 100] },
-  decorators: [(Story) => <HotkeysProvider><div style={{ width: 860, height: 260 }}><Story /></div></HotkeysProvider>],
+  // Row numbers carry nothing for issues, so the stories start without them; WithoutRowHeader
+  // keeps its name for links that point at it.
+  args: { numRows: 6, columnWidths: [90, 380, 110, 140, 100], enableRowHeader: false },
+  decorators: [(Story) => <HotkeysProvider><div style={{ width: 860, height: 150 }}><Story /></div></HotkeysProvider>],
   render: (args) => {
     const issues = [
       ["radar#44", "Signing in from radar stores a user token that outlives a restart", "in review", "reviewer · Codex", "4 min ago"],
       ["radar#51", "Slack channel list pages past 1,000 channels", "with arbiter", "arbiter · Claude", "11 min ago"],
       ["radar#47", "Show unread counts per channel in the side bar", "refining", "refiner · Claude", "20 min ago"],
-      ["radar#39", "Resize no longer clears the screen on kitty", "deployed", "none", "2 h ago"],
-      ["radar#42", "Keep the cursor row when a message arrives", "checks", "author · Claude", "26 min ago"],
+      ["radar#39", "Resize no longer clears the screen on kitty", "deployed", "—", "2 h ago"],
+      ["radar#42", "Keep the cursor row when a message arrives", "working", "author · Claude", "26 min ago"],
       ["radar#55", "Search messages across every connected workspace", "working", "author · Claude", "1 min ago"],
     ];
     const names = ["Key", "Title", "Stage", "Agent", "Updated"];

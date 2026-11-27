@@ -7,9 +7,10 @@ const meta = {
   component: Drawer,
   args: { isOpen: true, usePortal: false, title: "Decision on radar#44", icon: "properties", size: 360, position: "right", onClose: () => {} },
   argTypes: { position: { control: "inline-radio", options: ["top", "bottom", "left", "right"] } },
-  parameters: { docs: { story: { inline: false, height: "420px" } } },
+  // The drawer and its backdrop fill the whole view: the story's own window, or the docs frame.
+  parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "420px" } } },
   render: (args) => (
-    <div style={{ position: "relative", height: 400 }}>
+    <div style={{ position: "relative", height: "100vh" }}>
       <Drawer {...args}>
         <DialogBody>
           <p>The author stores the token in the system keyring (Secret Service on Linux, Keychain on macOS).</p>
