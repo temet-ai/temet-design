@@ -120,8 +120,10 @@
 
   /* Attention ("needs me"): the colour of what asks for the person, such as Needs you and
      Overturn. It goes on labels, borders and buttons, never as a tinted fill. Each theme sets
-     its own; it is neither the accent nor the warning yellow. Lavender in the dark theme. */
-  --tm-attention: #b79cff;
+     its own; it is neither the accent nor the warning yellow. Orange in the dark theme: it stands
+     apart from the magenta accent, the yellow warning and the blue success for red-green colour
+     blindness. */
+  --tm-attention: #ff9e4a;
 
   /* Edges and cut corners. A panel's corners are cut at top left and bottom right. */
   --tm-edge: #ffffff2e;
