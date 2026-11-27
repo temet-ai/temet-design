@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
 import { Help, User } from "@blueprintjs/icons";
 import { AppShell, Button, TopBar } from "@temet-ai/design";
 
@@ -21,7 +20,7 @@ export const InAppShell: Story = {
         <TopBar
           {...args}
           product="temet-work"
-          search={{ label: "Search issues in every project", onChange: fn() }}
+          search={{ label: "Search issues in every project" }}
           end={
             <>
               <Button size="small" variant="minimal" icon={<Help />} aria-label="Help" />
