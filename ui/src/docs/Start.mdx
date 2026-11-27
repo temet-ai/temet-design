@@ -1,0 +1,65 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Start/Using the package" />
+
+# Using the package
+
+`@temet-ai/design` is Palantir Blueprint 6 in the temet theme. Apps build every screen from it,
+using Blueprint's components as Blueprint documents them, and a temet part wherever one of the
+Rules needs it.
+
+## In an app
+
+```tsx
+// once, at the app's entry
+import "@temet-ai/design/theme.css";
+document.documentElement.classList.add("bp6-dark");
+document.body.classList.add("bp6-dark");
+
+// in a screen
+import { Button, CutPanel, Section, SectionCard, StatusTag } from "@temet-ai/design";
+import { GitMerge } from "@blueprintjs/icons";
+```
+
+- `theme.css` holds Blueprint's CSS for every package, the theme, and temet's classes. Import no
+  Blueprint CSS of your own.
+- Import components from `@temet-ai/design`, icons from `@blueprintjs/icons`.
+- The dark theme is the class `bp6-dark` on the html and body elements. On the body it also
+  reaches the portals that popovers, dialogs and toasts render into.
+
+## What comes from where
+
+| Part | Source | Rule it carries |
+| --- | --- | --- |
+| Button, Tabs, Menu, Dialog, HTMLTable, Select and the rest | Blueprint, re-exported unchanged | |
+| Tag | Blueprint's Tag without `round` | no pills |
+| Section | Blueprint's Section without `collapsible` | no chevrons |
+| StatusTag | temet | status is icon, word and colour |
+| CutPanel | temet | cut corners on panels and cards |
+| PlusMinusTree, Disclosure | temet | plus and minus to open and close |
+| TableRow | temet | the selected-row style |
+| AttentionButton, AttentionText | temet | the attention colour |
+| `motion` | temet | every movement, from the motion tokens |
+
+## The theme
+
+- `src/theme/theme.css` sets Blueprint's `--bp-*` variables and adds temet's `--tm-*` tokens.
+- `src/theme/blueprint-overrides.css` holds every rule that changes Blueprint's own CSS. Each rule
+  names the Blueprint rule it beats, so it can be checked on a Blueprint upgrade.
+- Blueprint writes many of its colours into its CSS as literal values. `build/tokenise-blueprint.ts`
+  turns each literal that is a palette colour into its palette variable while Vite loads the file,
+  so the theme reaches those rules too.
+
+The toolbar's paintbrush switches the attention colour between yellow and the accent. Both stay
+until one is chosen.
+
+## Commands
+
+Run in `ui/`:
+
+```bash
+npm run storybook        # this Storybook, on port 6106
+npm run build-storybook  # a static copy in storybook-static/
+npm run build            # the package in dist/: index.js, theme.css, types
+npm run typecheck
+```

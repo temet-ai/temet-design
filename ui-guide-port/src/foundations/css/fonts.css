@@ -1,0 +1,6 @@
+/* The system's three faces, loaded from npm: import "@temet-ai/design/fonts.css" once, beside styles.css.
+   Archivo for text (variable, with its width axis), Big Shoulders Display for figures, IBM Plex Mono for code. */
+@import "@fontsource-variable/archivo/wdth";
+@import "@fontsource/big-shoulders-display/700";
+@import "@fontsource/ibm-plex-mono/400";
+@import "@fontsource/ibm-plex-mono/500";

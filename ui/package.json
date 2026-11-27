@@ -1,0 +1,68 @@
+{
+  "name": "@temet-ai/design",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "temet's design system: Palantir Blueprint 6 in the temet theme, a thin layer of temet components, and the Storybook that documents them",
+  "license": "UNLICENSED",
+  "sideEffects": [
+    "**/*.css",
+    "**/theme/index.*"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./theme.css": "./dist/theme.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "storybook": "storybook dev -p 6106 --exact-port --no-open",
+    "build-storybook": "storybook build -o storybook-static",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@blueprintjs/core": "^6.23.3",
+    "@blueprintjs/icons": "^6.17.0",
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "dependencies": {
+    "@blueprintjs/colors": "5.1.16",
+    "@blueprintjs/core": "^6.23.3",
+    "@blueprintjs/datetime": "6.3.5",
+    "@blueprintjs/icons": "^6.17.0",
+    "@blueprintjs/labs": "6.4.12",
+    "@blueprintjs/select": "6.4.5",
+    "@blueprintjs/table": "6.3.5"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "10.6.9",
+    "@storybook/addon-docs": "10.6.9",
+    "@storybook/addon-links": "10.6.9",
+    "@storybook/addon-mcp": "10.6.9",
+    "@storybook/addon-themes": "10.6.9",
+    "@storybook/react-vite": "10.6.9",
+    "@types/node": "^26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "@whitespace/storybook-addon-html": "9.0.0",
+    "prettier": "3.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remark-gfm": "4.0.1",
+    "storybook": "10.6.9",
+    "storybook-addon-pseudo-states": "10.6.9",
+    "typescript": "5.9.3",
+    "vite": "8.4.0"
+  },
+  "overrides": {
+    "tmcp": "1.20.1"
+  }
+}

@@ -1,0 +1,73 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Swatches } from "./Swatches";
+
+<Meta title="Theme/Colours" />
+
+# Colours
+
+Each swatch reads its value from the page, so it shows the theme as it is now. The attention
+swatch follows the toolbar.
+
+## Surfaces
+
+<Swatches
+  colours={[
+    ["--bp-palette-black", "The page"],
+    ["--bp-palette-dark-gray-1", "Panels, side columns, cards"],
+    ["--bp-palette-dark-gray-2", "A surface on hover"],
+    ["--bp-palette-dark-gray-3", "Menus, popovers, a pressed surface"],
+    ["--bp-palette-dark-gray-4", "Toasts"],
+    ["--tm-edge", "Panel borders, column rules"],
+    ["--tm-edge-quiet", "Rules between rows"],
+  ]}
+/>
+
+## Accent and attention
+
+<Swatches
+  colours={[
+    ["--bp-intent-primary-rest", "Primary button, progress, a selected tab or segment"],
+    ["--bp-typography-color-primary-rest", "Accent as text, links, the focus ring"],
+    ["--tm-selected-fill", "A selected row, with a line above and below"],
+    ["--tm-attention", "What asks for the person: Needs you, Overturn"],
+  ]}
+/>
+
+## Intents
+
+<Swatches
+  colours={[
+    ["--bp-intent-success-rest", "Success: passed, resolved"],
+    ["--bp-intent-warning-rest", "Warning: blocked, open, costly to undo"],
+    ["--bp-intent-danger-rest", "Danger: failed"],
+    ["--bp-typography-color-success-rest", "Success as text"],
+    ["--bp-typography-color-warning-rest", "Warning as text"],
+    ["--bp-typography-color-danger-rest", "Danger as text"],
+  ]}
+/>
+
+## Text
+
+<Swatches
+  colours={[
+    ["--bp-typography-color-default-rest", "Body text"],
+    ["--bp-typography-color-muted", "Secondary text: who, when, counts"],
+    ["--bp-typography-color-default-disabled", "Disabled"],
+  ]}
+/>
+
+## Ramp names
+
+Blueprint's intents read its palette ramps, and some components read the ramps directly, so the
+theme sets the ramps. The ramps keep Blueprint's names:
+
+| Ramp | Holds | Used for |
+| --- | --- | --- |
+| `--bp-palette-blue-1` to `-6` | magenta | the accent |
+| `--bp-palette-green-1` to `-6` | blue | success |
+| `--bp-palette-orange-1` to `-6` | yellow | warning |
+| `--bp-palette-red-1` to `-6` | red, unchanged | danger |
+| `--bp-palette-gray-*`, `dark-gray-*`, `black` | plum-tinted greys | surfaces and secondary text |
+
+The JavaScript constants in `@blueprintjs/colors` keep Blueprint's original values: `Colors.BLUE3`
+is still blue. For anything that carries meaning, use the CSS variables.

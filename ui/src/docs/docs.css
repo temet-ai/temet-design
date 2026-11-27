@@ -1,0 +1,84 @@
+/* Layout of the docs pages' own examples (swatches and motion demos). */
+.tm-docs-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 12px 0 24px;
+}
+.tm-docs-swatch {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--bp-typography-color-default-rest);
+}
+.tm-docs-chip {
+  height: 40px;
+  margin-bottom: 4px;
+  border: 1px solid var(--tm-edge);
+  border-radius: var(--bp-surface-border-radius);
+}
+.tm-docs-value {
+  color: var(--bp-typography-color-muted);
+  font-family: var(--bp-typography-family-mono);
+}
+.tm-docs-demo {
+  margin: 12px 0 20px;
+  padding: 12px;
+  background: var(--bp-palette-black);
+  border: 1px solid var(--tm-edge);
+  border-radius: var(--bp-surface-border-radius);
+  color: var(--bp-typography-color-default-rest);
+  font-size: 13px;
+}
+.tm-docs-demo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.tm-docs-demo-controls { display: flex; gap: 4px; }
+.tm-docs-stage { position: relative; overflow: hidden; }
+.tm-docs-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+}
+.tm-docs-row-ruled { border-top: 1px solid var(--tm-edge-quiet); }
+.tm-docs-menu { display: inline-block; }
+.tm-docs-pane-frame {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border: 1px dashed var(--tm-edge-quiet);
+}
+.tm-docs-pane {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  background: var(--bp-palette-dark-gray-1);
+  border-left: 1px solid var(--tm-edge);
+}
+.tm-docs-toast {
+  position: absolute;
+  right: 0;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--bp-palette-dark-gray-3);
+  border: 1px solid var(--tm-edge);
+  border-radius: var(--bp-surface-border-radius);
+}
+.tm-docs-swap { display: flex; align-items: center; gap: 8px; }
+.tm-docs-icon { display: inline-grid; width: 16px; height: 16px; }
+.tm-docs-icon > * { grid-area: 1 / 1; }
+.tm-docs-tick { opacity: 0; color: var(--bp-typography-color-success-rest); }
+.tm-docs-region { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }

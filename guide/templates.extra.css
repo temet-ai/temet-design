@@ -1,0 +1,176 @@
+/* ===== Templates and the overview (T7) ===== */
+/* A template is drawn as its regions: the window (--size-window by --size-window-h, from patterns.extra.css) at
+   --k of its size. Every length inside is a token times --k, so a region keeps the shell's real proportions. */
+
+.tpl {
+  --k: .55;
+  --row: var(--size-row);                               /* row pitch of lists and tables in the drawing */
+  --sk: max(var(--line), calc(var(--s2) * var(--k)));   /* height of a line standing for text */
+  width: calc(var(--size-window) * var(--k)); height: calc(var(--size-window-h) * var(--k)); max-width: 100%;
+  display: grid; grid-template-columns: calc(var(--size-nav) * var(--k)) minmax(0, 1fr);
+  grid-template-rows: calc(var(--size-top-bar) * var(--k)) minmax(0, 1fr);
+  position: relative; background: var(--surface); border: var(--line) solid var(--rule-strong); font-size: var(--type-caption);
+}
+.tpl.pane { grid-template-columns: calc(var(--size-nav) * var(--k)) minmax(0, 1fr) calc(var(--size-pane) * var(--k)); }
+.tpl.mini { --k: .26; }
+.tpl.thumb { --k: .12; }
+.tpl > * { min-width: 0; min-height: 0; overflow: hidden; }
+.tpl.compact { --row: var(--size-row-compact); }
+
+/* The four regions of the shell */
+.tpl-top { grid-column: 1 / -1; display: flex; align-items: center; gap: calc(var(--s5) * var(--k)); padding: 0 calc(var(--s4) * var(--k)); border-bottom: var(--line) solid var(--rule-strong); }
+.tpl-nav { border-inline-end: var(--line) solid var(--rule-strong); padding: calc(var(--s3) * var(--k)) calc(var(--s2) * var(--k)); display: flex; flex-direction: column; gap: calc(var(--s2) * var(--k)); }
+.tpl-main { position: relative; background: var(--ground); padding: calc(var(--s5) * var(--k)) calc(var(--margin-page) * var(--k)); display: flex; flex-direction: column; gap: calc(var(--s5) * var(--k)); }
+.tpl-pane { border-inline-start: var(--line) solid var(--rule-strong); padding: calc(var(--s4) * var(--k)); display: flex; flex-direction: column; gap: calc(var(--s3) * var(--k)); }
+
+/* A region inside the main area: a dashed frame around what one pattern fills */
+.tpl-r { background: var(--surface); border: var(--line) dashed var(--rule-strong); padding: calc(var(--s4) * var(--k)); display: flex; flex-direction: column; gap: calc(var(--s3) * var(--k)); min-width: 0; min-height: 0; overflow: hidden; flex: none; }
+.tpl-r.grow { flex: 1; }
+.tpl-r.open { background: none; }                       /* a region that sits on the ground: page header, reading text */
+.tpl-r.over { position: absolute; background: var(--surface); border-style: solid; box-shadow: var(--depth-raised); }
+
+/* Number and label of a region; the label links to the pattern that fills it */
+.tpl-lbl { display: flex; align-items: center; gap: var(--s1); font-size: var(--type-caption); font-weight: var(--weight-label-em); line-height: var(--leading-label); white-space: nowrap; flex: none; }
+.tpl-lbl a { text-decoration-color: var(--accent-line); }
+.tpl-n { display: inline-grid; place-items: center; flex: none; width: calc(var(--s4) + var(--s1)); height: calc(var(--s4) + var(--s1)); background: var(--ink); color: var(--on-ink); font-size: var(--type-caption); font-weight: var(--weight-label-em); font-style: normal; border-radius: var(--cut-s) 0 var(--cut-s) 0; }
+.tpl-key { display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; }
+
+/* Lines and blocks that stand for content */
+.tpl .sk { display: block; flex: none; height: var(--sk); background: var(--rule); }
+.tpl .sk.d { background: var(--rule-strong); }
+.tpl .sk.t { height: calc(var(--sk) * 2); background: var(--rule-strong); }
+.tpl .sk.a { background: var(--accent-line); }
+.tpl .sk.fig { height: calc(var(--type-figure-sm) * var(--k) * 1.4); background: var(--rule-strong); }
+.t-row { display: flex; align-items: center; gap: calc(var(--s2) * var(--k)); min-width: 0; flex: none; }
+.t-row > .sk { flex: 0 1 auto; }
+.t-push { margin-inline-start: auto; }
+.t-mark { flex: none; width: calc(var(--size-mark) * var(--k)); height: calc(var(--size-mark) * var(--k)); background: var(--ink); border-radius: calc(var(--cut-s) * var(--k)) 0 calc(var(--cut-s) * var(--k)) 0; }
+.t-btn { flex: none; width: calc(var(--s8) * var(--k) * 1.5); height: calc(var(--size-control) * var(--k)); background: var(--surface); border: var(--line) solid var(--rule-strong); border-radius: calc(var(--cut-s) * var(--k)) 0 calc(var(--cut-s) * var(--k)) 0; }
+.t-btn.p { background: var(--accent); border-color: var(--accent); }
+.t-btn.sq { width: calc(var(--size-control) * var(--k)); }
+.t-fld { flex: none; width: calc(var(--size-top-search) * var(--k)); height: calc(var(--size-control) * var(--k)); background: var(--surface); border: var(--line) solid var(--rule-strong); }
+.t-fld.w2 { width: calc(var(--size-top-search) * var(--k) * .75); }
+
+/* Lists: nav items and table rows at the drawing's row pitch */
+.t-cur { flex: none; display: flex; align-items: center; height: calc(var(--size-nav-item) * var(--k)); padding-inline: calc(var(--s2) * var(--k)); background: var(--accent-subtle); }
+.t-item { flex: none; display: flex; align-items: center; height: calc(var(--size-nav-item) * var(--k)); padding-inline: calc(var(--s2) * var(--k)); }
+.t-tr { flex: none; display: flex; align-items: center; gap: calc(var(--s5) * var(--k)); height: calc(var(--row) * var(--k)); padding-inline: calc(var(--s3) * var(--k)); border-bottom: var(--line) solid var(--rule); }
+.t-tr.t-th { height: calc(var(--size-row-compact) * var(--k)); border-bottom-color: var(--rule-strong); }
+.t-tr.sel { background: var(--accent-subtle); }
+.t-tr.tall { height: auto; align-items: flex-start; padding-block: calc(var(--s3) * var(--k)); }
+.t-tr.tall > div { flex: 1; display: grid; gap: calc(var(--s2) * var(--k)); }
+.t-tb { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }   /* a table's rows: no gap between them */
+.tpl-r.grow > .t-tb { flex: 1; }
+.tpl-lbl.t-ghost { visibility: hidden; }              /* keeps unlabelled cards level with the labelled one */
+.t-sec { flex: none; display: flex; align-items: center; height: calc(var(--size-row) * var(--k)); border-bottom: var(--line) solid var(--rule); }
+.t-fill { flex: 1; min-height: var(--s4); width: 100%; background: repeating-linear-gradient(to bottom, var(--rule) 0 var(--sk), transparent var(--sk) calc(var(--row) * var(--k))); }
+.t-fill.short { width: 70%; }
+.t-fill.nav { background: repeating-linear-gradient(to bottom, var(--rule) 0 var(--sk), transparent var(--sk) calc(var(--size-nav-item) * var(--k))); width: 70%; margin-inline: calc(var(--s2) * var(--k)); }
+
+/* Rows of equal columns: cards, charts */
+.tpl-row { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: calc(var(--s4) * var(--k)); flex: none; }
+.tpl-row.grow { flex: 1; min-height: 0; }
+.tpl-row.fixed { flex: none; height: calc(var(--s8) * 5 * var(--k)); }
+.tpl-row > .tpl-r { height: 100%; }
+.t-bars { flex: 1; min-height: 0; display: flex; align-items: flex-end; gap: 6%; border-bottom: var(--line) solid var(--rule-strong); padding-inline: 4%; }
+.t-bars > span { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.t-bars i { flex: 1; }
+.tpl .s1 { background: var(--text-muted); } .tpl .s2 { background: var(--text-faint); } .tpl .s3 { background: var(--rule-strong); } .tpl .s4 { background: var(--rule); }
+.t-key { display: flex; align-items: center; gap: calc(var(--s2) * var(--k)); flex: none; }
+.t-key i { flex: none; width: calc(var(--s3) * var(--k)); height: calc(var(--s3) * var(--k)); }
+.t-key .sk { width: 10%; }
+.t-gap { flex: none; }                                  /* an empty cell where a row stops short */
+
+/* Reading page: a column at the reading measure, with the headings list beside it */
+.t-read { font-size: var(--type-reading); width: calc((var(--measure) + var(--s7) + var(--size-nav)) * var(--k)); max-width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--s5) * var(--k)); }
+.t-read.t-wide { width: 100%; }
+.t-split { display: flex; gap: calc(var(--s7) * var(--k)); flex: 1; min-height: 0; }
+.t-col { font-size: var(--type-reading); width: calc(var(--measure) * var(--k)); max-width: 100%; flex: none; display: flex; flex-direction: column; gap: calc(var(--s5) * var(--k)); min-height: 0; overflow: hidden; }
+.t-col.wide { width: 100%; flex: 1; }
+.t-col > .tpl-r, .t-col .tpl-lbl { font-size: var(--type-caption); }
+.t-para { display: flex; flex-direction: column; gap: calc(var(--s3) * var(--k)); flex: none; }
+.t-img { flex: none; height: calc(var(--s8) * var(--k) * 2); background: var(--sunken); }
+.t-call { background: var(--info-subtle); border-color: var(--info); flex-direction: row; align-items: center; }
+.t-call .t-ic { flex: none; width: calc(var(--size-icon) * var(--k)); height: calc(var(--size-icon) * var(--k)); background: var(--info); }
+.t-toc { min-width: 0; align-self: flex-start; position: sticky; top: 0; }   /* stays in view as the text scrolls */
+.t-toc .t-cur, .t-toc .t-item { padding-inline: calc(var(--s2) * var(--k)); }
+
+/* Do and don't: the region a caption talks about, outlined inside its own edge so the window never clips it */
+.tpl .t-focus { outline: var(--line-2) solid var(--text); outline-offset: calc(-1 * var(--line-2)); }
+.tpl .t-bar.t-focus { outline-offset: var(--line-2); }
+.t-stack-cards { display: flex; flex-direction: column; gap: calc(var(--s2) * var(--k)); flex: none; }
+
+/* Regions table: the same column widths on every template */
+.tpl-regions table { table-layout: fixed; }
+.tpl-regions th:nth-child(1) { width: 16%; }
+.tpl-regions th:nth-child(2) { width: 22%; }
+.tpl-regions td:nth-child(2) a { white-space: nowrap; }
+.tpl-key { align-items: flex-start; }
+.tpl-key .tpl-n { margin-block-start: calc(-1 * var(--line-2)); }
+
+/* Choices: what a template picks, each linking to the page that owns it */
+.tpl-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s3); }
+.tpl-choices > div { background: var(--surface); border: var(--line) solid var(--rule); border-radius: var(--cut-s) 0 var(--cut-s) 0; padding: var(--s3) var(--s4); display: grid; gap: var(--s1); align-content: start; }
+.tpl-choices b { font-weight: var(--weight-label-em); }
+.tpl-choices em { font-style: normal; color: var(--text-muted); font-size: var(--type-label); }
+.tpl-choices span { color: var(--text-muted); font-size: var(--type-label); }
+
+/* Overview: the five layers, each drawn with items of its own layer; the pattern and the template show the chain */
+.t-layers { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s3); width: 100%; }
+.t-layer { grid-column: span 2; grid-row: span 3; display: grid; grid-template-rows: subgrid; gap: var(--s3); background: var(--surface); border: var(--line) solid var(--rule); border-radius: var(--cut-m) 0 var(--cut-m) 0; padding: var(--pad-surface); min-width: 0; position: relative; box-shadow: var(--depth-card); transition: box-shadow var(--d-state) var(--ease-state), border-color var(--d-state) var(--ease-state); }
+/* The whole card opens its layer, as the section overview cards do; the page links in the footer sit above that link. */
+.t-layer:hover { border-color: var(--rule-strong); box-shadow: var(--depth-raised); }
+.t-layer > header a { text-decoration: none; }
+.t-layer > header a::after { content: ""; position: absolute; inset: 0; }
+.t-layer > .t-show { pointer-events: none; }
+.t-layer > footer .t-pages a { position: relative; z-index: 1; }
+.t-layer.wide { grid-column: span 3; }
+.t-layer > header { display: flex; align-items: center; gap: var(--s2); font: var(--weight-heading) var(--type-subsection)/var(--leading-heading) var(--face-text); font-variation-settings: "wdth" var(--wdth-heading); }
+.t-layer > footer { display: grid; gap: var(--s2); align-content: start; color: var(--text-muted); font-size: var(--type-caption); line-height: var(--leading-caption); border-top: var(--line) solid var(--rule); padding-top: var(--s2); }
+.t-layer > footer .t-pages { gap: var(--s1) var(--s2); }
+.t-layer > footer .t-pages a { color: var(--text); }
+.t-show { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s3); min-width: 0; }
+.t-specs { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: var(--s4) var(--s3); width: 100%; }
+.t-specs > div { display: grid; justify-items: center; align-content: end; gap: var(--s1); font-size: var(--type-caption); color: var(--text-muted); text-align: center; }
+.t-specs .code { color: var(--text); }
+.t-specs i { display: block; width: var(--s6); height: var(--s6); }
+.t-specs .t-space { width: var(--s4); background: var(--rule-strong); }
+.t-specs .t-cutbox { background: var(--surface); border: var(--line) solid var(--rule-strong); border-radius: var(--cut-m) 0 var(--cut-m) 0; }
+.t-aa { font: var(--weight-label) var(--type-section)/var(--s6) var(--face-text); color: var(--text); }
+.t-win { width: 100%; background: var(--ground); border: var(--line) solid var(--rule); border-radius: var(--cut-m) 0 var(--cut-m) 0; padding: var(--pad-surface); }
+.t-phead { width: 100%; display: grid; gap: var(--s2); zoom: .8; }   /* a page header drawn smaller than the page's own headings */
+.t-phead-row { display: flex; align-items: center; gap: var(--s2); }
+.t-phead-row .t-count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.t-phead-row .t-push { margin-inline-start: auto; }
+.t-phead-meta { display: flex; gap: var(--s4); }
+.t-layer .tpl { --k: .2; }
+.t-phead .t-tabs { margin-block-start: var(--s1); }
+.t-specs .t-name { color: var(--text); }
+.t-pages { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+.t-pages a { white-space: nowrap; }
+
+/* Overview: the parts of a page, drawn as lines for the anatomy */
+.t-page { width: calc(var(--s8) * 4.5); display: grid; gap: var(--s2); }
+.t-page .t-pp { display: grid; gap: var(--s1); padding: var(--s1); border: var(--line) dashed var(--rule-strong); min-height: calc(var(--s5) - var(--s1)); }
+.t-page .sk { display: block; height: var(--s1); background: var(--rule); }
+.t-page .sk.t { height: var(--s2); background: var(--rule-strong); }
+.t-page .sk.a { background: var(--accent-line); }
+.t-page .t-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.t-page .t-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.t-page .t-box { display: block; height: var(--s5); background: var(--sunken); }
+.t-page .t-box.tall { height: var(--s7); }
+
+/* Overview: the four building blocks, each drawn small: a surface, the text styles, a divider, the interaction states */
+.t-bb-surface { display: grid; gap: var(--s1); width: calc(var(--s8) + var(--s5)); padding: var(--s2); background: var(--surface); border: var(--line) solid var(--rule-strong); border-radius: var(--cut-m) 0 var(--cut-m) 0; box-shadow: var(--depth-card); }
+.t-bb-surface .sk { height: var(--s1); }
+.t-bb-surface .sk:first-child { width: 60%; background: var(--rule-strong); }
+.t-bb-type { display: grid; justify-items: start; color: var(--text); text-align: start; }
+.t-bb-div { display: grid; gap: var(--s1); width: calc(var(--s8) + var(--s5)); color: var(--text); text-align: start; }
+.t-bb-states { display: flex; gap: var(--s2); }
+.t-bb-states > span { display: grid; place-items: center; width: var(--size-control); height: var(--size-control); background: var(--surface); color: var(--text); border: var(--line) solid var(--rule-strong); border-radius: var(--cut-s) 0 var(--cut-s) 0; }
+.t-bb-states > .hov { background-image: linear-gradient(var(--layer-hover), var(--layer-hover)); }
+.t-bb-field { width: calc(var(--s8) * 1.75); }
+.t-bb-states > .prs { background-image: linear-gradient(var(--layer-pressed), var(--layer-pressed)); }
+.t-after { margin-block-start: var(--s5); }
+.t-toktable th:nth-child(4) { width: 18%; }
+.t-toktable td:nth-child(4) a { white-space: nowrap; }

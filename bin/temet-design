@@ -1,0 +1,440 @@
+#!/usr/bin/env python3
+"""temet-design: build, check and serve the design guide.
+
+Usage:
+  temet-design serve [--port 8787] [--no-open] [--session ID]
+  temet-design reply MESSAGE-ID [TEXT]     (TEXT from stdin when left out)
+  temet-design build
+  temet-design check [--strict]
+
+serve runs the guide at http://127.0.0.1:PORT, on this machine only. It rebuilds the guide
+when a source file in guide/ changes, and the open page reloads itself. Every page and
+section has a Discuss button: the message goes, with the section's link and text, to a
+Claude Code session working in this repository, and the reply comes back in the same panel.
+Threads are kept in guide/.discussions/.
+
+Where mike runs on this machine (TEMET_DESIGN_MAILBOX, default http://127.0.0.1:9989), the
+first Discuss message opens a Claude Code session you can see, named design-discuss, and
+every message is mailed to it; --session sends them to a session already open instead. The
+session answers with `temet-design reply`. Without mike, each message is answered by a
+background run of `claude -p`.
+"""
+import argparse
+import json
+import os
+import queue
+import secrets
+import shlex
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+GUIDE = ROOT / "guide"
+ASSETS = ROOT / "serve"
+STORE = Path(os.environ.get("TEMET_DESIGN_STORE") or GUIDE / ".discussions")
+SKIP_DIRS = {".discussions", "__pycache__", "reference", "trace", "checks"}
+WATCH_EXT = {".py", ".css", ".js", ".html", ".md"}
+INJECT = '\n<link rel="stylesheet" href="/__discuss.css">\n<script src="/__discuss.js"></script>\n'
+LOCK = threading.Lock()
+MAILBOX = os.environ.get("TEMET_DESIGN_MAILBOX", "http://127.0.0.1:9989").rstrip("/")
+SESSION_NAME = "design-discuss"
+
+SYSTEM = (
+    "You are the design session for Dawid's design system guide in this repository. "
+    "Messages come from the guide's Discuss panel, each about one page or section, with its link and its current text. "
+    "Read guide/BRIEF.md before your first change. Change the sources only: guide/pages_*.py for page text and drawings, "
+    "guide/tokens-components.css for values and components, guide/*.extra.css and guide/*.extra.js for page styles and scripts. "
+    "Never edit guide/guide.html: the server rebuilds it when you save, and Dawid's page reloads. "
+    "Keep each rule on the page that owns it, every value a token, and the guide's text free of history, dates and quotes. "
+    "Before you reply about a change to a page, rebuild with `python3 -I guide/build.py` and look at it: "
+    f"`look \"file://{GUIDE}/guide.html#<page id>\" --widths 1440 --out {GUIDE}/look-discuss`, then read the screenshot "
+    "of the part you changed. Run these from the repository root exactly as written, without cd. "
+    "Never say a change works unless you have looked at it, and say what you saw. "
+    "Never add test, check or trace code to the guide: it is a document. "
+    "Reply in a few plain sentences: what you changed and where, or your answer if nothing needed changing. "
+    "If a decision is Dawid's, ask it in one line."
+)
+OPENING = (SYSTEM + " Discuss messages reach you as mail, each with an id and the command that posts your answer "
+           "back to its thread in the panel. Read guide/BRIEF.md now, then wait for the first message.")
+
+
+def run_build():
+    r = subprocess.run([sys.executable, "-I", str(GUIDE / "build.py")], cwd=ROOT, capture_output=True, text=True)
+    return r.returncode == 0, (r.stdout + r.stderr).strip()
+
+
+def sources():
+    out = {}
+    for p in GUIDE.rglob("*"):
+        if not p.is_file() or p.suffix not in WATCH_EXT or p.name == "guide.html":
+            continue
+        dirs = p.relative_to(GUIDE).parts[:-1]
+        if any(d in SKIP_DIRS or d.startswith("look") for d in dirs):
+            continue
+        out[str(p)] = p.stat().st_mtime_ns
+    return out
+
+
+def read_json(name, default):
+    try:
+        return json.loads((STORE / name).read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(name, data):
+    STORE.mkdir(parents=True, exist_ok=True)
+    tmp = STORE / (name + ".tmp")
+    tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False))
+    tmp.replace(STORE / name)
+
+
+class Guide:
+    def __init__(self, port, session):
+        self.port = port
+        self.base = f"http://127.0.0.1:{port}"
+        self.hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        self.version, self.error = 1, None
+        self.jobs = queue.Queue()
+        if session:
+            write_json("session.json", {"id": session, "mode": "mail"})
+        saved = read_json("session.json", {})
+        self.session, self.pid, self.mode = session or saved.get("id"), saved.get("pid"), saved.get("mode", "print")
+        self.token = secrets.token_hex(16)
+        write_json("server.json", {"port": port, "token": self.token})
+
+    def threads(self):
+        return read_json("threads.json", {})
+
+    def update(self, fn):
+        with LOCK:
+            t = self.threads()
+            result = fn(t)
+            write_json("threads.json", t)
+            return result
+
+    def watch(self):
+        seen = sources()
+        while True:
+            time.sleep(0.7)
+            now = sources()
+            if now == seen:
+                continue
+            time.sleep(0.3)
+            seen = sources()
+            ok, out = run_build()
+            if ok:
+                self.version, self.error = self.version + 1, None
+            else:
+                self.error = out[-2000:]
+            print(f"{time.strftime('%H:%M:%S')} {'rebuilt' if ok else 'build failed: ' + out.splitlines()[-1] if out else 'build failed'}", flush=True)
+
+    def post(self, body):
+        anchor = str(body.get("anchor", ""))[:200]
+        text = str(body.get("text", "")).strip()
+        if not anchor or not text:
+            raise ValueError("a message needs a section and some text")
+        msg = {"id": uuid.uuid4().hex[:12], "role": "you", "text": text[:8000],
+               "quote": str(body.get("quote", ""))[:2000], "at": time.strftime("%H:%M"), "state": "queued"}
+
+        def add(t):
+            th = t.setdefault(anchor, {"page": str(body.get("page", ""))[:200],
+                                       "section": str(body.get("section", ""))[:200], "messages": []})
+            th["messages"].append(msg)
+            return th
+
+        th = self.update(add)
+        self.jobs.put((anchor, msg["id"], str(body.get("sectionText", ""))[:6000]))
+        return th
+
+    def set_state(self, anchor, mid, state, error=None):
+        def f(t):
+            for m in t.get(anchor, {}).get("messages", []):
+                if m["id"] == mid:
+                    m["state"] = state
+                    if error:
+                        m["error"] = error
+        self.update(f)
+
+    def prompt(self, anchor, th, msg, section_text):
+        lines = [f"Dawid wrote from the design guide's Discuss panel ({self.base}).",
+                 f"Page: {th.get('page')}", f"Section: {th.get('section')}", f"Link: {self.base}/#{anchor}"]
+        if msg.get("quote"):
+            lines.append(f'He selected: "{msg["quote"]}"')
+        lines += ["", "His message:", msg["text"]]
+        if section_text:
+            lines += ["", "The section as it reads now:", section_text]
+        return "\n".join(lines)
+
+    def mailbox(self, method, path, body=None):
+        req = urllib.request.Request(MAILBOX + path, method=method, headers={"content-type": "application/json"},
+                                     data=None if body is None else json.dumps(body).encode())
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read() or b"null")
+
+    def session_alive(self):
+        if self.mode != "mail" or not self.session:
+            return False
+        if not self.pid:
+            return True    # named with --session: it is the user's to keep open
+        try:
+            os.kill(int(self.pid), 0)
+            return True
+        except (OSError, ValueError):
+            return False
+
+    def open_session(self):
+        """Opens a Claude Code session in this repository, in a terminal the user can see."""
+        r = self.mailbox("POST", "/api/launches", {"folder": str(ROOT), "name": SESSION_NAME, "trust": True,
+                                                   "goal": "Answer Dawid's Discuss messages from the design guide",
+                                                   "prompt": OPENING})
+        r = r if isinstance(r, dict) else {}
+        sid = r.get("session_uuid") or r.get("session")
+        if not sid:
+            raise RuntimeError(f"mike did not open a session: {str(r)[:300]}")
+        pid = r.get("pid")
+        if not pid:
+            try:
+                pid = (self.mailbox("GET", f"/api/launches/{sid}") or {}).get("pid")
+            except (urllib.error.URLError, ValueError, AttributeError):
+                pid = None    # then the session counts as open until a message to it fails
+        self.session, self.pid, self.mode = sid, pid, "mail"
+        write_json("session.json", {"id": self.session, "pid": self.pid, "mode": "mail"})
+        print(f"{time.strftime('%H:%M:%S')} opened Claude Code session {SESSION_NAME} ({self.session})", flush=True)
+
+    def deliver(self, anchor, th, msg, section_text):
+        """Mails the message to the session; its answer comes back through `temet-design reply`."""
+        if not self.session_alive():
+            self.open_session()
+        text = "\n".join([f"Discuss message {msg['id']}", self.prompt(anchor, th, msg, section_text), "",
+                          "Rebuild, look at the page and read the screenshot before you answer. Then post the answer to the panel:",
+                          f"  {'TEMET_DESIGN_STORE=' + shlex.quote(str(STORE)) + ' ' if os.environ.get('TEMET_DESIGN_STORE') else ''}{ROOT}/bin/temet-design reply {msg['id']} <<'EOF'", "  <your answer, a few plain sentences>", "  EOF"])
+        self.mailbox("POST", f"/api/sessions/{self.session}/message",
+                     {"message": text, "unsigned": True, "subject": f"Discuss: {th.get('page')}, {th.get('section')}"})
+
+    def add_reply(self, mid, text):
+        text = str(text).strip()
+        if not text:
+            raise ValueError("the reply is empty")
+
+        def f(t):
+            for th in t.values():
+                for m in th.get("messages", []):
+                    if m["id"] == mid and m.get("role") == "you":
+                        m["state"] = "done"
+                        m.pop("error", None)
+                        th["messages"].append({"id": uuid.uuid4().hex[:12], "role": "claude", "text": text[:20000],
+                                               "at": time.strftime("%H:%M")})
+                        return th
+            raise ValueError(f"no Discuss message has the id {mid}")
+        return self.update(f)
+
+    def ask(self, prompt):
+        cmd = shlex.split(os.environ.get("TEMET_DESIGN_CLAUDE", "claude"))
+        if not shutil.which(cmd[0]):
+            raise RuntimeError(f"{cmd[0]} is not on PATH, so no session can answer")
+        cmd += ["-p", prompt, "--output-format", "json", "--permission-mode", "acceptEdits",
+                "--append-system-prompt", SYSTEM,
+                "--allowedTools", "Bash(python3 -I guide/build.py)", "Bash(python3 -I guide/checks/run.py:*)", "Bash(look:*)"]
+        if self.session and self.mode == "print":
+            cmd += ["--resume", self.session]
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=1800)
+        if r.returncode != 0:
+            raise RuntimeError((r.stderr or r.stdout).strip()[-1500:] or f"claude exited with {r.returncode}")
+        data = json.loads(r.stdout)
+        if data.get("is_error"):
+            raise RuntimeError(str(data.get("result") or "the session returned an error")[:1500])
+        return str(data.get("result", "")).strip(), data.get("session_id")
+
+    def work(self):
+        while True:
+            anchor, mid, section_text = self.jobs.get()
+            th = self.threads().get(anchor, {})
+            msg = next((m for m in th.get("messages", []) if m["id"] == mid), None)
+            if not msg:
+                continue
+            try:
+                self.deliver(anchor, th, msg, section_text)
+                self.update(lambda t: next(m for m in t[anchor]["messages"] if m["id"] == mid).update(state="working", via="session"))
+                continue
+            except urllib.error.URLError as e:
+                if self.mode == "mail" and not isinstance(getattr(e, "reason", None), ConnectionRefusedError):
+                    self.set_state(anchor, mid, "error", f"mike did not take the message: {e}")
+                    continue
+                # mike is not running here: answer with a background run instead
+            except (RuntimeError, ValueError, OSError) as e:
+                self.set_state(anchor, mid, "error", str(e))
+                continue
+            self.set_state(anchor, mid, "working")
+            try:
+                reply, sid = self.ask(self.prompt(anchor, th, msg, section_text))
+            except (RuntimeError, ValueError, subprocess.TimeoutExpired) as e:
+                self.set_state(anchor, mid, "error", str(e))
+                continue
+            if sid and self.mode == "print" and sid != self.session:
+                self.session = sid
+                write_json("session.json", {"id": sid, "mode": "print"})
+            self.set_state(anchor, mid, "done")
+            self.update(lambda t: t[anchor]["messages"].append(
+                {"id": uuid.uuid4().hex[:12], "role": "claude", "text": reply or "(no reply text)", "at": time.strftime("%H:%M")}))
+
+    def recover(self):
+        """Messages a previous run never answered are marked, so they are not left waiting forever."""
+        def f(t):
+            for th in t.values():
+                for m in th.get("messages", []):
+                    if m.get("state") == "working" and m.get("via") == "session":
+                        continue    # the session may still answer it
+                    if m.get("state") in ("queued", "working"):
+                        m["state"], m["error"] = "error", "the server stopped before this was answered; send it again"
+        self.update(f)
+
+
+class Handler(BaseHTTPRequestHandler):
+    guide = None
+
+    def log_message(self, *args):
+        pass
+
+    def send(self, code, body, ctype):
+        data = body if isinstance(body, bytes) else body.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def reply(self, code, obj):
+        self.send(code, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8")
+
+    def host_ok(self):
+        return self.headers.get("Host", "") in self.guide.hosts
+
+    def do_GET(self):
+        if not self.host_ok():
+            return self.reply(403, {"error": "unknown host"})
+        g, u = self.guide, urlparse(self.path)
+        if u.path in ("/", "/index.html", "/guide.html"):
+            page = GUIDE / "guide.html"
+            if not page.exists():
+                run_build()
+            self.send(200, page.read_text() + INJECT, "text/html; charset=utf-8")
+        elif u.path == "/__discuss.js":
+            self.send(200, (ASSETS / "discuss.js").read_bytes(), "text/javascript; charset=utf-8")
+        elif u.path == "/__discuss.css":
+            self.send(200, (ASSETS / "discuss.css").read_bytes(), "text/css; charset=utf-8")
+        elif u.path == "/__state":
+            t = g.threads()
+            self.reply(200, {"version": g.version, "error": g.error, "session": g.session,
+                             "counts": {k: len(v.get("messages", [])) for k, v in t.items()}})
+        elif u.path == "/__thread":
+            anchor = parse_qs(u.query).get("anchor", [""])[0]
+            self.reply(200, g.threads().get(anchor, {"messages": []}))
+        else:
+            self.send(404, "not found", "text/plain")
+
+    def do_POST(self):
+        g = self.guide
+        if urlparse(self.path).path == "/__reply":
+            # From `temet-design reply` on this machine: no browser Origin, and the token in server.json.
+            if not self.host_ok() or self.headers.get("Origin") or not secrets.compare_digest(self.headers.get("X-Discuss-Token", ""), g.token):
+                return self.reply(403, {"error": "replies come from `temet-design reply` on this machine"})
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(min(n, 100_000)) or b"{}")
+                return self.reply(200, {"ok": True, "thread": g.add_reply(str(body.get("id", "")), body.get("text", ""))})
+            except ValueError as e:
+                return self.reply(400, {"error": str(e)})
+        if not self.host_ok() or self.headers.get("Origin", "") not in {f"http://{h}" for h in g.hosts}:
+            return self.reply(403, {"error": "messages must come from the guide's own page"})
+        if urlparse(self.path).path != "/__discuss":
+            return self.reply(404, {"error": "not found"})
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+            if n > 100_000:
+                raise ValueError("the message is too long")
+            self.reply(200, g.post(json.loads(self.rfile.read(n) or b"{}")))
+        except ValueError as e:
+            self.reply(400, {"error": str(e)})
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="temet-design", description="Build, check and serve the design guide.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("serve", help="run the guide locally, with live reload and a Discuss panel")
+    s.add_argument("--port", type=int, default=8787)
+    s.add_argument("--no-open", action="store_true", help="don't open the browser")
+    s.add_argument("--session", help="send Discuss messages to this Claude Code session id")
+    r = sub.add_parser("reply", help="post a session's answer to a Discuss message")
+    r.add_argument("id", help="the message id from the mail")
+    r.add_argument("text", nargs="*", help="the answer; read from stdin when left out")
+    sub.add_parser("build", help="build guide/guide.html")
+    c = sub.add_parser("check", help="run the guide's checks")
+    c.add_argument("--strict", action="store_true")
+    a = ap.parse_args()
+
+    if a.cmd == "reply":
+        srv = read_json("server.json", {})
+        text = " ".join(a.text) if a.text else sys.stdin.read()
+        if not srv.get("port"):
+            sys.exit("No guide server is running here: start it with temet-design serve.")
+        req = urllib.request.Request(f"http://127.0.0.1:{srv['port']}/__reply", method="POST",
+                                     data=json.dumps({"id": a.id, "text": text}).encode(),
+                                     headers={"content-type": "application/json", "X-Discuss-Token": srv.get("token", "")})
+        try:
+            with urllib.request.urlopen(req, timeout=10):
+                print(f"Posted to the Discuss panel at http://127.0.0.1:{srv['port']}.")
+        except urllib.error.HTTPError as e:
+            sys.exit(f"Not posted: {json.loads(e.read() or b'{}').get('error', e.reason)}")
+        except urllib.error.URLError as e:
+            sys.exit(f"Not posted: the guide server at port {srv['port']} did not answer ({e.reason}).")
+        sys.exit(0)
+    if a.cmd == "build":
+        ok, out = run_build()
+        print(out)
+        sys.exit(0 if ok else 1)
+    if a.cmd == "check":
+        sys.exit(subprocess.call([sys.executable, "-I", str(GUIDE / "checks" / "run.py")] + (["--strict"] if a.strict else []), cwd=ROOT))
+
+    ok, out = run_build()
+    print(out)
+    g = Guide(a.port, a.session)
+    if not ok:
+        g.error = out[-2000:]
+    g.recover()
+    Handler.guide = g
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+    except OSError as e:
+        sys.exit(f"Port {a.port} is taken ({e.strerror}). Start it on another one: temet-design serve --port 8790")
+    for fn in (g.watch, g.work):
+        threading.Thread(target=fn, daemon=True).start()
+    print(f"\nDesign guide: {g.base}")
+    if g.session_alive():
+        print(f"Discuss messages are mailed to Claude Code session {g.session}.")
+    else:
+        print(f"The first Discuss message opens a Claude Code session, {SESSION_NAME}, through mike at {MAILBOX};")
+        print("without mike, each message is answered by a background run of `claude -p` in this repository.")
+    print("Edits to guide/ rebuild the page. Ctrl+C stops the server.", flush=True)
+    if not a.no_open:
+        opener = shutil.which("xdg-open") or shutil.which("open")
+        if opener:
+            subprocess.Popen([opener, g.base], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print()
+
+
+if __name__ == "__main__":
+    main()

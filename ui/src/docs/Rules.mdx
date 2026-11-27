@@ -1,0 +1,30 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Rules" />
+
+# Rules
+
+Every screen built on this package follows these. The right column names the part that applies
+each one; use that part instead of writing the markup again.
+
+| Rule | How |
+| --- | --- |
+| Dark only. There is no light theme. | The class `bp6-dark` on html and body. |
+| Surfaces are plum-tinted dark, not neutral grey. | The theme's surface colours. Set no grey or background of your own. |
+| The accent is magenta: `#D41B6F` as a fill, `#F77CB3` as text and as the focus ring. | Blueprint's primary intent. |
+| Status is an icon, a word and a colour together, never colour alone. | StatusTag. No coloured dot, coloured word or coloured tag on its own. |
+| Red never stands against green. Success is blue, warning yellow, danger red. | The theme's intents. Each meaning also has its own icon and word. |
+| No teal, cyan or brown. | Leave Blueprint's turquoise, cerulean and sepia colours unused. |
+| The attention colour goes on labels, borders and buttons, never as a fill behind content. | AttentionText, AttentionButton, CutPanel with `attention`. |
+| Yellow is never a wash on the dark ground: it reads olive. | Warning tags and callouts are outlined by the theme. |
+| No pills. Corners are 2 px, on tags, buttons, switches, inputs and progress bars. | Tag has no `round`; the theme squares Blueprint's round shapes. |
+| No coloured left border as a highlight. | A selected row is an accent wash with a line above and below: TableRow, PlusMinusTree. |
+| No chevrons to open and close. | PlusMinusTree and Disclosure use plus and minus. Section has no `collapsible`. |
+| Panels and cards have cut corners at top left and bottom right, the border following the cut. | CutPanel, around a Section, a Card or padded content. |
+| No decorative glyphs. Every icon names a stage, a status, an action or a kind of thing. | Blueprint's icons, chosen for meaning. |
+| Labels say what a thing is or does. No taglines and no sentence that explains the screen. | Button text is the action: Overturn, Reassign, Copy key. |
+| A heading is never smaller than the text under it, and never loud. | Section titles at 14 px over 13 px rows; one page title at 20 px. |
+| Movement comes from `motion`, with the `--tm-d-*` durations and `--tm-ease-*` curves. | See Motion. |
+
+Blueprint draws a caret on a menu item with a submenu and on a select button. Those mark a
+submenu or a list that opens below; they stay.

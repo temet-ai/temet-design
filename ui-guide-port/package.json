@@ -1,0 +1,51 @@
+{
+  "name": "@temet-ai/design",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The temet design system as React components: foundations, building blocks, components, patterns and templates, each built from the layer below",
+  "license": "UNLICENSED",
+  "sideEffects": [
+    "**/*.css",
+    "**/foundations/index.*"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./base.css": "./dist/base.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "dev": "vite --config playground/vite.config.ts",
+    "build": "npm run -s sync && vite build && tsc -p tsconfig.build.json && npm run -s build:guide-motion",
+    "build:guide-motion": "vite build --config scripts/guide-motion.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "playground:build": "vite build --config playground/vite.config.ts --outDir ../dist-playground --emptyOutDir"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.3.5"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
+    "@fontsource/big-shoulders-display": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0"
+  }
+}

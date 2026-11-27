@@ -1,0 +1,50 @@
+/* temet's own classes (tm-*), for what Blueprint has no component for. Overrides of Blueprint's
+ * classes are not here: they are in blueprint-overrides.css. */
+
+/* ===== CutPanel ===== */
+/* The border is the outer layer's colour showing through a 1 px gap around the body. Both layers
+   are clipped with the same polygon, the body's cut smaller by the border's diagonal
+   (1 px x (sqrt 2 - 1) = 0.59 px), so the border follows the cut at the same 1 px width. */
+.tm-cut {
+  --tm-cut-border: var(--tm-edge);
+  position: relative;
+  padding: 1px;
+  background: var(--tm-cut-border);
+  clip-path: polygon(var(--tm-cut) 0, 100% 0, 100% calc(100% - var(--tm-cut)), calc(100% - var(--tm-cut)) 100%, 0 100%, 0 var(--tm-cut));
+}
+.tm-cut.tm-attention {
+  --tm-cut-border: var(--tm-attention);
+}
+.tm-cut-body {
+  --tm-cut-in: calc(var(--tm-cut) - 0.59px);
+  background: var(--bp-palette-dark-gray-1);
+  clip-path: polygon(var(--tm-cut-in) 0, 100% 0, 100% calc(100% - var(--tm-cut-in)), calc(100% - var(--tm-cut-in)) 100%, 0 100%, 0 var(--tm-cut-in));
+}
+.tm-cut-body.tm-padded {
+  padding: calc(var(--bp-surface-spacing) * 3);
+}
+/* The border while buildUp() draws it (src/motion/motion.ts). */
+.tm-cut > svg.tm-draw {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* ===== StatusTag ===== */
+/* A status word is never cut short: the tag keeps its width in a flex row. */
+.tm-status {
+  flex: none;
+}
+
+/* ===== Attention ===== */
+.tm-attention-text {
+  color: var(--tm-attention);
+}
+
+/* ===== Disclosure ===== */
+.tm-disclosure-head {
+  font-weight: var(--bp-typography-weight-bold);
+}

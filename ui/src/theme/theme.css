@@ -1,0 +1,138 @@
+/* The temet theme for Blueprint 6.
+ *
+ * Part 1 sets Blueprint's own --bp-* variables. Part 2 adds temet's --tm-* tokens for the
+ * parts Blueprint has no variable for (attention colour, cut corners, selected rows, motion).
+ * Nothing in this file selects into a Blueprint class; every such rule is in
+ * blueprint-overrides.css. Load order: Blueprint's CSS, this file, blueprint-overrides.css,
+ * temet.css (src/theme/index.css does this).
+ *
+ * Blueprint's intents read the palette ramps, and some components read the ramps directly
+ * (menu items, the tree, toasts, the dark theme's text colours), so the ramps are remapped
+ * rather than the intents alone. That makes the ramp names lie:
+ *   blue   holds magenta: Blueprint's primary hue is temet's accent.
+ *   green  holds blue: success is blue, so red never stands against green.
+ *   orange holds yellow: warning.
+ *   red    stays Blueprint's red: danger.
+ *   gray, dark-gray, black hold plum-tinted greys instead of Blueprint's blue-greys.
+ * The JavaScript constants in @blueprintjs/colors are not remapped: Colors.BLUE3 is still blue.
+ * Use the CSS variables for anything that carries meaning.
+ */
+
+/* ===== 1. Blueprint's variables ===== */
+:root,
+.bp6-dark,
+[data-bp-color-scheme="dark"] {
+  /* Accent: magenta. #D41B6F fills (primary buttons, progress, selection); #F77CB3 is the
+     accent as text and as the focus ring on the dark ground. */
+  --bp-palette-blue-1: #8f1049;
+  --bp-palette-blue-2: #b5155c;
+  --bp-palette-blue-3: #d41b6f;
+  --bp-palette-blue-4: #e24a8e;
+  --bp-palette-blue-5: #f77cb3;
+  --bp-palette-blue-6: #f99bc5;
+
+  /* Success: blue (Blueprint's own blue ramp). */
+  --bp-palette-green-1: #184a90;
+  --bp-palette-green-2: #215db0;
+  --bp-palette-green-3: #2d72d2;
+  --bp-palette-green-4: #4c90f0;
+  --bp-palette-green-5: #8abbff;
+  --bp-palette-green-6: #99c4ff;
+
+  /* Warning: a clear yellow. The darker steps stay yellow; Blueprint's orange-1 and -2 read
+     brown on the dark ground. */
+  --bp-palette-orange-1: #a88d1a;
+  --bp-palette-orange-2: #c4a51f;
+  --bp-palette-orange-3: #dcbb2a;
+  --bp-palette-orange-4: #e6c935;
+  --bp-palette-orange-5: #f0d455;
+  --bp-palette-orange-6: #f6e28c;
+
+  /* Greys tinted toward plum. gray-1 is also --bp-intent-default-rest, from which Blueprint
+     derives the dark card colour and the default borders. */
+  --bp-palette-black: #14101a;
+  --bp-palette-dark-gray-1: #1b1622;
+  --bp-palette-dark-gray-2: #241d2d;
+  --bp-palette-dark-gray-3: #2e2638;
+  --bp-palette-dark-gray-4: #3a3146;
+  --bp-palette-dark-gray-5: #473d55;
+  --bp-palette-gray-1: #685e78;
+  --bp-palette-gray-2: #7a7089;
+  --bp-palette-gray-3: #8d849b;
+  --bp-palette-gray-4: #a8a0b4;
+  --bp-palette-gray-5: #bdb6c7;
+  --bp-palette-light-gray-1: #d6d1dc;
+  --bp-palette-light-gray-2: #dfdbe4;
+  --bp-palette-light-gray-3: #e8e5ec;
+  --bp-palette-light-gray-4: #efedf2;
+  --bp-palette-light-gray-5: #f7f6f9;
+
+  /* Intents not covered by the ramps. Warning text on a yellow fill is dark. */
+  --bp-intent-primary-foreground: #ffffff;
+  --bp-intent-warning-rest: var(--bp-palette-orange-3);
+  --bp-intent-warning-hover: var(--bp-palette-orange-4);
+  --bp-intent-warning-active: var(--bp-palette-orange-2);
+  --bp-intent-warning-foreground: var(--bp-palette-black);
+
+  /* Surfaces. Blueprint computes the dark ones from the blue-grey intent colour with
+     oklch(from ...) inside .bp6-dark, so they are set outright here. */
+  --bp-surface-border-radius: 2px;
+  --bp-surface-border-color-default: #ffffff24;
+  --bp-surface-border-color-strong: #ffffff3d;
+
+  /* Focus ring: the accent as it reads on dark. */
+  --bp-emphasis-focus-color: var(--bp-palette-blue-5);
+
+  --bp-typography-family-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+.bp6-dark,
+[data-bp-color-scheme="dark"] {
+  --bp-surface-background-color-default-rest: var(--bp-palette-dark-gray-1);
+  --bp-surface-background-color-default-hover: var(--bp-palette-dark-gray-2);
+  --bp-surface-background-color-default-active: var(--bp-palette-dark-gray-3);
+  --bp-surface-background-color-default-disabled: var(--bp-palette-dark-gray-1);
+  --bp-surface-border-color-default: #ffffff24;
+  --bp-surface-border-color-strong: #ffffff3d;
+  --bp-typography-color-muted: var(--bp-palette-gray-4);
+}
+
+/* ===== 2. temet's tokens ===== */
+:root {
+  /* Attention: the colour of what asks for the person ("Needs you", Overturn). It goes on
+     labels, borders and buttons, never as a tinted fill. Two candidates until Dawid picks one;
+     the Storybook toolbar switches html[data-attention]. Yellow is the default. */
+  --tm-attention: var(--bp-palette-orange-5);
+
+  /* Edges and cut corners. A panel's corners are cut at top left and bottom right. */
+  --tm-edge: #ffffff2e;
+  --tm-edge-quiet: #ffffff14;
+  --tm-cut: 8px;
+
+  /* The selected row: an accent wash with a line above and below. Never a left border. */
+  --tm-selected-fill: color-mix(in srgb, var(--bp-palette-blue-3) 20%, transparent);
+  --tm-selected-line: var(--bp-palette-blue-3);
+
+  /* Motion. A movement takes one of these durations and curves; src/motion/motion.ts reads
+     them. Under reduced motion a movement is instant and a fade takes --tm-d-state. */
+  --tm-d-state: 100ms;
+  --tm-d-small: 200ms;
+  --tm-d-panel: 250ms;
+  --tm-d-stage: 350ms;
+  --tm-d-stagger: 60ms;
+  --tm-d-loop: 1200ms;
+  --tm-ease-state: cubic-bezier(0.2, 0, 0, 1);
+  --tm-ease-out: cubic-bezier(0, 0, 0, 1);
+  --tm-ease-in: cubic-bezier(0.3, 0, 1, 1);
+  --tm-ease-spatial: cubic-bezier(0.27, 1.06, 0.18, 1);
+  --tm-rise: 4px;
+  --tm-slide: 24px;
+}
+
+html[data-attention="yellow"] {
+  --tm-attention: var(--bp-palette-orange-5);
+}
+
+html[data-attention="accent"] {
+  --tm-attention: var(--bp-palette-blue-5);
+}

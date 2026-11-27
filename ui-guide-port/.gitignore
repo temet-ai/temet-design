@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-playground/
+examples/next/node_modules/
+examples/next/.next/
+examples/next/next-env.d.ts

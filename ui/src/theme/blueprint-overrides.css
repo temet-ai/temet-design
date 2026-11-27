@@ -1,0 +1,170 @@
+/* Every override of Blueprint's own CSS: the only file whose selectors reach into bp6-* classes.
+ *
+ * Each rule says why it exists and which Blueprint rule it beats. On a Blueprint upgrade, search
+ * node_modules/@blueprintjs/<package>/lib/css/ for each "Beats" selector and check that it still
+ * exists with the property named; if Blueprint changed it, change or drop the override.
+ *
+ * Colours are not overridden here. Blueprint compiles many colours into its CSS as literals;
+ * build/tokenise-blueprint.ts points each literal that is a palette colour at its palette
+ * variable, and theme.css remaps the palette. The rules below change shape, fills and layout.
+ */
+
+/* ===== No pills ===== */
+
+/* A round Tag is a pill. temet's Tag has no `round` prop; this catches a Blueprint Tag used directly.
+   Beats `.bp6-tag.bp6-round { border-radius: calc(var(--bp-surface-spacing) * 7.5) }`. */
+.bp6-tag.bp6-round {
+  border-radius: var(--bp-surface-border-radius);
+}
+
+/* The switch track is a pill and its knob a circle; both become small-radius rectangles.
+   Beats `.bp6-control.bp6-switch .bp6-control-indicator { border-radius: 1.75em }` and
+   `.bp6-control.bp6-switch .bp6-control-indicator::before { border-radius: 50% }`. */
+.bp6-control.bp6-switch .bp6-control-indicator {
+  border-radius: var(--bp-surface-border-radius);
+}
+.bp6-control.bp6-switch .bp6-control-indicator::before {
+  border-radius: 1px;
+}
+
+/* The progress bar and its meter have fully rounded ends.
+   Beats `.bp6-progress-bar` and `.bp6-progress-bar .bp6-progress-meter`
+   { border-radius: calc(var(--bp-surface-spacing) * 10) }. */
+.bp6-progress-bar,
+.bp6-progress-bar .bp6-progress-meter {
+  border-radius: var(--bp-surface-border-radius);
+}
+
+/* Search fields and round input groups are pills.
+   Beats `.bp6-input[type=search]`, `.bp6-file-upload-input[type=search]` and
+   `.bp6-input-group.bp6-round .bp6-button` { border-radius: calc(var(--bp-surface-spacing) * 7.5) }. */
+.bp6-input[type="search"],
+.bp6-file-upload-input[type="search"],
+.bp6-input-group.bp6-round .bp6-input,
+.bp6-input-group.bp6-round .bp6-button {
+  border-radius: var(--bp-surface-border-radius);
+}
+
+/* ===== No yellow tint on the dark ground ===== */
+
+/* A yellow wash on the dark ground reads olive-brown. A warning tag gets an outline in its text
+   colour instead. Beats `.bp6-dark .bp6-tag.bp6-minimal.bp6-intent-warning
+   { background-color: color-mix(in srgb, var(--bp-intent-warning-rest) 20%, transparent) }`. */
+.bp6-dark .bp6-tag.bp6-minimal.bp6-intent-warning {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
+}
+
+/* The same for a warning callout. Beats `.bp6-dark .bp6-callout.bp6-intent-warning:not(.bp6-minimal)
+   { background-color: color-mix(in srgb, var(--bp-intent-warning-rest) 20%, transparent) }`. */
+.bp6-dark .bp6-callout.bp6-intent-warning:not(.bp6-minimal) {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--bp-intent-warning-rest);
+}
+
+/* ===== No chevrons ===== */
+
+/* TreeNode always renders a ChevronRight caret, with no prop to change it. temet's PlusMinusTree
+   puts a plus or minus in the node's icon slot and hides the caret.
+   Beats `.bp6-tree-node-caret` and `.bp6-tree-node-caret-none` (display: block, 30 px wide). */
+.tm-tree .bp6-tree-node-caret,
+.tm-tree .bp6-tree-node-caret-none {
+  display: none;
+}
+
+/* A group row in PlusMinusTree reads as a heading over its items: muted and bold.
+   Beats `.bp6-tree-node-content` (default text colour and weight). */
+.tm-tree .tm-tree-group > .bp6-tree-node-content {
+  color: var(--bp-typography-color-muted);
+  font-weight: var(--bp-typography-weight-bold);
+}
+
+/* Breadcrumbs separate items with a chevron drawn as a background image; a slash says the same
+   without the arrow. Beats `.bp6-breadcrumbs > li::after` and `.bp6-dark .bp6-breadcrumbs > li::after`
+   { background: url("data:image/svg+xml,...chevron...") }. */
+.bp6-breadcrumbs > li::after,
+.bp6-dark .bp6-breadcrumbs > li::after {
+  background: none;
+  content: "/";
+  color: var(--bp-typography-color-muted);
+  width: auto;
+  height: auto;
+  margin: 0 calc(var(--bp-surface-spacing) * 2);
+}
+
+/* ===== Cut corners ===== */
+
+/* Card and Section draw their border as a box-shadow, which a clip-path cuts off at the corners
+   without following the diagonal. Inside a CutPanel the panel draws the border, so the shadow goes.
+   Beats `.bp6-dark .bp6-card { box-shadow: var(--bp-surface-shadow-0) }` and the elevation classes. */
+.tm-cut-body > .bp6-card {
+  box-shadow: none;
+  border-radius: 0;
+  margin: 0;
+  background-color: transparent;
+}
+
+/* ===== Section titles ===== */
+
+/* temet's Section can render its title at any heading level; it keeps the h6 size at each.
+   Beats `h2.bp6-heading` to `h5.bp6-heading` { font-size and line-height of that level }. */
+.bp6-section-header .tm-section-title {
+  font-size: var(--bp-typography-size-body-medium);
+  line-height: var(--bp-typography-line-height-default);
+}
+
+/* ===== Progress ===== */
+
+/* The empty track is half-transparent black, which vanishes on the plum surfaces; a 0 % bar
+   then looks like no bar. Beats `.bp6-dark .bp6-progress-bar
+   { background: color-mix(in srgb, var(--bp-palette-black) 50%, transparent) }`. */
+.bp6-dark .bp6-progress-bar {
+  background: var(--tm-edge-quiet);
+}
+
+/* ===== Selected rows ===== */
+
+/* A selected tree node is a solid accent bar in Blueprint. temet's selected style is an accent
+   wash with a line above and below (never a left border), the same as a selected table row.
+   Beats `.bp6-dark .bp6-tree-node.bp6-tree-node-selected > .bp6-tree-node-content
+   { background-color: #2d72d2 }` and its white text and icon colour. */
+.bp6-tree-node.bp6-tree-node-selected > .bp6-tree-node-content,
+.bp6-dark .bp6-tree-node.bp6-tree-node-selected > .bp6-tree-node-content {
+  background-color: var(--tm-selected-fill);
+  box-shadow: inset 0 1px 0 var(--tm-selected-line), inset 0 -1px 0 var(--tm-selected-line);
+  color: var(--bp-typography-color-default-rest);
+}
+.bp6-tree-node.bp6-tree-node-selected > .bp6-tree-node-content .bp6-icon,
+.bp6-dark .bp6-tree-node.bp6-tree-node-selected > .bp6-tree-node-content .bp6-icon {
+  color: var(--bp-typography-color-primary-rest);
+}
+
+/* HTMLTable has no selected row. temet's TableRow sets aria-selected; this draws it, above the
+   hover colour. Beats `.bp6-dark table.bp6-html-table.bp6-interactive tbody tr:hover td
+   { background-color: color-mix(in srgb, var(--bp-palette-gray-1) 30%, transparent) }`. */
+table.bp6-html-table tbody tr[aria-selected="true"] td,
+.bp6-dark table.bp6-html-table.bp6-interactive tbody tr[aria-selected="true"] td {
+  background-color: var(--tm-selected-fill);
+  box-shadow: inset 0 1px 0 var(--tm-selected-line), inset 0 -1px 0 var(--tm-selected-line);
+}
+
+/* ===== Attention ===== */
+
+/* An outlined button in the dark theme keeps white text and a grey border whatever its intent
+   colour, so the attention colour never reaches it. temet's AttentionButton adds .tm-attention.
+   Beats `.bp6-dark .bp6-button.bp6-outlined { color: var(--bp-intent-default-foreground);
+   border-color: var(--bp-surface-border-color-strong) }`. */
+.bp6-dark .bp6-button.bp6-outlined.tm-attention,
+.bp6-dark .bp6-button.bp6-outlined.tm-attention .bp6-button-text,
+.bp6-dark .bp6-button.bp6-outlined.tm-attention .bp6-icon {
+  color: var(--tm-attention);
+}
+.bp6-dark .bp6-button.bp6-outlined.tm-attention {
+  border-color: var(--tm-attention);
+}
+.bp6-dark .bp6-button.bp6-outlined.tm-attention:hover {
+  background-color: color-mix(in srgb, var(--tm-attention) 12%, transparent);
+}
+.bp6-dark .bp6-button.bp6-outlined.tm-attention:active {
+  background-color: color-mix(in srgb, var(--tm-attention) 20%, transparent);
+}
