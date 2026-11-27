@@ -154,8 +154,11 @@ for (const [mode, theme, reduced] of [["dark", "dark", false], ["light", "light"
       fail(`${mode}: no demo titled "${title}"`);
       continue;
     }
+    // At least 16 frames (10 under reduced motion); past that, keep sampling up to 48 while fewer than
+    // four differ, because a slow demo can rest in its finished state for longer than 16 frames.
     const frames = [];
-    for (let f = 0; f < (reduced ? 10 : 16); f++) {
+    const least = reduced ? 10 : 16;
+    while (frames.length < least || (!reduced && frames.length < 48 && distinct(frames) < 4)) {
       frames.push(await p.shot(box));
       await sleep(reduced ? 100 : 200);
     }
