@@ -1,15 +1,12 @@
-// One screen of temet-work, the same data for all three mockups.
+// One screen of temet-work, the radar project, in the design system's own types.
 // temet-work runs groups of coding-agent sessions through tickets: refine, work, review,
 // check, merge, deploy. People read the agents' decisions afterwards and can overturn them.
+import type {
+  GroupListGroup, IssueDecision, IssuePlan, IssuePullRequest, IssueSummary, MeterListItem, NeedsYouDecision, ReviewRound, SideNavArea, StageName,
+} from "@temet-ai/design";
 
-export type Stage =
-  | "refining" | "working" | "in review" | "with arbiter" | "checks" | "merging" | "deployed";
-
-export const stages: Stage[] = ["refining", "working", "in review", "with arbiter", "checks", "merging", "deployed"];
-
-export type Status = "ok" | "running" | "waiting" | "failed" | "idle";
-
-export const areas = [
+/** The areas and their projects, with the name of each project's icon. Only radar has data. */
+export const areas: (Omit<SideNavArea, "projects"> & { projects: (Omit<SideNavArea["projects"][number], "icon"> & { icon: string })[] })[] = [
   {
     id: "temet", name: "temet",
     projects: [
@@ -29,89 +26,91 @@ export const areas = [
   },
 ];
 
-export const groups = [
+export const groups: GroupListGroup[] = [
   {
-    id: "g1", name: "radar sign-in", milestone: "radar 0.4",
+    id: "g1", name: "radar sign-in", note: "radar 0.4",
     agents: [
-      { id: "a1", role: "refiner", runtime: "Claude", model: "opus", machine: "omit", status: "idle" as Status, on: "radar#47" },
-      { id: "a2", role: "author", runtime: "Claude", model: "sonnet", machine: "omit", status: "running" as Status, on: "radar#44" },
-      { id: "a3", role: "reviewer", runtime: "Codex", model: "gpt-5-codex", machine: "deus", status: "waiting" as Status, on: "radar#44" },
-      { id: "a4", role: "arbiter", runtime: "Claude", model: "opus", machine: "omit", status: "idle" as Status, on: "—" },
+      { id: "a1", role: "refiner", where: "omit · opus", detail: "Claude · omit · opus", status: "idle" },
+      { id: "a2", role: "author", where: "omit · sonnet", detail: "Claude · omit · sonnet", status: "running" },
+      { id: "a3", role: "reviewer", where: "deus · gpt-5-codex", detail: "Codex · deus · gpt-5-codex", status: "waiting" },
+      { id: "a4", role: "arbiter", where: "omit · opus", detail: "Claude · omit · opus", status: "idle" },
     ],
   },
   {
-    id: "g2", name: "guild checkout", milestone: "guild Q1",
+    id: "g2", name: "guild checkout", note: "guild Q1",
     agents: [
-      { id: "a5", role: "author", runtime: "Claude", model: "sonnet", machine: "mac", status: "running" as Status, on: "guild#212" },
-      { id: "a6", role: "reviewer", runtime: "Claude", model: "opus", machine: "mac", status: "failed" as Status, on: "guild#209" },
+      { id: "a5", role: "author", where: "mac · sonnet", detail: "Claude · mac · sonnet", status: "running" },
+      { id: "a6", role: "reviewer", where: "mac · opus", detail: "Claude · mac · opus", status: "failed" },
     ],
   },
 ];
 
-export const machines = [
-  { name: "omit", slots: 4, used: 3 },
-  { name: "deus", slots: 2, used: 1 },
-  { name: "mac", slots: 2, used: 2 },
+export const machines: MeterListItem[] = [
+  { id: "omit", label: "omit", value: 3 / 4, reading: "3 / 4 slots", barLabel: "omit build slots in use" },
+  { id: "deus", label: "deus", value: 1 / 2, reading: "1 / 2 slots", barLabel: "deus build slots in use" },
+  { id: "mac", label: "mac", value: 2 / 2, reading: "2 / 2 slots", barLabel: "mac build slots in use" },
 ];
 
-export const limits = [
-  { account: "Claude", window: "5 hours", used: 62, resets: "14:20" },
-  { account: "Claude", window: "7 days", used: 41, resets: "Mon 09:00" },
-  { account: "Codex", window: "5 hours", used: 18, resets: "15:05" },
+export const limits: MeterListItem[] = [
+  { id: "claude-5h", label: "Claude 5 h", value: 0.62, reading: "62%", note: "resets 14:20", barLabel: "Claude 5 hours use" },
+  { id: "claude-7d", label: "Claude 7 d", value: 0.41, reading: "41%", note: "resets Mon 09:00", barLabel: "Claude 7 days use" },
+  { id: "codex-5h", label: "Codex 5 h", value: 0.18, reading: "18%", note: "resets 15:05", barLabel: "Codex 5 hours use" },
 ];
+
+type Milestone = { name: string; due: string; done: number; total: number; issues: (IssueSummary & { round: number })[] };
 
 // The selected project: radar. Milestones, and issues in them, each at a stage.
-export const project = {
+export const project: { id: string; name: string; tracker: string; codeHost: string; milestones: Milestone[] } = {
   id: "radar", name: "radar", tracker: "GitHub temet-ai/radar", codeHost: "github.com/temet-ai/radar",
   milestones: [
     {
       name: "radar 0.4", due: "12 Dec", done: 7, total: 12,
       issues: [
-        { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review" as Stage, group: "radar sign-in", agent: "reviewer · Codex", updated: "4 min ago", round: 2 },
-        { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter" as Stage, group: "radar sign-in", agent: "arbiter · Claude", updated: "11 min ago", round: 3 },
-        { key: "radar#47", title: "Show unread counts per channel in the side bar", stage: "refining" as Stage, group: "radar sign-in", agent: "refiner · Claude", updated: "20 min ago", round: 0 },
-        { key: "radar#39", title: "Resize no longer clears the screen on kitty", stage: "deployed" as Stage, group: "radar sign-in", agent: "—", updated: "2 h ago", round: 1 },
-        { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "checks" as Stage, group: "radar sign-in", agent: "author · Claude", updated: "26 min ago", round: 1 },
+        { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review", group: "radar sign-in", agent: "reviewer · Codex", updated: "4 min ago", round: 2 },
+        { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter", group: "radar sign-in", agent: "arbiter · Claude", updated: "11 min ago", round: 3 },
+        { key: "radar#47", title: "Show unread counts per channel in the side bar", stage: "refining", group: "radar sign-in", agent: "refiner · Claude", updated: "20 min ago", round: 0 },
+        { key: "radar#39", title: "Resize no longer clears the screen on kitty", stage: "deployed", group: "radar sign-in", agent: "—", updated: "2 h ago", round: 1 },
+        { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "checks", group: "radar sign-in", agent: "author · Claude", updated: "26 min ago", round: 1 },
       ],
     },
     {
       name: "radar 0.5", due: "16 Jan", done: 0, total: 6,
       issues: [
-        { key: "radar#55", title: "Search messages across every connected workspace", stage: "working" as Stage, group: "radar sign-in", agent: "author · Claude", updated: "1 min ago", round: 0 },
-        { key: "radar#58", title: "Mouse selection copies over OSC 52 inside tmux", stage: "merging" as Stage, group: "radar sign-in", agent: "—", updated: "8 min ago", round: 2 },
+        { key: "radar#55", title: "Search messages across every connected workspace", stage: "working", group: "radar sign-in", agent: "author · Claude", updated: "1 min ago", round: 0 },
+        { key: "radar#58", title: "Mouse selection copies over OSC 52 inside tmux", stage: "merging", group: "radar sign-in", agent: "—", updated: "8 min ago", round: 2 },
       ],
     },
   ],
 };
 
 // The issue open in the right column.
-export const issue = {
+export const issue: {
+  key: string; title: string; stage: StageName; plan: IssuePlan; pull: IssuePullRequest; rounds: ReviewRound[]; decisions: (IssueDecision & { overturnBefore: string })[];
+} = {
   key: "radar#44",
   title: "Signing in from radar stores a user token that outlives a restart",
-  stage: "in review" as Stage,
+  stage: "in review",
   plan: {
     folder: "omit:~/work/radar-2",
     merge: "squash after CI and one approval",
     checks: [
-      { doneWhen: "Signing in stores a user token in the system keyring", provenBy: "cargo nextest run -p radar-slack sign_in", status: "ok" as Status },
-      { doneWhen: "The token is read back after radar restarts", provenBy: "restart radar, open #general", status: "running" as Status },
-      { doneWhen: "A revoked token sends the user back to sign-in", provenBy: "cargo nextest run -p radar-slack revoked", status: "waiting" as Status },
+      { doneWhen: "Signing in stores a user token in the system keyring", provenBy: "cargo nextest run -p radar-slack sign_in", status: "passed" },
+      { doneWhen: "The token is read back after radar restarts", provenBy: "restart radar, open #general", status: "running" },
+      { doneWhen: "A revoked token sends the user back to sign-in", provenBy: "cargo nextest run -p radar-slack revoked", status: "waiting" },
     ],
   },
-  pull: { number: 212, branch: "radar-44-keyring-token", ci: "ok" as Status, ciText: "CI passed in 3 m 12 s", additions: 184, deletions: 37, files: 6 },
+  pull: { number: 212, branch: "radar-44-keyring-token", ci: "passed", ciText: "CI passed in 3 m 12 s", additions: 184, deletions: 37, files: 6 },
   rounds: [
     {
-      n: 1, by: "reviewer · Codex", verdict: "blocked",
+      round: 1, by: "reviewer · Codex", status: "blocked",
       points: [
         { text: "The token is written to ~/.config in plain text when the keyring is locked.", reply: "Now refuses to store and asks to unlock the keyring.", resolved: true },
         { text: "No test for a revoked token.", reply: "Added radar-slack revoked.", resolved: true },
       ],
     },
     {
-      n: 2, by: "reviewer · Codex", verdict: "in progress",
-      points: [
-        { text: "sign_in() swallows the keyring error and returns Ok(()).", reply: "", resolved: false },
-      ],
+      round: 2, by: "reviewer · Codex", status: "inProgress",
+      points: [{ text: "sign_in() swallows the keyring error and returns Ok(()).", resolved: false }],
     },
   ],
   decisions: [
@@ -132,11 +131,11 @@ export const issue = {
   ],
 };
 
-// "Needs you": decisions agents already made and acted on, for Dawid to read. Nothing waits on
-// them; work carries on. Sorted by how costly they get to undo (soonest point of no return first).
-export const needsYou = [
-  { issue: "radar#51", by: "arbiter · Claude", took: "Page the channel list 200 at a time instead of loading all", overturnBefore: "merge, in about 20 min", cost: "high" },
-  { issue: "guild#209", by: "reviewer · Claude", took: "Skip the flaky checkout end-to-end test for this pull request", overturnBefore: "deploy to staging", cost: "high" },
-  { issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked", overturnBefore: "round 2 closes", cost: "medium" },
-  { issue: "mike#318", by: "author · Claude", took: "Keep the old /sessions route as a redirect for one release", overturnBefore: "the next release", cost: "low" },
+// Decisions agents already made and acted on, for the person to read. Nothing waits on them; work
+// carries on. Sorted by how costly they get to undo, soonest point of no return first.
+export const needsYou: NeedsYouDecision[] = [
+  { id: "n1", issue: "radar#51", by: "arbiter · Claude", took: "Page the channel list 200 at a time instead of loading all", overturnBefore: "merge, in about 20 min", cost: "high" },
+  { id: "n2", issue: "guild#209", by: "reviewer · Claude", took: "Skip the flaky checkout end-to-end test for this pull request", overturnBefore: "deploy to staging", cost: "high" },
+  { id: "n3", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked", overturnBefore: "round 2 closes", cost: "medium" },
+  { id: "n4", issue: "mike#318", by: "author · Claude", took: "Keep the old /sessions route as a redirect for one release", overturnBefore: "the next release", cost: "low" },
 ];
