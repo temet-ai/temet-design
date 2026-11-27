@@ -54,7 +54,7 @@
    `.bp6-tag.bp6-minimal.bp6-intent-warning`
    { background-color: color-mix(in srgb, var(--bp-intent-warning-rest) 10 to 20%, transparent) }. */
 .bp6-dark .bp6-tag.bp6-minimal.bp6-intent-warning,
-.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning {
+:is(.tm-theme-light, [data-bp-color-scheme="light"]) .bp6-tag.bp6-minimal.bp6-intent-warning {
   background-color: transparent;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
 }
@@ -86,7 +86,7 @@
   background-color: transparent;
   box-shadow: inset 0 0 0 1px var(--bp-intent-danger-rest);
 }
-.tm-theme-light .bp6-callout.bp6-intent-warning:not(.bp6-minimal) {
+:is(.tm-theme-light, [data-bp-color-scheme="light"]) .bp6-callout.bp6-intent-warning:not(.bp6-minimal) {
   background-color: transparent;
   box-shadow: inset 0 0 0 1px var(--bp-typography-color-warning-rest);
 }
@@ -96,13 +96,13 @@
    ground it cannot be read. It takes the warning text colour instead. Beats
    `.bp6-tag.bp6-minimal.bp6-intent-warning { color: var(--bp-intent-warning-hover) }` and the
    icon's `fill`. */
-.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning,
-.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning .bp6-tag-remove {
+:is(.tm-theme-light, [data-bp-color-scheme="light"]) .bp6-tag.bp6-minimal.bp6-intent-warning,
+:is(.tm-theme-light, [data-bp-color-scheme="light"]) .bp6-tag.bp6-minimal.bp6-intent-warning .bp6-tag-remove {
   color: var(--bp-typography-color-warning-rest);
 }
-.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning > .bp6-icon,
-.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning .bp6-icon-standard,
-.tm-theme-light .bp6-tag.bp6-minimal.bp6-intent-warning .bp6-icon-large {
+:is(.tm-theme-light, [data-bp-color-scheme="light"]) .bp6-tag.bp6-minimal.bp6-intent-warning > .bp6-icon,
+:is(.tm-theme-light, [data-bp-color-scheme="light"]) .bp6-tag.bp6-minimal.bp6-intent-warning .bp6-icon-standard,
+:is(.tm-theme-light, [data-bp-color-scheme="light"]) .bp6-tag.bp6-minimal.bp6-intent-warning .bp6-icon-large {
   fill: var(--bp-typography-color-warning-rest);
 }
 
@@ -110,10 +110,10 @@
    pressed. Beats `.bp6-button.bp6-minimal.bp6-intent-warning` and
    `.bp6-button.bp6-outlined.bp6-intent-warning` (and their :hover, :active and .bp6-active)
    { color: var(--bp-intent-warning-hover) }. */
-.tm-theme-light .bp6-button.bp6-minimal.bp6-intent-warning,
-.tm-theme-light .bp6-button.bp6-minimal.bp6-intent-warning:is(:hover, :active, .bp6-active),
-.tm-theme-light .bp6-button.bp6-outlined.bp6-intent-warning,
-.tm-theme-light .bp6-button.bp6-outlined.bp6-intent-warning:is(:hover, :active, .bp6-active) {
+:is(.tm-theme-light, [data-bp-color-scheme="light"]) .bp6-button.bp6-minimal.bp6-intent-warning,
+:is(.tm-theme-light, [data-bp-color-scheme="light"]) .bp6-button.bp6-minimal.bp6-intent-warning:is(:hover, :active, .bp6-active),
+:is(.tm-theme-light, [data-bp-color-scheme="light"]) .bp6-button.bp6-outlined.bp6-intent-warning,
+:is(.tm-theme-light, [data-bp-color-scheme="light"]) .bp6-button.bp6-outlined.bp6-intent-warning:is(:hover, :active, .bp6-active) {
   color: var(--bp-typography-color-warning-rest);
 }
 
