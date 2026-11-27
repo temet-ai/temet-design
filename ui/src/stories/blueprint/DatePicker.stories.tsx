@@ -12,6 +12,8 @@ const meta = {
     initialMonth: new Date(2026, 11, 1),
     onChange: fn(),
   },
+  // Blueprint's picker is a block that fills its row; in an app it sits in a popover of its own width.
+  decorators: [(Story) => <div style={{ display: "inline-block" }}><Story /></div>],
 } satisfies Meta<typeof DatePicker>;
 export default meta;
 type Story = StoryObj<typeof meta>;

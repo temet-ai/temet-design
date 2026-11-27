@@ -12,6 +12,7 @@ const meta = {
       { label: "Group", value: "group" },
     ],
     defaultValue: "milestone",
+    inline: true,
     onValueChange: fn(),
   },
   argTypes: {
@@ -39,6 +40,6 @@ export const GroupBy: Story = {
 };
 
 export const Fill: Story = {
-  args: { fill: true, options: [{ label: "Working", value: "w" }, { label: "In review", value: "r" }, { label: "With arbiter", value: "a" }, { label: "Deployed", value: "d" }], defaultValue: "r" },
+  args: { fill: true, inline: false, options: [{ label: "Working", value: "w" }, { label: "In review", value: "r" }, { label: "With arbiter", value: "a" }, { label: "Deployed", value: "d" }], defaultValue: "r" },
   decorators: [(Story) => <div style={{ width: 460 }}><Story /></div>],
 };

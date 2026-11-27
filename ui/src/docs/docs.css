@@ -85,7 +85,7 @@
 .tm-docs-tick { opacity: 0; color: var(--bp-typography-color-success-rest); }
 .tm-docs-word-stream { display: inline-block; white-space: pre; }
 .tm-docs-count { display: inline-block; min-width: 3ch; text-align: right; }
-.tm-docs-meters { display: grid; gap: var(--tm-space-3); }
+.tm-docs-meters { display: grid; gap: var(--tm-space-5); }
 .tm-docs-region { display: flex; flex-direction: column; align-items: flex-start; gap: var(--tm-space-3); }
 .tm-docs-faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tm-space-6); margin: var(--tm-space-5) 0 calc(var(--tm-space-6) + var(--tm-space-4)); color: var(--bp-typography-color-default-rest); }
 .tm-docs-face { display: grid; align-content: start; gap: var(--tm-space-2); padding: var(--tm-space-6); border: 1px solid var(--tm-edge); border-radius: var(--bp-surface-border-radius); background: var(--tm-surface-panel); font-size: var(--tm-text-small); }

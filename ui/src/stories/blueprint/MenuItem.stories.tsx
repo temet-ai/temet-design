@@ -10,6 +10,8 @@ const meta = {
   argTypes: {
     intent: { control: "inline-radio", options: ["none", "primary", "success", "warning", "danger"] },
   },
+  // A menu fills its row; in an app it sits in a popover. The left column's width keeps it that size.
+  decorators: [(Story) => <div style={{ width: "var(--tm-col-left)" }}><Story /></div>],
   render: (args) => (
     <Menu>
       <MenuItem {...args} />
