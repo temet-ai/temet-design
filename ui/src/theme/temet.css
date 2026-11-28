@@ -279,9 +279,22 @@
   width: min(var(--tm-col-right), 100%);
   z-index: 2;
 }
-/* Only a StageBoard runs under the pane: the page's head and controls and Needs you keep the
-   width left of it, so they stay in view and in reach. Narrower than 1100 px there is no room
-   beside the pane, which then lies over everything as in any view. */
+/* A StageBoard under the pane keeps its width, so opening the pane moves no card, and gains room
+   after it as wide as the pane: the main column scrolls sideways to bring the columns under the
+   pane into view. */
+.tm-shell-over > .tm-shell-main > .tm-board {
+  box-sizing: border-box;
+  min-width: calc(100% + var(--tm-col-right));
+  padding-right: var(--tm-col-right);
+}
+/* The page's head and controls stay put while the board scrolls sideways under them. */
+.tm-shell-over > .tm-shell-main > :not(.tm-board) {
+  position: sticky;
+  left: 0;
+}
+/* Only a StageBoard runs under the pane: the page's head and controls keep the width left of it,
+   so they stay in view and in reach. Narrower than 1100 px there is no room beside the pane,
+   which then lies over everything as in any view. */
 @media (min-width: 1100px) {
   .tm-shell-over > .tm-shell-main > :not(.tm-board) {
     max-width: calc(100% - var(--tm-col-right));

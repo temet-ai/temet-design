@@ -126,6 +126,9 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
       })}
       {lanes.map((lane) => {
         const open = !closed.has(lane.id);
+        // A closed lane's cards are hidden, so its head says what their feet would: the open decisions on them.
+        const withDecisions = lane.issues.filter((i) => (i.decisions ?? 0) > 0);
+        const decisionCount = withDecisions.reduce((n, i) => n + (i.decisions ?? 0), 0);
         return [
           <div key={`${lane.id}:head`} className="tm-board-lane">
             <Button
@@ -139,6 +142,7 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
             />
             <span className="tm-board-lane-note">
               {lane.issues.length === 1 ? "1 issue" : `${lane.issues.length} issues`}
+              {!open && decisionCount > 0 && <> · {decisionCount === 1 ? "1 decision" : `${decisionCount} decisions on ${withDecisions.length}`}</>}
               {lane.note != null && <> · {lane.note}</>}
             </span>
           </div>,
