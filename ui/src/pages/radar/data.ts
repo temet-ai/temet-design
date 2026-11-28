@@ -30,10 +30,10 @@ export const groups: GroupListGroup[] = [
   {
     id: "g1", name: "radar slack", note: "radar 0.4, 0.5",
     agents: [
-      { id: "a1", role: "refiner", where: "omit · opus", detail: "Claude · omit · opus", status: "idle" },
+      { id: "a1", role: "refiner", where: "omit · opus", detail: "Claude · omit · opus", status: "running" },
       { id: "a2", role: "author", where: "omit · sonnet", detail: "Claude · omit · sonnet", status: "running" },
       { id: "a3", role: "reviewer", where: "deus · gpt-5-codex", detail: "Codex · deus · gpt-5-codex", status: "waiting" },
-      { id: "a4", role: "arbiter", where: "omit · opus", detail: "Claude · omit · opus", status: "idle" },
+      { id: "a4", role: "arbiter", where: "omit · opus", detail: "Claude · omit · opus", status: "running" },
     ],
   },
   {
@@ -74,10 +74,10 @@ export const project: { id: string; name: string; tracker: string; codeHost: str
       name: "radar 0.4", due: "12 Dec", done: 1, total: 5,
       issues: [
         { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review", group: "radar slack", agent: "reviewer · Codex", updated: "4 min ago", round: 2 },
-        { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter", group: "radar slack", agent: "arbiter · Claude", updated: "11 min ago", round: 3 },
+        { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter", group: "radar slack", agent: "arbiter · Claude", updated: "11 min ago", round: 2 },
         { key: "radar#47", title: "Show unread counts per channel in the side bar", stage: "refining", group: "radar slack", agent: "refiner · Claude", updated: "20 min ago", round: 0 },
         { key: "radar#39", title: "Resize no longer clears the screen on kitty", stage: "deployed", group: "radar terminal", updated: "2 h ago", round: 1 },
-        { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "working", group: "radar terminal", agent: "author · Claude", updated: "26 min ago", round: 1 },
+        { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "working", group: "radar terminal", agent: "author · Claude", updated: "26 min ago", round: 0 },
       ],
     },
     {
@@ -153,12 +153,43 @@ export const plans: Record<string, IssuePlan> = {
   },
 };
 
-/** The project each needsYou row belongs to, by id, so the side nav counts what waits on the person. */
-export const needProject: Record<string, string> = { n1: "radar", n2: "guild-ui", n3: "radar", n4: "mike" };
+/** The pull request and review rounds of issues other than radar#44 that have been reviewed. */
+export const reviews: Record<string, { pull: IssuePullRequest; rounds: ReviewRound[] }> = {
+  "radar#51": {
+    pull: { number: 214, branch: "radar-51-channel-paging", ci: "passed", ciText: "CI passed in 2 m 48 s", additions: 96, deletions: 21, files: 4 },
+    rounds: [
+      {
+        round: 1, by: "reviewer · Codex", status: "blocked",
+        points: [{ text: "Loading every channel takes 40 s at 3,000 channels.", reply: "Pages the list 200 at a time.", resolved: true }],
+      },
+      {
+        round: 2, by: "reviewer · Codex", status: "blocked",
+        points: [{ text: "Channels on later pages are missing from search until they load.", reply: "Search asks the server, so it finds them.", resolved: false }],
+      },
+    ],
+  },
+  "radar#58": {
+    pull: { number: 219, branch: "radar-58-osc52-tmux", ci: "running", ciText: "CI running, 1 m 05 s so far", additions: 58, deletions: 9, files: 3 },
+    rounds: [
+      {
+        round: 1, by: "reviewer · Codex", status: "blocked",
+        points: [{ text: "Copies nothing when tmux has set-clipboard off.", reply: "Falls back to tmux's own paste buffer.", resolved: true }],
+      },
+      { round: 2, by: "reviewer · Codex", status: "inProgress", points: [{ text: "No test for a selection longer than 100 kB.", resolved: false }] },
+    ],
+  },
+  "radar#39": {
+    pull: { number: 203, branch: "radar-39-kitty-resize", ci: "passed", ciText: "CI passed in 2 m 31 s", additions: 22, deletions: 6, files: 2 },
+    rounds: [{ round: 1, by: "reviewer · Claude", status: "passed", points: [{ text: "Clears once per resize, not once per row.", resolved: true }] }],
+  },
+};
 
-/** Rows of needsYou that are the same decision as one in the open issue's pane, by id. Overturning
+/** The project each needsYou row belongs to, by id, so the side nav counts what waits on the person. */
+export const needProject: Record<string, string> = { n1: "radar", n2: "guild-ui", n3: "radar", n5: "radar", n4: "mike" };
+
+/** Rows of needsYou that are the same decision as one in radar#44's pane, by id. Overturning
  *  either overturns both. */
-export const sameDecision: Record<string, string> = { n3: "d2" };
+export const sameDecision: Record<string, string> = { n3: "d2", n5: "d1" };
 
 // Decisions agents already made and acted on, for the person to read. Nothing waits on them; work
 // carries on. Sorted by how costly they get to undo, soonest point of no return first.
@@ -174,6 +205,10 @@ export const needsYou: NeedsYouDecision[] = [
   {
     id: "n3", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked rather than fall back to a file", overturnBefore: "round 2 closes", cost: "medium",
     options: [{ id: "file", label: "Fall back to a file" }],
+  },
+  {
+    id: "n5", issue: "radar#44", by: "author · Claude", took: "Store the token in the system keyring (Secret Service on Linux, Keychain on macOS)", overturnBefore: "the pull request merges", cost: "medium",
+    options: [{ id: "file", label: "Encrypted file in ~/.config" }, { id: "ask", label: "Ask on every start" }],
   },
   {
     id: "n4", issue: "mike#318", by: "author · Claude", took: "Keep the old /sessions route as a redirect for one release", overturnBefore: "the next release", cost: "low",

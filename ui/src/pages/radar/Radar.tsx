@@ -6,7 +6,7 @@ import {
   AppShell, GroupList, IssuePane, IssueTable, MeterList, MilestonePanel, motion, NeedsYou, OverlayToaster, PageHeader,
   SegmentedControl, SideNav, type Decision, type NeedsYouDecision, type OverturnChoice, type Toaster,
 } from "@temet-ai/design";
-import { areas, groups, issue, limits, machines, needProject, needsYou, plans, project, sameDecision } from "./data";
+import { areas, groups, issue, limits, machines, needProject, needsYou, plans, project, reviews, sameDecision } from "./data";
 
 const projectIcons: Record<string, JSX.Element> = {
   terminal: <Console />, database: <Database />, search: <Search />, link: <Link />, layout: <Layout />, server: <Desktop />, box: <Box />,
@@ -70,7 +70,7 @@ function Middle({ selected, onSelect, needs, onOverturn }: { selected: string; o
       <NeedsYou
         buildUp
         decisions={needs}
-        note={`${needs.length}, costliest to undo first`}
+        note="Every project, costliest to undo first"
         onOverturn={(n, row, c) => onOverturn({ issue: n.issue ?? "", switchedTo: chosen(n, c), need: n, row })}
       />
       {by === "milestone" ? (
@@ -84,7 +84,7 @@ function Middle({ selected, onSelect, needs, onOverturn }: { selected: string; o
           key={by}
           buildUp
           name="All issues"
-          summary={`${all.length} issues across ${project.milestones.length} milestones`}
+          summary={project.milestones.map((m) => m.name).join(" and ")}
         >
           <IssueTable issues={all} groupBy={by} selected={selected} onSelect={onSelect} />
         </MilestonePanel>
@@ -110,6 +110,11 @@ function Side({ selected, overturned, onOverturn }: { selected: string; overturn
   const ms = project.milestones.find((m) => m.issues.some((x) => x.key === shown))!;
   const i = ms.issues.find((x) => x.key === shown)!;
   const full = i.key === issue.key;
+  const plan = full ? issue.plan : plans[i.key];
+  const review = full ? issue : reviews[i.key];
+  // radar#44's decisions are in its own data; another issue's are its rows in Needs you.
+  const own = needsYou.filter((n) => n.issue === i.key);
+  const decisions = full ? issue.decisions : own.length ? own : undefined;
   // Every issue shows the same facts first, then whatever it has so far as tabs.
   return (
     <div ref={region}>
@@ -125,12 +130,12 @@ function Side({ selected, overturned, onOverturn }: { selected: string; overturn
           { label: "Round", value: i.round > 0 ? i.round : "Not reviewed yet" },
           { label: "Updated", value: i.updated },
         ]}
-        plan={full ? issue.plan : plans[i.key]}
-        pull={full ? issue.pull : undefined}
-        rounds={full ? issue.rounds : undefined}
-        decisions={full ? issue.decisions.map((d) => (overturned.has(d.id) ? { ...d, overturned: "Overturned just now" } : d)) : []}
-        // An issue's open decisions are already in Needs you, so the pane opens on the plan.
-        defaultTab="plan"
+        plan={plan}
+        pull={review?.pull}
+        rounds={review?.rounds}
+        decisions={decisions?.map((d) => (overturned.has(d.id) ? { ...d, overturned: "Overturned just now" } : d))}
+        // An issue's open decisions are already in Needs you, so the pane opens on what else it has.
+        defaultTab={plan ? "plan" : review ? "pull" : "decisions"}
         onOverturn={(d, _row, c) => onOverturn({ issue: i.key, switchedTo: chosen(d, c), decision: d.id })}
       />
     </div>
@@ -157,8 +162,8 @@ export function Radar() {
   // The decision row asks for the option and the reason itself, so the page acts at once.
   const overturn = (done: Ask) => {
     // A Needs-you row and a decision in the pane can be the same decision; overturning one overturns both.
-    const need = done.need ?? needs.find((n) => sameDecision[n.id] === done.decision);
-    const decision = done.decision ?? (done.need ? sameDecision[done.need.id] : undefined);
+    const need = done.need ?? needs.find((n) => n.id === done.decision || sameDecision[n.id] === done.decision);
+    const decision = done.decision ?? (done.need ? (sameDecision[done.need.id] ?? done.need.id) : undefined);
     const drop = () => setNeeds((list) => list.filter((n) => n !== need));
     if (need && done.row) motion.collapse(done.row, false).finished.then(drop);
     else if (need) drop();
