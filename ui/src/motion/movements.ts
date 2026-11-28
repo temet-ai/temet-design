@@ -8,13 +8,23 @@
 // Values in `from` and `to`:
 //   opacity      0..1
 //   translateX/Y a token name (a length such as --tm-rise), the same in "-(...)" for its negative,
-//                a percentage of the element's own size such as "100%" or "-100%", or 0
+//                a percentage of the element's own size such as "100%" or "-100%", or 0; "current"
+//                is the offset from the element's new place back to where it was drawn before the
+//                layout changed, so it moves from there to its new place (travel)
 //   clip         the edge the element is hidden from: "bottom" means it is cut away from the
-//                bottom up and opens downward from its top edge; "none" means not clipped
-//   height       "auto" for the content's height, 0 for closed, "current" for the height it has now
-//   width        a fraction of the track, 0..1, or "current" / "next" for a value change
+//                bottom up and opens downward from its top edge; "right" means it is cut away from
+//                the right and opens rightward from its left edge; "none" means not clipped
+//   height       "auto" for the content's height, 0 for closed, "current" for the height it is drawn
+//                with now, "rest" for the height a body keeps when closed (grow: 0, or the first few
+//                items of a menu that opens to show all of them)
+//   width        a fraction of the track, 0..1, or "current" / "next" for a value change (fill);
+//                for a grid column, 0 for shut and "auto" for the width the layout gives it (pane)
 //   draw         0..1 of a border's length drawn
 //   text         "current" or "next": the old and the new value of a number or a word
+//
+// Every movement that starts while another is under way on the same element starts from the values
+// the element is drawn with at that moment, not from its `from`, and runs its full duration to its
+// `to`. A movement never waits for another to end.
 
 /** A duration token in theme.css. */
 export type DurationToken = "--tm-d-state" | "--tm-d-small" | "--tm-d-panel" | "--tm-d-stage" | "--tm-d-stagger" | "--tm-d-loop";
@@ -64,10 +74,20 @@ export interface Movement {
 const FADE: Reduced = { kind: "fade", duration: "--tm-d-state", curve: "--tm-ease-state" };
 const INSTANT: Reduced = { kind: "instant" };
 const t = (token: DurationToken, times = 1) => ({ token, times });
+/** One step, typed, so a list of steps that move different properties stays a Step[]. */
+const step = (s: Step): Step => s;
 
 /** Added to every Blueprint wait: on a busy page Blueprint's timer can fire before the last frame of
  *  a transition of the same length has been drawn, and the content would vanish a frame early. */
 const MARGIN = t("--tm-d-stagger");
+
+/** collapse's space: what closes and what moves up with it. */
+const SPACE =
+  "its space: a block's height, padding and the gap after it, so what follows moves up; for a table row, the box around the table, while the rows and content after the row inside it move up by the row's height";
+
+/** pane's grid column, when the pane takes one. */
+const COLUMN =
+  "the pane's column in its grid, when the pane takes one rather than lying over the main column: the column before it gives up or takes back the same width, and the pane keeps its own width at the column's right end, so the main column's edge stays on the pane's edge";
 
 const rowArrives = (what: string, from: "below" | "above", delay?: Delay): Step => ({
   what,
@@ -89,8 +109,8 @@ const leaves = (what: string): Step => ({
 
 export const MOVEMENTS = {
   arrive: {
-    for: "Rows arrive one after another from the top: the last step of every build-up.",
-    open: [rowArrives("each row", "below")],
+    for: "Rows arrive one after another from the top: the last step of every build-up. A group of rows, such as a board's lane, arrives together, one stagger after the group before.",
+    open: [rowArrives("each row, or each group of rows together", "below")],
     reduced: FADE,
   },
   grow: {
@@ -132,8 +152,13 @@ export const MOVEMENTS = {
     open: [
       { what: "pane", from: { translateX: "100%" }, to: { translateX: 0 }, duration: "--tm-d-panel", curve: "--tm-ease-out" },
       rowArrives("each part of the pane", "below", [t("--tm-d-panel")]),
+      // The main column beside it narrows as the pane comes in, so its edge follows the pane's.
+      step({ what: COLUMN, from: { width: 0 }, to: { width: "auto" }, duration: "--tm-d-panel", curve: "--tm-ease-out" }),
     ],
-    close: [{ what: "pane", from: { translateX: 0 }, to: { translateX: "100%" }, duration: "--tm-d-small", curve: "--tm-ease-in" }],
+    close: [
+      step({ what: "pane", from: { translateX: 0 }, to: { translateX: "100%" }, duration: "--tm-d-small", curve: "--tm-ease-in" }),
+      step({ what: COLUMN, from: { width: "auto" }, to: { width: 0 }, duration: "--tm-d-small", curve: "--tm-ease-in" }),
+    ],
     reduced: FADE,
   },
   edge: {
@@ -147,14 +172,16 @@ export const MOVEMENTS = {
     reduced: FADE,
   },
   collapse: {
-    for: "An item leaves for good and closes up its space, so what is below moves up; it can come back the same way.",
+    for: "An item leaves a list for good: it closes upward to its top edge, then its space closes and what follows moves up. It comes back the other way: its space opens, then it arrives. Rows of a table too.",
     open: [
-      { what: "item", from: { height: 0, opacity: 0 }, to: { height: "auto", opacity: 1 }, duration: "--tm-d-panel", curve: "--tm-ease-out" },
+      { what: SPACE, from: { height: 0 }, to: { height: "auto" }, duration: "--tm-d-small", curve: "--tm-ease-out" },
+      rowArrives("item", "below", [t("--tm-d-small", 0.5)]),
     ],
     close: [
-      { what: "item", from: { height: "auto", opacity: 1 }, to: { height: 0, opacity: 0 }, duration: "--tm-d-small", curve: "--tm-ease-in" },
+      step({ what: "item", from: { clip: "none" }, to: { clip: "bottom" }, duration: "--tm-d-small", curve: "--tm-ease-in" }),
+      step({ what: SPACE, from: { height: "auto" }, to: { height: 0 }, duration: "--tm-d-small", curve: "--tm-ease-out", delay: [t("--tm-d-small", 0.5)] }),
     ],
-    reduced: INSTANT,
+    reduced: FADE,
   },
   buildUp: {
     for: "A cut-corner panel builds up: its area opens from the top, then its border draws along the cut, then its rows arrive.",
@@ -166,10 +193,11 @@ export const MOVEMENTS = {
     reduced: FADE,
   },
   change: {
-    for: "The content of a region changes in place: the old content leaves, then the new rows arrive from the top. The frame stays still.",
+    for: "The content of a region changes in place: the old content leaves, then the new rows arrive from the top. The frame stays where it is; when its height follows its content, its edge eases to the new height.",
     open: [
       { ...leaves("old content"), duration: "--tm-d-small" },
       rowArrives("each new row", "below", [t("--tm-d-small")]),
+      step({ what: "frame, when its height follows the content", from: { height: "current" }, to: { height: "auto" }, duration: "--tm-d-small", curve: "--tm-ease-out", delay: [t("--tm-d-small")] }),
     ],
     reduced: FADE,
   },
@@ -182,7 +210,7 @@ export const MOVEMENTS = {
     reduced: FADE,
   },
   tick: {
-    for: "A number changes in a box as wide as its longest value, such as 99 becoming 100: the old value rises out and the new rises in, and the text beside it stays where it is.",
+    for: "A number or a short value changes in place, such as a count going from 99 to 100 or a status word from Running to Held: the old value rises out of its box and the new rises in. The box is as wide as the longest value it holds, so the text beside it stays where it is.",
     open: [
       { what: "old value", from: { text: "current", translateY: 0, opacity: 1 }, to: { translateY: "-100%", opacity: 0 }, duration: "--tm-d-small", curve: "--tm-ease-in" },
       { what: "new value", from: { text: "next", translateY: "100%", opacity: 0 }, to: { translateY: 0, opacity: 1 }, duration: "--tm-d-small", curve: "--tm-ease-out" },
@@ -193,6 +221,27 @@ export const MOVEMENTS = {
     for: "A bar fills from its old value to its new one along its own track; its label does not move.",
     open: [{ what: "bar", from: { width: "current" }, to: { width: "next" }, duration: "--tm-d-panel", curve: "--tm-ease-out" }],
     reduced: INSTANT,
+  },
+  travel: {
+    for: "Items change place in a layout, such as a card moved to another stage: each moves from where it was drawn to where it is now. The item the person moved goes over the others; an item new to the layout arrives once the others have made room. An item inside another that moves goes with it and moves only by its own change of place.",
+    open: [
+      step({ what: "the item the person moved, drawn over the others: from where it was drawn, or from where it was let go when it was dropped", from: { translateX: "current", translateY: "current" }, to: { translateX: 0, translateY: 0 }, duration: "--tm-d-panel", curve: "--tm-ease-out" }),
+      step({ what: "each other item that changed place", from: { translateX: "current", translateY: "current" }, to: { translateX: 0, translateY: 0 }, duration: "--tm-d-small", curve: "--tm-ease-out" }),
+      rowArrives("each item new to the layout", "below", [t("--tm-d-small")]),
+    ],
+    reduced: FADE,
+  },
+  leave: {
+    for: "Items leave a layout before it changes, such as a closing lane's cards or the cards Show fewer hides: each closes upward to its top edge, all at once, and is removed; then travel moves what is left into the room. Items that come back arrive (arrive).",
+    open: [],
+    close: [step({ what: "each item that leaves", from: { clip: "none" }, to: { clip: "bottom" }, duration: "--tm-d-small", curve: "--tm-ease-in" })],
+    reduced: FADE,
+  },
+  join: {
+    for: "A small item joins a line of items, such as an agent's tag arriving on an issue card or Stopped by you taking its place: it draws in from its left edge into the place it takes. It leaves the same way, back to its left edge, and is removed.",
+    open: [{ what: "item", from: { clip: "right" }, to: { clip: "none" }, duration: "--tm-d-small", curve: "--tm-ease-out" }],
+    close: [{ what: "item", from: { clip: "none" }, to: { clip: "right" }, duration: "--tm-d-small", curve: "--tm-ease-in" }],
+    reduced: FADE,
   },
   stream: {
     for: "Text arrives word by word, in reading order, into space it already holds, so nothing below moves.",
