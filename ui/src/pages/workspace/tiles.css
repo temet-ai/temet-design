@@ -1,0 +1,353 @@
+/* Sketch 1, Tiles. The page's own layout classes; every value is a token. */
+.tw-tiles {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--tm-surface-page);
+  color: var(--bp-typography-color-default-rest, inherit);
+  font-family: var(--tm-font-text);
+  font-size: var(--tm-text-body);
+}
+.tw-top {
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-2);
+  padding: var(--tm-space-2) var(--tm-space-3);
+  border-bottom: 1px solid var(--tm-edge-quiet);
+}
+.tw-top-title {
+  font-size: var(--tm-text-section);
+  font-weight: var(--tm-weight-heading);
+}
+.tw-top-fill {
+  flex: 1;
+}
+.tw-board {
+  flex: 1;
+  overflow: auto;
+  padding: var(--tm-space-3);
+}
+
+/* Moves and resizes settle on the theme's spatial curve instead of the library's 200 ms ease. */
+.tw-board .react-grid-item {
+  transition-duration: var(--tm-d-panel);
+  transition-timing-function: var(--tm-ease-spatial);
+}
+.tw-board .react-grid-item.resizing,
+.tw-board .react-grid-item.react-draggable-dragging {
+  transition: none;
+}
+.tw-board .react-grid-item.react-grid-placeholder {
+  background: var(--tm-selected-fill);
+  outline: 1px dashed var(--tm-selected-line);
+  opacity: 1;
+}
+.tw-board .react-grid-item > .react-resizable-handle::after {
+  border-color: var(--tm-edge);
+}
+.tw-board .react-grid-item > .react-resizable-handle-e,
+.tw-board .react-grid-item > .react-resizable-handle-s {
+  transform: none;
+}
+.tw-board .react-grid-item > .react-resizable-handle-e::after,
+.tw-board .react-grid-item > .react-resizable-handle-s::after {
+  display: none;
+}
+
+.tw-tile {
+  height: 100%;
+}
+.tw-tile > .tm-cut-body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--tm-surface-panel);
+}
+.tw-tile-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-2);
+  padding: var(--tm-space-1) var(--tm-space-2) var(--tm-space-1) var(--tm-space-3);
+  border-bottom: 1px solid var(--tm-edge-quiet);
+}
+.tw-tile-handle {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--tm-space-2);
+  min-width: 0;
+  cursor: grab;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.react-draggable-dragging .tw-tile-handle {
+  cursor: grabbing;
+}
+.tw-tile-title {
+  font-weight: var(--tm-weight-heading);
+}
+.tw-tile-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.tw-muted {
+  color: var(--bp-typography-color-muted-rest, var(--bp-palette-gray-3));
+  font-size: var(--tm-text-small);
+}
+.tw-needs {
+  color: var(--tm-attention);
+  font-size: var(--tm-text-small);
+}
+.tw-pad {
+  padding: var(--tm-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-2);
+  align-items: flex-start;
+}
+.tw-key {
+  font-family: var(--tm-font-code);
+  font-size: var(--tm-text-code);
+}
+
+/* The stage strip: a column per stage; an empty stage keeps a narrow column so positions stay put. */
+.tw-strip {
+  display: flex;
+  height: 100%;
+  min-height: 100%;
+}
+.tw-col {
+  flex: 3 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-1);
+  padding: var(--tm-space-2) var(--tm-space-1);
+  border-right: 1px solid var(--tm-edge-quiet);
+}
+.tw-col:last-child {
+  border-right: 0;
+}
+.tw-col-empty {
+  flex: 1 1 0;
+}
+.tw-col-head {
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-1);
+  color: var(--bp-typography-color-muted-rest, var(--bp-palette-gray-3));
+  font-size: var(--tm-text-small);
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 0 var(--tm-space-1) var(--tm-space-1);
+}
+/* Stage names stay in view while a long column scrolls. */
+.tw-col-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--tm-surface-panel);
+}
+.tw-col-count {
+  margin-left: auto;
+}
+
+.tw-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-1);
+  padding: var(--tm-space-1) var(--tm-space-2);
+  background: var(--tm-surface-raised);
+  border: 1px solid var(--tm-edge-quiet);
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color var(--tm-d-state) var(--tm-ease-state), background-color var(--tm-d-state) var(--tm-ease-state);
+}
+.tw-block:hover {
+  background: var(--tm-surface-hover);
+}
+.tw-block-needs {
+  border-color: var(--tm-attention);
+}
+.tw-block-selected {
+  background: var(--tm-selected-fill);
+  border-color: var(--tm-selected-line);
+}
+.tw-block-head {
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-1);
+}
+.tw-block-flag {
+  color: var(--tm-attention);
+  margin-left: auto;
+}
+.tw-block-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tw-block-meta {
+  font-size: var(--tm-text-small);
+  color: var(--bp-typography-color-muted-rest, var(--bp-palette-gray-3));
+}
+.tw-agent .tm-status {
+  max-width: 100%;
+}
+
+/* Lists inside tiles: needs you, machines, milestones. */
+.tw-list {
+  display: flex;
+  flex-direction: column;
+}
+.tw-need,
+.tw-machine,
+.tw-ms {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tm-space-1);
+  padding: var(--tm-space-2) var(--tm-space-3);
+  border-bottom: 1px solid var(--tm-edge-quiet);
+}
+.tw-need {
+  cursor: pointer;
+}
+.tw-need:hover {
+  background: var(--tm-surface-hover);
+}
+.tw-need-head,
+.tw-machine-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tm-space-2);
+  width: 100%;
+}
+.tw-machine-head > :last-child {
+  margin-left: auto;
+}
+.tw-slots {
+  display: grid;
+  gap: var(--tm-space-1);
+  width: 100%;
+}
+.tw-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tm-space-1);
+  padding: var(--tm-space-1) var(--tm-space-2);
+  background: var(--tm-surface-raised);
+  border: 1px solid var(--tm-edge-quiet);
+  cursor: pointer;
+  min-width: 0;
+}
+.tw-slot-other {
+  cursor: default;
+  opacity: 0.6;
+}
+.tw-slot-free {
+  cursor: default;
+  border-style: dashed;
+  background: none;
+  color: var(--bp-typography-color-muted-rest, var(--bp-palette-gray-3));
+  font-size: var(--tm-text-small);
+  justify-content: center;
+}
+
+/* A milestone's issues by stage, one segment per stage in stage order, lighter as work moves on. */
+.tw-ms-bar {
+  display: flex;
+  gap: 1px;
+  width: 100%;
+  height: var(--tm-space-2);
+}
+.tw-ms-seg {
+  flex-basis: 0;
+}
+.tw-ms-0 { background: var(--tm-accent-1); }
+.tw-ms-1 { background: var(--tm-accent-2); }
+.tw-ms-2 { background: var(--tm-accent-3); }
+.tw-ms-3 { background: var(--tm-accent-4); }
+.tw-ms-4 { background: var(--tm-accent-5); }
+.tw-ms-5 { background: var(--tm-accent-6); }
+.tw-ms-6 { background: var(--bp-palette-green-4); }
+.tw-need-selected {
+  background: var(--tm-selected-fill);
+}
+.tw-ms-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tm-space-1) var(--tm-space-3);
+}
+.tw-slot .tw-token {
+  max-width: 100%;
+}
+
+/* A narrow project tile: the project in words. */
+.tw-sum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-2);
+  padding: var(--tm-space-2) var(--tm-space-3);
+}
+.tw-sum-stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr));
+  gap: var(--tm-space-1) var(--tm-space-3);
+  padding-bottom: var(--tm-space-2);
+  border-bottom: 1px solid var(--tm-edge-quiet);
+}
+.tw-sum-stage,
+.tw-sum-need,
+.tw-sum-agent {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tm-space-2);
+  min-width: 0;
+}
+.tw-sum-stage svg,
+.tw-sum-need svg,
+.tw-sum-agent svg {
+  flex: none;
+  align-self: center;
+}
+.tw-sum-n {
+  margin-left: auto;
+}
+.tw-sum-issues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-1);
+  padding-top: var(--tm-space-2);
+  border-top: 1px solid var(--tm-edge-quiet);
+}
+.tw-sum-issue {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: var(--tm-space-2);
+  min-width: 0;
+}
+.tw-sum-issue > :last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tw-sum-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tw-sum-agent span:last-child {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.tw-sum-primary svg { color: var(--bp-intent-primary-rest, var(--tm-accent-5)); }
+.tw-sum-danger svg { color: var(--bp-intent-danger-rest); }
+.tw-issue-title {
+  font-size: var(--tm-text-pane);
+  font-weight: var(--tm-weight-heading);
+}

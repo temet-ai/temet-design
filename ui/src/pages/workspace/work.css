@@ -1,0 +1,179 @@
+/* The shared card, agent token, stage drop and refine dialog. Every value is a token. */
+.tw-mono {
+  font-family: var(--tm-font-code);
+  font-size: var(--tm-text-code);
+}
+.tw-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-1);
+  padding: var(--tm-space-1) var(--tm-space-2) var(--tm-space-2);
+  background: var(--tm-surface-raised);
+  border: 1px solid var(--tm-edge-quiet);
+  cursor: grab;
+  min-width: 0;
+  touch-action: none;
+  transition: border-color var(--tm-d-state) var(--tm-ease-state), background-color var(--tm-d-state) var(--tm-ease-state), opacity var(--tm-d-state) var(--tm-ease-state);
+}
+.tw-card:hover {
+  background: var(--tm-surface-hover);
+}
+.tw-card-needs {
+  border-color: var(--tm-attention);
+}
+.tw-card-selected {
+  background: var(--tm-selected-fill);
+  border-color: var(--tm-selected-line);
+}
+.tw-card-dragging {
+  opacity: 0.35;
+}
+.tw-card-target {
+  border-color: var(--tm-selected-line);
+  outline: 1px dashed var(--tm-selected-line);
+  outline-offset: 2px;
+}
+.tw-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-2);
+  min-height: var(--tm-space-5);
+}
+.tw-card-head > :last-child {
+  margin-left: auto;
+}
+/* In a narrow column the time gives way first, so the key and the menu stay on one line. */
+.tw-card-head > .tw-mono {
+  flex: none;
+}
+.tw-card-head > .tw-card-muted {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tw-card-flag {
+  color: var(--tm-attention);
+}
+.tw-card-muted {
+  color: var(--bp-typography-color-muted-rest, var(--bp-palette-gray-3));
+  font-size: var(--tm-text-small);
+}
+.tw-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tw-card-open .tw-card-title {
+  -webkit-line-clamp: unset;
+}
+.tw-card-agents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tm-space-1);
+}
+.tw-card-needs-line {
+  color: var(--tm-attention);
+  font-size: var(--tm-text-small);
+}
+.tw-card-more {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tm-space-2);
+  padding-top: var(--tm-space-2);
+  margin-top: var(--tm-space-1);
+  border-top: 1px solid var(--tm-edge-quiet);
+  cursor: default;
+}
+.tw-plan {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-2);
+  width: 100%;
+}
+/* A check reads top to bottom so it fits a narrow card: its state, what has to be true, the command. */
+.tw-plan li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tm-space-1);
+}
+.tw-plan code {
+  font-family: var(--tm-font-code);
+  font-size: var(--tm-text-small);
+  color: var(--bp-typography-color-muted-rest, var(--bp-palette-gray-3));
+  overflow-wrap: anywhere;
+}
+.tw-card-decision {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--tm-space-2);
+}
+.tw-card-actions {
+  display: flex;
+  gap: var(--tm-space-1);
+}
+
+.tw-token {
+  display: inline-flex;
+  cursor: grab;
+  touch-action: none;
+  max-width: 100%;
+}
+.tw-token-dragging {
+  opacity: 0.35;
+}
+
+/* A stage while a card is carried: a dashed edge on every stage, the one under the pointer filled. */
+.tw-drop {
+  transition: background-color var(--tm-d-state) var(--tm-ease-state), outline-color var(--tm-d-state) var(--tm-ease-state);
+  outline: 1px dashed transparent;
+  outline-offset: -1px;
+}
+.tw-drop-ready {
+  outline-color: var(--tm-edge);
+}
+.tw-drop-over {
+  background: var(--tm-selected-fill);
+  outline-color: var(--tm-selected-line);
+}
+
+.tw-ghost {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-1);
+  padding: var(--tm-space-2);
+  width: 220px;
+  background: var(--tm-surface-raised);
+  border: 1px solid var(--tm-selected-line);
+  box-shadow: var(--tm-shadow-overlay);
+  cursor: grabbing;
+}
+.tw-ghost-agent {
+  width: auto;
+}
+
+.tw-refine-head,
+.tw-refine-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: var(--tm-space-2);
+  align-items: start;
+}
+.tw-refine-head {
+  color: var(--bp-typography-color-muted-rest, var(--bp-palette-gray-3));
+  font-size: var(--tm-text-small);
+  padding-bottom: var(--tm-space-1);
+  grid-template-columns: 1fr 1fr var(--tm-space-6);
+}
+.tw-refine-row {
+  margin-bottom: var(--tm-space-2);
+}
+.tw-refine-empty {
+  padding: var(--tm-space-2) 0;
+}

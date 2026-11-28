@@ -1,0 +1,227 @@
+/* Sketch "Floor": stage columns, project rows, issue cards, a machine bar, an issue pane. */
+.tw-floor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "bar" "board" "machines";
+  height: 100%;
+  background: var(--tm-surface-page);
+  color: var(--bp-typography-color-default-rest);
+  font-size: var(--tm-text-body);
+}
+.tw-floor-with-pane {
+  grid-template-columns: minmax(0, 1fr) var(--tm-col-right-narrow);
+  grid-template-areas: "bar pane" "board pane" "machines pane";
+}
+
+.tw-floor-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-5);
+  padding: var(--tm-space-4) var(--tm-space-6);
+  border-bottom: 1px solid var(--tm-edge-quiet);
+}
+.tw-floor-bar > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.tw-floor-board {
+  grid-area: board;
+  overflow: auto;
+  /* The board is its own grid row above the machine bar, so its scroll area ends at the bar's top
+     edge; the bottom padding lets the last row scroll clear of it. */
+  padding: 0 var(--tm-space-4) var(--tm-space-6);
+}
+.tw-floor-grid {
+  display: grid;
+  gap: var(--tm-space-3);
+  min-width: min-content;
+}
+
+/* Stage headings stay at the top while the rows scroll under them. */
+.tw-floor-stages {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--tm-surface-page);
+  border-bottom: 1px solid var(--tm-edge-quiet);
+}
+.tw-floor-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-3);
+  padding: var(--tm-space-4) var(--tm-space-3);
+  min-width: 0;
+}
+.tw-floor-count {
+  color: var(--bp-typography-color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.tw-floor-col-edge {
+  position: absolute;
+  top: var(--tm-space-3);
+  bottom: var(--tm-space-3);
+  right: calc(-1 * var(--tm-space-3));
+  width: var(--tm-space-4);
+  cursor: col-resize;
+  touch-action: none;
+}
+.tw-floor-col-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: var(--tm-edge);
+}
+.tw-floor-col-edge:hover::after,
+.tw-floor-col-edge:active::after {
+  width: 2px;
+  background: var(--tm-selected-line);
+}
+
+.tw-floor-lane {
+  border-bottom: 1px solid var(--tm-edge-quiet);
+}
+.tw-floor-lane-head {
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-4);
+  width: max-content;
+  padding: var(--tm-space-3) 0;
+}
+.tw-floor-lane-head .bp6-button-text {
+  font-weight: var(--tm-weight-heading);
+  font-size: var(--tm-text-section);
+}
+.tw-floor-lane-note {
+  color: var(--bp-typography-color-muted);
+}
+/* A folded row lists its issues on its one line. */
+.tw-floor-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tm-space-2);
+}
+.tw-floor-inline-card .bp6-button-text {
+  font-family: var(--tm-font-code);
+  font-size: var(--tm-text-code);
+}
+
+/* Each cell runs the full height of its row, so a card can be dropped anywhere in the column. */
+.tw-floor-cells {
+  align-items: stretch;
+  overflow-y: auto;
+  padding-bottom: var(--tm-space-3);
+}
+.tw-floor-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-3);
+  min-width: 0;
+}
+/* A stage with no card in any open row: a strip as wide as its icon. */
+.tw-floor {
+  --tw-floor-strip: calc(var(--tm-space-6) + var(--tm-space-4));
+}
+.tw-floor-stage-bare {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+  color: var(--bp-typography-color-muted);
+}
+.tw-floor-row-edge {
+  height: var(--tm-space-3);
+  cursor: row-resize;
+  touch-action: none;
+  border-top: 1px dashed transparent;
+}
+.tw-floor-row-edge:hover,
+.tw-floor-row-edge:active {
+  border-top-color: var(--tm-selected-line);
+}
+
+/* A double-click on a card expands it; it should not also select a word of its title. */
+.tw-floor-cell .tw-card {
+  user-select: none;
+}
+.tw-floor-key {
+  font-family: var(--tm-font-code);
+  font-size: var(--tm-text-code);
+}
+.tw-floor-muted {
+  color: var(--bp-typography-color-muted);
+}
+
+.tw-floor-machines {
+  grid-area: machines;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tm-space-6);
+  padding: var(--tm-space-4) var(--tm-space-6);
+  border-top: 1px solid var(--tm-edge-quiet);
+  background: var(--tm-surface-panel);
+}
+.tw-floor-machine {
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-4);
+}
+.tw-floor-machine-name {
+  font-weight: var(--tm-weight-heading);
+}
+.tw-floor-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tm-space-2);
+}
+
+.tw-floor-pane {
+  grid-area: pane;
+  display: flex;
+  flex-direction: column;
+  padding: var(--tm-space-3) var(--tm-space-6) var(--tm-space-6);
+  border-left: 1px solid var(--tm-edge-quiet);
+  background: var(--tm-surface-panel);
+  overflow-y: auto;
+}
+.tw-floor-pane-head {
+  display: flex;
+  justify-content: flex-end;
+}
+.tw-floor-pane-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-5);
+}
+.tw-floor-pane-stage {
+  display: flex;
+}
+.tw-floor-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-4);
+  margin: var(--tm-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tw-floor-plan li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--tm-space-2) var(--tm-space-4);
+  align-items: start;
+}
+.tw-floor-plan code {
+  grid-column: 2;
+  font-family: var(--tm-font-code);
+  font-size: var(--tm-text-code);
+  color: var(--bp-typography-color-muted);
+}
+.tw-floor-pane-actions {
+  display: flex;
+  gap: var(--tm-space-3);
+}
