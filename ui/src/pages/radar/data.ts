@@ -32,7 +32,7 @@ export const groups: GroupListGroup[] = [
     agents: [
       { id: "a1", role: "refiner", where: "omit · opus", detail: "Claude · omit · opus", status: "running" },
       { id: "a2", role: "author", where: "omit · sonnet", detail: "Claude · omit · sonnet", status: "running" },
-      { id: "a3", role: "reviewer", where: "deus · gpt-5-codex", detail: "Codex · deus · gpt-5-codex", status: "waiting" },
+      { id: "a3", role: "reviewer", where: "deus · gpt-5-codex", detail: "Codex · deus · gpt-5-codex", status: "running" },
       { id: "a4", role: "arbiter", where: "omit · opus", detail: "Claude · omit · opus", status: "running" },
     ],
   },
