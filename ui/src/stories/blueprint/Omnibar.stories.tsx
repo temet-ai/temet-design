@@ -23,7 +23,8 @@ const meta = {
   },
   // The omnibar's backdrop fills the whole view: the story's own window, or the docs frame.
   parameters: { layout: "fullscreen", docs: { story: { inline: false, height: "420px" } } },
-  decorators: [(Story) => <div style={{ height: "100vh", position: "relative" }}><Story /></div>],
+  // An open omnibar needs the full view for its backdrop; the button story holds only its button.
+  decorators: [(Story, { args }) => (args.isOpen ? <div style={{ height: "100vh", position: "relative" }}><Story /></div> : <Story />)],
   render: function Render(args) {
     const issues: Issue[] = [
       { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review" },
@@ -69,7 +70,8 @@ export const WithQuery: Story = { args: { query: "radar" } };
 
 export const OpenedByButton: Story = {
   args: { isOpen: false, overlayProps: { usePortal: true } },
-  parameters: { layout: "padded" },
+  // Drawn in the docs page itself, so the frame holds only the button and the omnibar opens over the page.
+  parameters: { layout: "padded", docs: { story: { inline: true, height: "auto" } } },
   render: function Render(args) {
     const issues: Issue[] = [
       { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review" },

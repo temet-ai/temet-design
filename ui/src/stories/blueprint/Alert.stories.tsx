@@ -37,6 +37,8 @@ export const Merge: Story = {
 
 export const OpenedByButton: Story = {
   args: { isOpen: false },
+  // Drawn in the docs page itself, so the frame holds only the button and the alert opens over the page.
+  parameters: { docs: { story: { inline: true, height: "auto" } } },
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (

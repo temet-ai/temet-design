@@ -15,8 +15,19 @@
   background: var(--tm-edge);
   clip-path: polygon(var(--tm-cut) 0, 100% 0, 100% calc(100% - var(--tm-cut)), calc(100% - var(--tm-cut)) 100%, 0 100%, 0 var(--tm-cut));
 }
+.sbdocs.sbdocs-preview { --tm-cut-in: calc(var(--tm-cut) - 0.59px); }
+/* The story sits 1 px inside the frame and is cut like it, so a story that paints its whole area
+   (an overlay's backdrop) cannot cover the edge or the cut corners. The top-left cut applies only
+   when no toolbar is above the story. */
+.sbdocs.sbdocs-preview > .docs-story {
+  margin: 0 1px 1px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--tm-cut-in)), calc(100% - var(--tm-cut-in)) 100%, 0 100%);
+}
+.sbdocs.sbdocs-preview > .docs-story:first-child {
+  margin-top: 1px;
+  clip-path: polygon(var(--tm-cut-in) 0, 100% 0, 100% calc(100% - var(--tm-cut-in)), calc(100% - var(--tm-cut-in)) 100%, 0 100%, 0 var(--tm-cut-in));
+}
 .sbdocs.sbdocs-preview::before {
-  --tm-cut-in: calc(var(--tm-cut) - 0.59px);
   content: "";
   position: absolute;
   inset: 1px;

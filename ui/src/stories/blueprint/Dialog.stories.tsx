@@ -28,7 +28,8 @@ export const Default: Story = {};
 
 export const OpenedByButton: Story = {
   args: { isOpen: false, usePortal: true },
-  parameters: { layout: "padded" },
+  // Drawn in the docs page itself, so the frame holds only the button and the dialog opens over the page.
+  parameters: { layout: "padded", docs: { story: { inline: true, height: "auto" } } },
   render: function Render(args) {
     const [open, setOpen] = useState(false);
     return (
