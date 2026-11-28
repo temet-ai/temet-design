@@ -74,7 +74,6 @@ function PaneBody({ it }: { it: WorkIssue }) {
             { label: "Project", value: it.project },
             { label: "Milestone", value: it.milestone },
             { label: "Group", value: it.group || "None" },
-            { label: "Agents", value: it.agents.length ? it.agents.map((id) => <AgentToken key={id} id={id} />) : "None" },
             { label: "Round", value: it.round ?? "Not reviewed yet" },
             { label: "Updated", value: it.updated },
           ]}
@@ -270,7 +269,7 @@ export function Floor({ switcher }: { switcher?: ReactNode } = {}) {
                     {STAGE_NAMES.map((s) => (
                       <StageDrop key={s} project={p.id} stage={s} className="tw-floor-cell">
                         {mine.filter((i) => i.stage === s).map((i) => (
-                          <IssueCard key={i.key} issueKey={i.key} />
+                          <IssueCard key={i.key} issueKey={i.key} needs />
                         ))}
                       </StageDrop>
                     ))}
@@ -298,7 +297,7 @@ export function Floor({ switcher }: { switcher?: ReactNode } = {}) {
             <span className="tw-floor-machine-name">{m.name}</span>
             <div className="tw-floor-slots">
               {w.agents.filter((a) => a.machine === m.id).map((a) => (
-                <AgentToken key={a.id} id={a.id} detail />
+                <AgentToken key={a.id} id={a.id} detail bare />
               ))}
             </div>
           </div>

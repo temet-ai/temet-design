@@ -16,7 +16,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { DockviewReact, type DockviewApi, type DockviewReadyEvent, type IDockviewHeaderActionsProps, type IDockviewPanelProps } from "dockview-react";
 import { Add, Application, Edit, InfoSign, Maximize, Minimize, Reset, WarningSign } from "@blueprintjs/icons";
 import {
-  AttentionButton, AttentionText, Button, CheckList, ListRow, Menu, MenuItem, motion, Popover, PropertyList, STAGES, STAGE_NAMES, StageTag, Tooltip,
+  AttentionButton, Button, CheckList, ListRow, Menu, MenuItem, motion, Popover, PropertyList, STAGES, STAGE_NAMES, StageTag, Tooltip,
   type StageName,
 } from "@temet-ai/design";
 import { machines, projects } from "./data";
@@ -35,7 +35,7 @@ const PANELS = [
 ] as const;
 type PanelId = (typeof PANELS)[number]["id"];
 
-/** What only this layout keeps: the open project, overturned decisions and the way to Needs you. */
+/** What only this layout keeps: the open project, and overturned decisions. */
 type Dock = {
   project: string;
   openProject: (id: string) => void;
@@ -43,8 +43,6 @@ type Dock = {
   openIssue: (key: string) => void;
   overturned: Set<string>;
   overturn: (key: string, row: HTMLElement | null) => void;
-  /** Brings the Needs you panel forward and scrolls to the issue's row there. */
-  showNeed: (key: string) => void;
 };
 const DockContext = createContext<Dock | null>(null);
 const useDock = () => useContext(DockContext)!;
@@ -117,12 +115,10 @@ function ProjectsPanel() {
             );
           })}
         </span>
-        <span className="tw-dock-needs-head">Needs you</span>
       </div>
       <Arrive swap="projects">
         {projects.map((p) => {
           const mine = w.issues.filter((i) => i.project === p.id);
-          const needs = mine.filter((i) => i.needsYou && !d.overturned.has(i.key)).length;
           return (
             <div key={p.id} data-row className={p.id === d.project ? "tw-dock-project tw-dock-selected" : "tw-dock-project"} {...pick(() => d.openProject(p.id), p.id === d.project)}>
               <span className="tw-dock-project-name">{p.name}</span>
@@ -136,7 +132,6 @@ function ProjectsPanel() {
                   );
                 })}
               </span>
-              <span className="tw-dock-needs">{needs ? <AttentionText>{needs}</AttentionText> : <span className="tw-dock-muted">0</span>}</span>
             </div>
           );
         })}
@@ -228,7 +223,7 @@ function AgentsPanel() {
                   const cls = ["tw-dock-slot", !a.issue && "tw-dock-slot-idle", n >= m.slots && "tw-dock-slot-over", sel && "tw-dock-selected"].filter(Boolean).join(" ");
                   return (
                     <div key={a.id} className={cls} onClick={() => a.issue && d.openIssue(a.issue)}>
-                      <AgentToken id={a.id} detail />
+                      <AgentToken id={a.id} detail bare />
                     </div>
                   );
                 })}
@@ -273,14 +268,16 @@ function NeedsPanel() {
               }
               title={n.took}
               end={
-                <AttentionButton
-                  size="small"
-                  text="Overturn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    d.overturn(i.key, (e.currentTarget as HTMLElement).closest(".tm-row"));
-                  }}
-                />
+                <span className="tm-reveal">
+                  <AttentionButton
+                    size="small"
+                    text="Overturn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      d.overturn(i.key, (e.currentTarget as HTMLElement).closest(".tm-row"));
+                    }}
+                  />
+                </span>
               }
               {...pick(() => d.openIssue(i.key), i.key === w.selected)}
             />
@@ -293,7 +290,7 @@ function NeedsPanel() {
 
 // ----- Issue -----
 
-/** The selected issue: its facts, its agents (draggable to another card), its plan and the Refine and Expand actions. */
+/** The selected issue: its facts, its plan and the Refine and Expand actions. */
 function IssuePanel() {
   const w = useWork();
   const d = useDock();
@@ -325,20 +322,8 @@ function IssuePanel() {
             { label: "Project", value: projects.find((p) => p.id === i.project)?.name ?? i.project },
             { label: "Milestone", value: i.milestone },
             { label: "Group", value: i.group || "None" },
-            { label: "Agents", value: i.agents.length ? i.agents.map((id) => <AgentToken key={id} id={id} />) : "None" },
             { label: "Round", value: i.round ? i.round : "Not reviewed yet" },
             { label: "Updated", value: i.updated },
-            ...(i.needsYou && !d.overturned.has(i.key)
-              ? [{
-                  label: "Needs you",
-                  value: (
-                    <span className="tw-dock-agent">
-                      <AttentionText>Yes</AttentionText>
-                      <Button size="small" variant="minimal" text="Show" onClick={() => d.showNeed(i.key)} />
-                    </span>
-                  ),
-                }]
-              : []),
             ...(d.overturned.has(i.key) ? [{ label: "Decision", value: "Overturned just now" }] : []),
           ]}
         />
@@ -457,17 +442,7 @@ export function Docked({ project: projectProp, onProject, switcher }: DockedProp
     if (row) motion.collapse(row, false).finished.then(done, done);
     else done();
   }, []);
-  const showNeed = useCallback(
-    (key: string) => {
-      if (!api) return;
-      let panel = api.getPanel("needs");
-      if (!panel) panel = api.addPanel({ id: "needs", component: "needs", title: "Needs you", floating: { width: 420, height: 320, x: 80, y: 60 } });
-      panel.api.setActive();
-      requestAnimationFrame(() => document.querySelector(`[data-need="${key}"]`)?.scrollIntoView({ block: "nearest" }));
-    },
-    [api],
-  );
-  const dock = useMemo<Dock>(() => ({ project, openProject, openIssue, overturned, overturn, showNeed }), [project, openProject, openIssue, overturned, overturn, showNeed]);
+  const dock = useMemo<Dock>(() => ({ project, openProject, openIssue, overturned, overturn }), [project, openProject, openIssue, overturned, overturn]);
 
   const onReady = (e: DockviewReadyEvent) => {
     const a = e.api;

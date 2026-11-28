@@ -113,7 +113,7 @@ function Summary({ project }: { project: Project }) {
       </div>
       {needs.map((i) => (
         <div key={i.key} className="tw-sum-need">
-          <Notifications size={12} className="tw-block-flag" />
+          <Notifications size={12} />
           <span className="tw-key">{i.key}</span>
           <span className="tw-sum-text">{i.needsYou!.took}</span>
         </div>
@@ -149,7 +149,6 @@ function ProjectTile({ project, item, onOpen }: { project: Project; item?: Layou
   const w = useWork();
   const mine = ofProject(w.issues, project.id);
   const needs = mine.filter((i) => i.needsYou).length;
-  const failed = mine.flatMap((i) => i.agents).map(w.agent).filter((a) => a.state === "failed").length;
   // A tile grows from a summary into the project's stages once it is wide enough to read them.
   const board = (item?.w ?? 4) >= 6;
   return (
@@ -158,8 +157,6 @@ function ProjectTile({ project, item, onOpen }: { project: Project; item?: Layou
       title={
         <>
           <span className="tw-tile-title">{project.name}</span>
-          {needs > 0 && <span className="tw-needs">{needs === 1 ? "1 needs you" : `${needs} need you`}</span>}
-          {failed > 0 && <span className="tw-muted">{`${failed} failed`}</span>}
         </>
       }
       extra={<Button size="small" variant="minimal" text="Open" onClick={onOpen} />}
@@ -183,7 +180,9 @@ function NeedsList({ project }: { project: Project }) {
             <span className="tw-muted">{`${i.needsYou!.cost} to undo · before ${i.needsYou!.before}`}</span>
           </div>
           <div>{i.needsYou!.took}</div>
-          <Button size="small" intent="warning" variant="outlined" text="Overturn" />
+          <span className="tm-reveal">
+            <Button size="small" intent="warning" variant="outlined" text="Overturn" />
+          </span>
         </div>
       ))}
     </div>
@@ -208,7 +207,7 @@ function AgentsBy() {
                 if (!a) return <div key={n} className="tw-slot tw-slot-free">Free</div>;
                 return (
                   <div key={n} className="tw-slot" onClick={() => a.issue && w.select(a.issue)}>
-                    <AgentToken id={a.id} />
+                    <AgentToken id={a.id} bare />
                     <span className="tw-key">{a.issue ?? "No issue"}</span>
                   </div>
                 );

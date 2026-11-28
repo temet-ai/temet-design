@@ -204,13 +204,14 @@ const statusOf = (a: Agent) => (a.state === "running" ? "running" : a.state === 
 
 /**
  * An agent the person can drag onto a card to assign it, or from one card to another. `detail`
- * adds the issue it is on, for lists outside a card.
+ * adds the issue it is on, for lists outside a card. `bare` leaves the machine out, for a token
+ * that sits in its machine's own row.
  */
-export function AgentToken({ id, detail, className }: { id: string; detail?: boolean; className?: string }) {
+export function AgentToken({ id, detail, bare, className }: { id: string; detail?: boolean; bare?: boolean; className?: string }) {
   const w = useWork();
   const a = w.agent(id);
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id: `agent:${id}` });
-  const text = `${a.role} · ${a.machine}${detail ? ` · ${a.issue ?? "free"}` : ""}`;
+  const text = [a.role, !bare && a.machine, detail && (a.issue ?? "free")].filter(Boolean).join(" · ");
   return (
     <span ref={setNodeRef} {...listeners} {...attributes} className={["tw-token", isDragging && "tw-token-dragging", className].filter(Boolean).join(" ")} title={`${a.harness} · ${a.model}. Drag onto an issue to assign.`}>
       <StatusTag status={statusOf(a)}>{text}</StatusTag>
@@ -274,9 +275,11 @@ function CardMenu({ it }: { it: WorkIssue }) {
 
 /**
  * An issue as a card the person drags to another stage, drops agents on, opens a menu on, and
- * expands in place. `compact` shows the key and agents only, for small tiles.
+ * expands in place. `compact` shows the key only, for small tiles. The card does not list its
+ * agents; the layout's agent list does. `needs` marks a card that needs the person with a bell
+ * and the deadline, for a layout with no Needs you list of its own.
  */
-export function IssueCard({ issueKey, compact, className }: { issueKey: string; compact?: boolean; className?: string }) {
+export function IssueCard({ issueKey, compact, needs, className }: { issueKey: string; compact?: boolean; needs?: boolean; className?: string }) {
   const w = useWork();
   const it = w.issue(issueKey);
   const drag = useDraggable({ id: `issue:${issueKey}` });
@@ -284,9 +287,10 @@ export function IssueCard({ issueKey, compact, className }: { issueKey: string; 
   if (!it) return null;
   const open = w.expanded.has(issueKey);
   const plan = w.plans[issueKey];
+  const need = needs ? it.needsYou : undefined;
   const agentOver = drop.isOver && String(drop.active?.id).startsWith("agent:");
   const cls = [
-    "tw-card", compact && "tw-card-compact", it.needsYou && "tw-card-needs", w.selected === issueKey && "tw-card-selected",
+    "tw-card", compact && "tw-card-compact", need && "tw-card-needs", w.selected === issueKey && "tw-card-selected",
     drag.isDragging && "tw-card-dragging", agentOver && "tw-card-target", open && "tw-card-open", className,
   ].filter(Boolean).join(" ");
   return (
@@ -300,22 +304,16 @@ export function IssueCard({ issueKey, compact, className }: { issueKey: string; 
     >
       <div className="tw-card-head">
         <span className="tw-mono">{it.key}</span>
-        {it.needsYou && <Notifications size={12} className="tw-card-flag" aria-label="Needs you" />}
-        {!compact && <span className="tw-card-muted">{it.updated}</span>}
-        <span onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+        {need && <Notifications size={12} className="tw-card-flag" aria-label="Needs you" />}
+        {(agentOver || !compact) && <span className="tw-card-muted">{agentOver ? "Drop to assign" : it.updated}</span>}
+        <span className="tm-reveal" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
           <Popover placement="bottom-end" content={<CardMenu it={it} />}>
             <Button variant="minimal" size="small" icon={<More />} aria-label={`Actions for ${it.key}`} />
           </Popover>
         </span>
       </div>
       {!compact && <div className="tw-card-title">{it.title}</div>}
-      <div className="tw-card-agents" onPointerDown={(e) => e.stopPropagation()}>
-        {it.agents.map((id) => (
-          <AgentToken key={id} id={id} />
-        ))}
-        {!compact && !it.agents.length && <span className="tw-card-muted">{agentOver ? "Drop to assign" : "No agent"}</span>}
-      </div>
-      {!compact && it.needsYou && <div className="tw-card-needs-line">{`Overturn before ${it.needsYou.before}`}</div>}
+      {!compact && need && <div className="tw-card-needs-line">{`Overturn before ${need.before}`}</div>}
       <Collapse isOpen={open}>
         <div className="tw-card-more" onPointerDown={(e) => e.stopPropagation()}>
           <StageTag stage={it.stage} />
@@ -332,10 +330,10 @@ export function IssueCard({ issueKey, compact, className }: { issueKey: string; 
           ) : (
             <div className="tw-card-muted">No plan yet</div>
           )}
-          {it.needsYou && (
+          {need && (
             <div className="tw-card-decision">
               <span className="tw-card-muted">Decision</span>
-              <span>{it.needsYou.took}</span>
+              <span>{need.took}</span>
             </div>
           )}
           <div className="tw-card-actions">

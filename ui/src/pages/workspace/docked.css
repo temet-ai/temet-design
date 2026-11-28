@@ -141,7 +141,7 @@
 .tw-dock-strip-head,
 .tw-dock-project {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto calc(var(--tm-space-6) * 4);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--tm-space-4);
   padding: var(--tm-space-3) var(--tm-space-5);
@@ -183,15 +183,6 @@
 }
 .tw-dock-cell-head {
   background: transparent;
-}
-.tw-dock-needs-head {
-  font-size: var(--tm-text-small);
-  text-align: right;
-  white-space: nowrap;
-}
-.tw-dock-needs {
-  text-align: right;
-  font-family: var(--tm-font-code);
 }
 
 /* Board: one lane per stage that has issues, its cards in as many columns as the panel's width allows. */
@@ -278,15 +269,6 @@
 }
 .tw-dock-card-title {
   line-height: var(--tm-leading-pane);
-}
-.tw-dock-agent {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--tm-space-1) var(--tm-space-4);
-  font-size: var(--tm-text-small);
-  white-space: nowrap;
 }
 
 /* Agents: each machine a row of its slots; a slot holds an agent or reads Free. */
@@ -393,7 +375,4 @@
 .tw-dock-stage-icon {
   display: grid;
   place-items: center;
-}
-.tw-dock-issue .tw-dock-agent {
-  justify-content: flex-start;
 }

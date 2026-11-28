@@ -18,6 +18,10 @@
 .tw-card:hover {
   background: var(--tm-surface-hover);
 }
+.tw-card:is(:hover, :focus-within) .tm-reveal,
+.tw-card-selected .tm-reveal {
+  opacity: 1;
+}
 .tw-card-needs {
   border-color: var(--tm-attention);
 }
@@ -67,11 +71,6 @@
 }
 .tw-card-open .tw-card-title {
   -webkit-line-clamp: unset;
-}
-.tw-card-agents {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tm-space-1);
 }
 .tw-card-needs-line {
   color: var(--tm-attention);
