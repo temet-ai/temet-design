@@ -64,33 +64,33 @@ export function Tabs(props: TabsProps) {
 // the theme's motion tokens give instead (motion.ts `wait`), so the content stays until
 // motion.css has finished moving it. A `transitionDuration` passed in still wins.
 
-/** A modal window over the page, for a task that needs the person's full attention, such as editing an issue's plan. It opens and closes on the theme's motion tokens. */
+/** A modal window over the page, for a task that needs the person's full attention, such as editing an issue's plan. */
 export function Dialog(props: DialogProps) {
   return <BpDialog {...props} transitionDuration={props.transitionDuration ?? wait("dialog")} />;
 }
 
-/** A panel that slides in from an edge of the screen, for detail that sits beside the page, such as an agent's log. It moves on the theme's motion tokens. */
+/** A panel that slides in from an edge of the screen, for detail that sits beside the page, such as an agent's log. */
 export function Drawer(props: DrawerProps) {
   return <BpDrawer {...props} transitionDuration={props.transitionDuration ?? wait("drawer")} />;
 }
 
-/** A modal question with a confirm and a cancel button, for an action that is hard to undo, such as Overturn. It opens and closes on the theme's motion tokens. */
+/** A modal question with a confirm and a cancel button, for an action that is hard to undo, such as Overturn. */
 export function Alert(props: AlertProps) {
   return <BpAlert {...props} transitionDuration={props.transitionDuration ?? wait("dialog")} />;
 }
 
-/** Shows and hides its children by growing and shrinking their height. temet's Disclosure uses it; it moves on the theme's motion tokens. */
+/** Shows and hides its children by growing and shrinking their height. temet's Disclosure uses it. */
 export function Collapse(props: CollapseProps) {
   return <BpCollapse {...props} transitionDuration={props.transitionDuration ?? wait("collapseBlueprint")} />;
 }
 
-/** A menu that opens where the person right-clicks, such as an issue row's actions. It opens and closes on the theme's motion tokens. */
+/** A menu that opens where the person right-clicks, such as an issue row's actions. */
 export function ContextMenu(props: ContextMenuProps) {
   const { popoverProps } = props;
   return <BpContextMenu {...props} popoverProps={{ ...popoverProps, transitionDuration: popoverProps?.transitionDuration ?? wait("popover") }} />;
 }
 
-/** A short label shown on hover or focus, for the name of an icon-only control or the full text of a cut-short value. It appears on the theme's motion tokens. */
+/** A short label shown on hover or focus, for the name of an icon-only control or the full text of a cut-short value. */
 export function Tooltip(props: TooltipProps) {
   return <BpTooltip {...props} transitionDuration={props.transitionDuration ?? wait("tooltip")} />;
 }
