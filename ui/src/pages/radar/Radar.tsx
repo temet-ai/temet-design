@@ -166,7 +166,7 @@ function Nav({
     stopError: stops[a.id]?.error,
     id: a.id,
     role: a.id,
-    where: a.issue ?? "free",
+    where: [a.issue ?? "free", a.model].filter(Boolean).join(" · "),
     detail: [a.doing, `${a.machine} · ${a.model}`, `started ${a.started}`].filter(Boolean).join(" · "),
     status: a.issue ? agentStatus[a.state] : "idle",
   }));

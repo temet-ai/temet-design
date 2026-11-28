@@ -53,7 +53,8 @@ export interface GroupListProps extends Omit<HTMLAttributes<HTMLElement>, "title
 
 /**
  * Agent groups in a side column: each group's name and milestone over one row per agent with its
- * role, where it runs and its status. A group with no agents says so.
+ * role, where it runs and its status. An agent the person can stop takes two lines: its name,
+ * status and Stop, then where it works. A group with no agents says so.
  */
 export function GroupList({ title = "Groups", level = 2, groups, draggableAgents, ...rest }: GroupListProps) {
   const Name = `h${level + 1}` as "h3";
@@ -82,7 +83,8 @@ export function GroupList({ title = "Groups", level = 2, groups, draggableAgents
                     }
                   : undefined
               }
-              compact
+              // A row with Stop takes two lines, so where the agent works stays whole under its name.
+              compact={!agent.onStop}
               strong
               title={agent.role}
               meta={agent.where != null && <span title={agent.detail ?? agent.where}>{agent.where}</span>}
