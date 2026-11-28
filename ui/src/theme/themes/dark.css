@@ -110,6 +110,18 @@
   /* Attention ("needs me"): labels, borders and buttons for what asks for the person. */
   --tm-attention: #ff9e4a;
 
+  /* Here: the edge of the one panel the person is in (the shown space, the open project, the
+     current machine). A hue strip through these six stops, red to magenta and back to red, shows
+     as a --tm-here-width edge round the panel. Each stop is 4 to 1 or more against the page and
+     the panel. */
+  --tm-here-1: #ec5151;
+  --tm-here-2: #eec551;
+  --tm-here-3: #4feb74;
+  --tm-here-4: #4f74eb;
+  --tm-here-5: #a04bee;
+  --tm-here-6: #ee51c5;
+  --tm-here-width: 1.5px;
+
   /* The selected row: an accent wash with a line above and below. */
   --tm-selected-fill: color-mix(in srgb, var(--bp-palette-blue-3) 20%, transparent);
   --tm-selected-line: var(--bp-palette-blue-3);

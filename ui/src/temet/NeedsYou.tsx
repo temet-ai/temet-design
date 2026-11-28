@@ -11,7 +11,7 @@ export interface NeedsYouDecision extends Decision {
   id: string;
 }
 
-export interface NeedsYouProps extends Omit<CutPanelProps, "attention" | "padded" | "children" | "onSelect"> {
+export interface NeedsYouProps extends Omit<CutPanelProps, "attention" | "here" | "padded" | "children" | "onSelect"> {
   /** The decisions, shown in the order given: pass the costliest to undo first. */
   decisions: NeedsYouDecision[];
   /** Muted text beside the heading, such as "4, costliest to undo first". Defaults to the count. */

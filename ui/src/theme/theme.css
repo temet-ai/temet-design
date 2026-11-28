@@ -55,10 +55,17 @@
   --tm-d-stage: 350ms;
   --tm-d-stagger: 60ms;
   --tm-d-loop: 1200ms;
+  /* A slow ambient drift that never ends: the hue strip behind the edge of the panel the person
+     is in (CutPanel with `here`) slides one way over this time, then back. Still under reduced
+     motion. */
+  --tm-d-drift: 16000ms;
   --tm-ease-state: cubic-bezier(0.2, 0, 0, 1);
   --tm-ease-out: cubic-bezier(0, 0, 0, 1);
   --tm-ease-in: cubic-bezier(0.3, 0, 1, 1);
   --tm-ease-spatial: cubic-bezier(0.27, 1.06, 0.18, 1);
+  /* An even speed throughout, for a drift that loops: any other curve would visibly slow at
+     each turn. */
+  --tm-ease-linear: linear;
   --tm-rise: 4px;
   --tm-slide: 24px;
 }

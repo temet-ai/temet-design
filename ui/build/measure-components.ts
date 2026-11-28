@@ -81,7 +81,7 @@ const SPECS: Spec[] = [
       ["ListRow", ["temet-listrow--agent", "temet-listrow--check", "temet-listrow--decision", "temet-listrow--needs-you", "temet-listrow--review-point"]],
       ["PropertyList", ["temet-propertylist--issue"]],
       ["Meter", ["temet-meter--machine", "temet-meter--full", "temet-meter--empty"]],
-      ["CutPanel", ["temet-cutpanel--padded", "temet-cutpanel--attention", "temet-cutpanel--with-section"]],
+      ["CutPanel", ["temet-cutpanel--padded", "temet-cutpanel--attention", "temet-cutpanel--here", "temet-cutpanel--here-with-attention", "temet-cutpanel--with-section"]],
       ["AppShell", ["temet-appshell--three-columns"]],
       ["TopBar", ["temet-topbar--search-only"]],
       ["SideNav", ["temet-sidenav--projects"]],

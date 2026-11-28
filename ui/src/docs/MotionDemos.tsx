@@ -625,9 +625,11 @@ export function MotionTokens() {
     ["--tm-d-stage", "a border drawing"],
     ["--tm-d-stagger", "the gap between rows arriving"],
     ["--tm-d-loop", "how long a demo on this page rests before it plays again"],
+    ["--tm-d-drift", "one way of the hue edge on the panel the person is in (CutPanel's here)"],
     ["--tm-ease-out", "arriving"],
     ["--tm-ease-in", "leaving"],
     ["--tm-ease-state", "a change that goes both ways on one curve, such as Collapse"],
+    ["--tm-ease-linear", "the hue edge's drift, at one speed throughout"],
     ["--tm-rise", "how far a row rises as it arrives"],
     ["--tm-slide", "how far a notice travels to its edge"],
   ];

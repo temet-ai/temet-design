@@ -106,6 +106,17 @@
      at this lightness, and apart from danger's crimson (hue 358). */
   --tm-attention: #bf330c;
 
+  /* Here: the edge of the one panel the person is in. The same six hues as the dark theme,
+     darker so each stop is 3 to 1 or more against the page and the panel. The second stop is a
+     saturated orange in place of yellow, which reads brown at a lightness that holds 3 to 1. */
+  --tm-here-1: #d93636;
+  --tm-here-2: #e8590c;
+  --tm-here-3: #1f9348;
+  --tm-here-4: #2f5fe0;
+  --tm-here-5: #7b3fe0;
+  --tm-here-6: #c42d9a;
+  --tm-here-width: 1.5px;
+
   /* The selected row: an accent wash with a line above and below. */
   --tm-selected-fill: color-mix(in srgb, var(--bp-palette-blue-3) 12%, transparent);
   --tm-selected-line: var(--bp-palette-blue-3);

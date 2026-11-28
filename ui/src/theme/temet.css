@@ -2,21 +2,43 @@
  * classes are not here: they are in blueprint-overrides.css. */
 
 /* ===== CutPanel ===== */
-/* The border is the outer layer's colour showing through a 1 px gap around the body. Both layers
-   are clipped with the same polygon, the body's cut smaller by the border's diagonal
-   (1 px x (sqrt 2 - 1) = 0.59 px), so the border follows the cut at the same 1 px width. */
+/* The border is the outer layer's colour showing through a gap of --tm-cut-width around the
+   body. Both layers are clipped with the same polygon, the body's cut smaller by
+   (2 - sqrt 2) x the width (0.59 px at 1 px), so the border follows the cut at the same width. */
 .tm-cut {
   --tm-cut-border: var(--tm-edge);
+  --tm-cut-width: 1px;
   position: relative;
-  padding: 1px;
+  padding: var(--tm-cut-width);
   background: var(--tm-cut-border);
   clip-path: polygon(var(--tm-cut) 0, 100% 0, 100% calc(100% - var(--tm-cut)), calc(100% - var(--tm-cut)) 100%, 0 100%, 0 var(--tm-cut));
 }
 .tm-cut.tm-attention {
   --tm-cut-border: var(--tm-attention);
 }
+/* The panel the person is in: a hue strip twice the panel's width slides behind the opaque body,
+   showing as a --tm-here-width edge, one way over --tm-d-drift and back. The strip is a
+   background image over the edge colour, so buildUp() still draws the border in --tm-edge. The
+   wider edge grows outward (the negative margin), so the content and the panels around it stay
+   where they are when `here` moves to another panel. */
+.tm-cut.tm-here {
+  --tm-cut-width: var(--tm-here-width);
+  margin: calc(1px - var(--tm-here-width));
+  background-image: linear-gradient(90deg, var(--tm-here-1), var(--tm-here-2), var(--tm-here-3), var(--tm-here-4), var(--tm-here-5), var(--tm-here-6), var(--tm-here-1));
+  background-size: 200% 100%;
+  animation: tm-here-drift var(--tm-d-drift) var(--tm-ease-linear) infinite alternate;
+}
+@keyframes tm-here-drift {
+  from { background-position: 0 0; }
+  to { background-position: 100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-cut.tm-here {
+    animation: none;
+  }
+}
 .tm-cut-body {
-  --tm-cut-in: calc(var(--tm-cut) - 0.59px);
+  --tm-cut-in: calc(var(--tm-cut) - 0.59 * var(--tm-cut-width));
   background: var(--tm-surface-panel);
   clip-path: polygon(var(--tm-cut-in) 0, 100% 0, 100% calc(100% - var(--tm-cut-in)), calc(100% - var(--tm-cut-in)) 100%, 0 100%, 0 var(--tm-cut-in));
 }
