@@ -1,5 +1,5 @@
 import { Menu, MenuDivider, MenuItem } from "@blueprintjs/core";
-import { ArrowRight, Cross, Edit, Maximize, Person, SendMessage } from "@blueprintjs/icons";
+import { ArrowRight, Cross, Edit, Maximize, Person, Play, SendMessage } from "@blueprintjs/icons";
 import { STAGE_NAMES, STAGES, type StageName } from "./stages";
 
 /** An agent in the Assign or Unassign list. */
@@ -21,6 +21,8 @@ export interface IssueActionsProps {
   onRefine?: () => void;
   /** Sends the issue with its context to a session, as SendToSession. */
   onSend?: () => void;
+  /** Lets agents start on the issue again after a person stopped one (`temet-work start ISSUE`). Give it only while the issue has a stopped agent. */
+  onStartAgain?: () => void;
   /** Moves the issue to another stage. */
   onMove?: (stage: StageName) => void;
   /** The stages Move to offers. Defaults to every stage but the current one and done. */
@@ -41,7 +43,7 @@ export interface IssueActionsProps {
  * every drag on the board also has a way by menu and keyboard. An item shows only when its handler
  * is given; Assign and Unassign show only with agents to list.
  */
-export function IssueActions({ stage, onOpen, onRefine, onSend, onMove, moveTo, assignable, onAssign, assigned, onUnassign }: IssueActionsProps) {
+export function IssueActions({ stage, onOpen, onRefine, onSend, onStartAgain, onMove, moveTo, assignable, onAssign, assigned, onUnassign }: IssueActionsProps) {
   const stages = moveTo ?? STAGE_NAMES.filter((s) => s !== stage && s !== "done");
   const canAssign = !!onAssign && !!assignable?.length;
   const canUnassign = !!onUnassign && !!assigned?.length;
@@ -50,7 +52,8 @@ export function IssueActions({ stage, onOpen, onRefine, onSend, onMove, moveTo, 
       {onOpen && <MenuItem icon={<Maximize />} text="Open" onClick={onOpen} />}
       {onRefine && <MenuItem icon={<Edit />} text="Refine" onClick={onRefine} />}
       {onSend && <MenuItem icon={<SendMessage />} text="Send to session" onClick={onSend} />}
-      {(onOpen || onRefine || onSend) && (onMove || canAssign || canUnassign) && <MenuDivider />}
+      {onStartAgain && <MenuItem icon={<Play />} text="Start again" onClick={onStartAgain} />}
+      {(onOpen || onRefine || onSend || onStartAgain) && (onMove || canAssign || canUnassign) && <MenuDivider />}
       {onMove && (
         <MenuItem icon={<ArrowRight />} text="Move to">
           {stages.map((s) => {

@@ -566,6 +566,10 @@ div.tm-issue-quiet {
   font-weight: var(--bp-typography-weight-default);
   color: var(--bp-typography-color-muted);
 }
+/* Why a stop failed, under the agent's row. */
+.tm-groups-error {
+  margin: var(--tm-space-1) 0 var(--tm-space-3);
+}
 /* An agent row that can be dragged onto an issue card. */
 .tm-groups-drag {
   cursor: grab;

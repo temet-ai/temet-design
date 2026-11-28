@@ -21,6 +21,8 @@ export interface BoardIssue {
   decisions?: number;
   /** How long ago it changed. */
   updated?: string;
+  /** The agent a person stopped on it, which IssueCard marks. */
+  stopped?: string;
 }
 
 /** A row of the board, such as a milestone, with its issues. */
@@ -162,6 +164,7 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
                     agents={i.agents}
                     decisions={i.decisions}
                     updated={i.updated}
+                    stopped={i.stopped}
                     selected={i.key === selected}
                     onOpen={onOpen && (() => onOpen(i.key))}
                     menu={menu?.(i)}

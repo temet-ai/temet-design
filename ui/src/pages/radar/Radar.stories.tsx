@@ -76,6 +76,15 @@ export const SendSent: Story = { args: { daemon: "running", send: { item: "decis
 /** Not sent: no daemon answers. The choice and the note are kept, so Send sends again. */
 export const SendFailed: Story = { args: { send: { item: "decision", state: "failed" } } };
 
+/** Stop pressed on author-69 in the left column: the button is busy until the daemon answers. Stop asks nothing first, since Start again undoes it. */
+export const AgentStopping: Story = { args: { daemon: "running", view: "board", selected: "clacks#215", stop: "stopping" } };
+
+/** author-69 stopped by you: it has left the left column, its card says Stopped by you, and the pane's Agents line has Start again (also in the issue's menu). No agent starts on clacks#215 until then. */
+export const AgentStopped: Story = { args: { daemon: "running", view: "board", selected: "clacks#215", stop: "stopped" } };
+
+/** Not stopped: the daemon's reply under the row, Stop left to send again. */
+export const AgentStopFailed: Story = { args: { daemon: "running", view: "board", selected: "clacks#215", stop: "failed" } };
+
 /** Group by Stage: the furthest stage first, so the issues being worked come before the 22 ready and 27 new ones. */
 export const GroupedByStage: Story = { args: { groupBy: "stage" } };
 

@@ -28,6 +28,8 @@ export interface IssueCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
   decisions?: number;
   /** How long ago it changed, such as "6 min ago". */
   updated?: string;
+  /** The agent a person stopped on it, such as author-69: "Stopped by you" in the attention colour, since no agent starts on it until the person starts it again. */
+  stopped?: string;
   /** Draws the card as the one open in the pane: the selected wash with a line above and below. */
   selected?: boolean;
   /** Called on a click, or Enter or Space, to open the issue in the pane. */
@@ -47,7 +49,7 @@ export interface IssueCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
  * stage, and an agent from the left column is dropped on it to assign it; the menu does both too.
  */
 export function IssueCard({
-  issueKey, title, agents = [], decisions = 0, updated, selected, onOpen, menu, movable, onAgentDrop, onDragStart, onDragEnd, className, ...rest
+  issueKey, title, agents = [], decisions = 0, stopped, updated, selected, onOpen, menu, movable, onAgentDrop, onDragStart, onDragEnd, className, ...rest
 }: IssueCardProps) {
   const [over, setOver] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -113,9 +115,10 @@ export function IssueCard({
         )}
       </div>
       <div className="tm-card-title">{title}</div>
-      {(agents.length > 0 || over || updated) && (
+      {(agents.length > 0 || over || updated || stopped) && (
         <div className="tm-card-foot">
           <div className="tm-card-agents">
+            {stopped && <AttentionText title={`${stopped} stopped by you`}>Stopped by you</AttentionText>}
             {agents.map((a) => (
               <StatusTag key={a.id} status={a.status}>
                 {a.label}

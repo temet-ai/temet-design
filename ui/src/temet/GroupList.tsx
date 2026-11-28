@@ -1,4 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { Button, Callout } from "@blueprintjs/core";
+import { Stop } from "@blueprintjs/icons";
+import { Tooltip } from "../blueprint-wrapped";
 import { AGENT_DRAG } from "./drag";
 import { Heading } from "./Heading";
 import { ListRow } from "./ListRow";
@@ -16,6 +19,12 @@ export interface GroupListAgent {
   detail?: string;
   /** The agent's state, shown as a StatusTag. */
   status: StatusName;
+  /** Stops the agent (`temet-work stop AGENT`): a Stop button at the end of its row. It asks nothing first, since Start again on its issue undoes it. */
+  onStop?: () => void;
+  /** Set while the stop is sent: the Stop button is busy. */
+  stopping?: boolean;
+  /** Why the last stop failed, such as the daemon's reply, shown under the row with Stop left to send again. */
+  stopError?: ReactNode;
 }
 
 export interface GroupListGroup {
@@ -60,7 +69,7 @@ export function GroupList({ title = "Groups", level = 2, groups, draggableAgents
             {group.note != null && <small className="tm-groups-note">{group.note}</small>}
           </Name>
           {group.agents.length === 0 && <ListRow className="tm-groups-empty" compact title="" meta={group.empty ?? "No agents"} />}
-          {group.agents.map((agent) => (
+          {group.agents.map((agent) => [
             <ListRow
               key={agent.id}
               className={draggableAgents ? "tm-groups-drag" : undefined}
@@ -77,9 +86,30 @@ export function GroupList({ title = "Groups", level = 2, groups, draggableAgents
               strong
               title={agent.role}
               meta={agent.where != null && <span title={agent.detail ?? agent.where}>{agent.where}</span>}
-              end={<StatusTag status={agent.status} />}
-            />
-          ))}
+              end={
+                <>
+                  <StatusTag status={agent.status} />
+                  {agent.onStop && (
+                    <Tooltip content={`Stop ${typeof agent.role === "string" ? agent.role : "the agent"}`} compact placement="right">
+                      <Button
+                        size="small"
+                        variant="minimal"
+                        icon={<Stop />}
+                        aria-label={`Stop ${typeof agent.role === "string" ? agent.role : "the agent"}`}
+                        loading={agent.stopping}
+                        onClick={agent.onStop}
+                      />
+                    </Tooltip>
+                  )}
+                </>
+              }
+            />,
+            agent.stopError != null && (
+              <Callout key={`${agent.id}:error`} className="tm-groups-error" intent="danger" compact title="Not stopped">
+                {agent.stopError}
+              </Callout>
+            ),
+          ])}
         </div>
       ))}
     </section>

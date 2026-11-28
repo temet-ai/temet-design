@@ -5,9 +5,9 @@
 // or as a stage board; on the board a card moves to another stage by drag, an agent is assigned by
 // dragging it from the left column onto a card, and the same actions are in each issue's menu.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { GitBranch, GitRepo, Link } from "@blueprintjs/icons";
+import { GitBranch, GitRepo, Link, Play } from "@blueprintjs/icons";
 import {
-  AppShell, Classes, GroupList, HoldControl, IssueActions, ProblemList, SendToSession, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, RefineDialog, SegmentedControl, SideNav,
+  AppShell, Button, Classes, GroupList, HoldControl, IssueActions, ProblemList, SendToSession, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, RefineDialog, SegmentedControl, SideNav,
   StageBoard, StageCounts, StatusTag,
   type BoardIssue, type BoardLane, type GroupListAgent, type IssueActionsAgent, type IssueDecision, type IssueSummary, type IssueTab, type NeedsYouIssue,
   type OverturnChoice, type PropertyItem, type RefineCheck, type SendSession, type SendTarget, type StageName,
@@ -37,6 +37,8 @@ export interface RadarProps {
   overturn?: { decision: number; option?: string; reason?: string; state: OverturnState };
   /** The key of an issue whose Refine dialog is open at first. */
   refine?: string;
+  /** A person's stop of author-69 (on clacks#215) under way at first: being sent, done (its issue waits for Start again), or failed. */
+  stop?: "stopping" | "stopped" | "failed";
   /** A Send to session dialog open at first, on clacks#212 or its first problem: what is sent, and where the send stands. */
   send?: { item: "issue" | "decision" | "check" | "point" | "problem"; state?: "sending" | "sent" | "failed" };
 }
@@ -55,6 +57,8 @@ const contextOf = (i: Issue, decisionCount: number) =>
   ].filter(Boolean);
 
 const costRank = { high: 0, medium: 1, low: 2 } as const;
+/** An agent's role from its id, such as author from author-69. */
+const baseAgentRole = (id?: string) => id?.replace(/-\d+$/, "");
 const byCost = (a: Decision, b: Decision) => costRank[a.cost] - costRank[b.cost] || a.id - b.id;
 const agentStatus = { working: "running", idle: "idle", blocked: "blocked", ended: "idle" } as const;
 /** The daemon's reply when nothing answers on its socket, as temet-work's command line prints it. */
@@ -114,6 +118,11 @@ type Actions = {
   refine: (key: string, from: "card" | "pane") => void;
   /** Opens Send to session for an item. */
   send: (s: Sending) => void;
+  /** Lets agents start again on an issue whose agent a person stopped. */
+  startAgain: (key: string) => void;
+  /** The agent a person stopped on each issue, by issue key, and the issues being started again. */
+  stoppedOn: Record<string, string>;
+  starting: Set<string>;
   open: (key: string) => void;
 };
 
@@ -126,6 +135,7 @@ function actionsMenu(i: Issue, agents: Agent[], a: Actions, withOpen: boolean) {
       onOpen={withOpen ? () => a.open(i.key) : undefined}
       onRefine={() => a.refine(i.key, withOpen ? "card" : "pane")}
       onSend={() => a.send({ item: i.key, preview: i.title, context: contextOf(i, allDecisions.filter((d) => d.issue === i.key).length), issue: i.key, from: withOpen ? "card" : "pane" })}
+      onStartAgain={a.stoppedOn[i.key] ? () => a.startAgain(i.key) : undefined}
       onMove={(s) => a.move(i.key, s)}
       assignable={agents.filter((x) => x.issue !== i.key).map(label)}
       onAssign={(id) => a.assign(id, i.key)}
@@ -138,8 +148,22 @@ function actionsMenu(i: Issue, agents: Agent[], a: Actions, withOpen: boolean) {
 /** The daemon's hold as the left column shows it. */
 type Hold = { answering: boolean; held: boolean; since?: string; for?: string; pending?: "hold" | "resume"; failed?: "hold" | "resume"; error?: string };
 
-function Nav({ agents, issues, open, hold, onHold, onResume }: { agents: Agent[]; issues: Issue[]; open: number; hold: Hold; onHold: () => void; onResume: () => void }) {
+function Nav({
+  agents, issues, open, hold, onHold, onResume, stops, onStop,
+}: {
+  agents: Agent[];
+  issues: Issue[];
+  open: number;
+  hold: Hold;
+  onHold: () => void;
+  onResume: () => void;
+  stops: Record<string, { pending?: boolean; error?: string }>;
+  onStop: (agent: string) => void;
+}) {
   const rows: GroupListAgent[] = agents.map((a) => ({
+    onStop: () => onStop(a.id),
+    stopping: stops[a.id]?.pending,
+    stopError: stops[a.id]?.error,
     id: a.id,
     role: a.id,
     where: a.issue ?? "free",
@@ -200,6 +224,7 @@ function Middle({
         stage: i.stage,
         updated: i.updated,
         decisions: decisionsOn(i.key),
+        stopped: actions.stoppedOn[i.key],
         agents: agents.filter((a) => a.issue === i.key).map((a) => ({ id: a.id, label: a.id, status: agentStatus[a.state] })),
       })),
   }));
@@ -336,7 +361,15 @@ function Side({
     ...(i.pull
       ? [{ label: "Pull request", value: [`#${i.pull.number}`, <StatusTag key="checks" status={i.checksOk ? "passed" : "failed"}>{i.checksOk ? "Checks passed" : "Checks failed"}</StatusTag>] }]
       : []),
-    { label: "Agents", value: on.length ? on.map((a) => a.id).join(", ") : "None running" },
+    actions.stoppedOn[i.key]
+      ? {
+          label: "Agents",
+          value: [
+            `${actions.stoppedOn[i.key]} stopped by you`,
+            <Button key="again" size="small" variant="outlined" icon={<Play />} text="Start again" loading={actions.starting.has(i.key)} onClick={() => actions.startAgain(i.key)} />,
+          ],
+        }
+      : { label: "Agents", value: on.length ? on.map((a) => a.id).join(", ") : "None running" },
     {
       label: "Tracker",
       value: (
@@ -375,7 +408,7 @@ function Side({
 
 /** temet-work's screen for one project: the project, its stages and its agents on the left, Needs you and the issues as a board or a list in the middle, the selected issue on the right. */
 export function Radar({
-  daemon = "stopped", hold: firstHold, send: firstSend, view: firstView = "list", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn, refine: firstRefine,
+  daemon = "stopped", hold: firstHold, stop: stopFirst, send: firstSend, view: firstView = "list", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn, refine: firstRefine,
 }: RadarProps) {
   const running = daemon !== "stopped";
   // The hold, from the view's held and held_since.
@@ -455,6 +488,48 @@ export function Radar({
     window.setTimeout(() => setOverturns((m) => ({ ...m, [d.id]: { state: running ? "sent" : "failed", ...choice } })), 1200);
   };
 
+  // A person's stop of one agent: nothing starts on its issue again until they say so.
+  type Stops = Record<string, { pending?: boolean; error?: string }>;
+  const [stops, setStops] = useState<Stops>((): Stops =>
+    stopFirst === "stopping" ? { "author-69": { pending: true } } : stopFirst === "failed" ? { "author-69": { error: "author-69 has ended; there is nothing to stop" } } : {},
+  );
+  const [stoppedOn, setStoppedOn] = useState<Record<string, string>>((): Record<string, string> => (stopFirst === "stopped" ? { "clacks#215": "author-69" } : {}));
+  const [starting, setStarting] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (stopFirst === "stopped") setAgents((list) => list.filter((a) => a.id !== "author-69"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // The app sends `temet-work stop AGENT` (temet-work #257); with no daemon nothing answers.
+  const stopAgent = (id: string) => {
+    setStops((m) => ({ ...m, [id]: { pending: true } }));
+    window.setTimeout(() => {
+      if (!running) return setStops((m) => ({ ...m, [id]: { error: noDaemon.replace(" Start the daemon, then press Overturn again.", "") } }));
+      const on = agents.find((a) => a.id === id)?.issue;
+      setStops((m) => ({ ...m, [id]: {} }));
+      setAgents((list) => list.filter((a) => a.id !== id));
+      if (on) setStoppedOn((m) => ({ ...m, [on]: id }));
+    }, 900);
+  };
+  // `temet-work start ISSUE`: the loop starts a fresh agent for the issue's step.
+  const startAgain = (key: string) => {
+    setStarting((s) => new Set(s).add(key));
+    window.setTimeout(() => {
+      const was = stoppedOn[key];
+      const role = (baseAgentRole(was) ?? "author") as Agent["role"];
+      setAgents((list) => [...list, { id: `${role}-${119 + list.length}`, role, issue: key, machine: "local", model: "opus", state: "working", doing: "", started: "just now" }]);
+      setStoppedOn((m) => {
+        const next = { ...m };
+        delete next[key];
+        return next;
+      });
+      setStarting((s) => {
+        const next = new Set(s);
+        next.delete(key);
+        return next;
+      });
+    }, 900);
+  };
+
   const update = (key: string, change: Partial<Issue>) => setIssues((list) => list.map((i) => (i.key === key ? { ...i, ...change, updated: "just now" } : i)));
   const actions: Actions = {
     open: (key) => {
@@ -464,6 +539,9 @@ export function Radar({
     move: (key, stage) => update(key, { stage }),
     assign: (agent, key) => setAgents((list) => list.map((a) => (a.id === agent ? { ...a, issue: key, state: "working" } : a))),
     unassign: (agent) => setAgents((list) => list.map((a) => (a.id === agent ? { ...a, issue: undefined as unknown as string, state: "idle" } : a))),
+    stoppedOn,
+    starting,
+    startAgain,
     send: (s) => {
       setSending(s);
       setSendState({});
@@ -521,7 +599,7 @@ export function Radar({
     <>
       <AppShell
         navLabel="Project, stages and agents"
-        nav={<Nav agents={agents} issues={issues} open={open.length} hold={hold} onHold={holdNow} onResume={resumeNow} />}
+        nav={<Nav agents={agents} issues={issues} open={open.length} hold={hold} onHold={holdNow} onResume={resumeNow} stops={stops} onStop={stopAgent} />}
         sideLabel={issue ? `Issue ${issue.key}` : undefined}
         // On the board the pane lies over the right of it, so the columns keep their width.
         sideOver={view === "board"}
