@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { useEffect, useRef, type HTMLAttributes, type ReactNode } from "react";
 import { Button, Callout } from "@blueprintjs/core";
 import { Play, Stop } from "@blueprintjs/icons";
 import { AttentionText } from "./Attention";
@@ -70,8 +70,18 @@ export interface GroupListProps extends Omit<HTMLAttributes<HTMLElement>, "title
  */
 export function GroupList({ title = "Groups", level = 2, groups, draggableAgents, usual = "running", ...rest }: GroupListProps) {
   const Name = `h${level + 1}` as "h3";
+  // Stop turns into Start again on the same row, so once the stop is through the focus goes there.
+  const root = useRef<HTMLElement>(null);
+  const pressed = useRef<string | null>(null);
+  useEffect(() => {
+    const id = pressed.current;
+    const agent = id ? groups.flatMap((g) => g.agents).find((a) => a.id === id) : undefined;
+    if (!id || !agent || agent.stopping) return;
+    pressed.current = null;
+    if (agent.stopped) root.current?.querySelector<HTMLElement>(`[data-agent="${CSS.escape(id)}"] button`)?.focus({ preventScroll: true });
+  });
   return (
-    <section {...rest}>
+    <section {...rest} ref={root}>
       <Heading className="tm-list-title" level={level}>
         {title}
       </Heading>
@@ -86,6 +96,7 @@ export function GroupList({ title = "Groups", level = 2, groups, draggableAgents
             agent.stopped ? (
               <ListRow
                 key={agent.id}
+                data-agent={agent.id}
                 strong
                 title={agent.role}
                 meta={
@@ -130,7 +141,10 @@ export function GroupList({ title = "Groups", level = 2, groups, draggableAgents
                           icon={<Stop />}
                           aria-label={`Stop ${typeof agent.role === "string" ? agent.role : "the agent"}`}
                           loading={agent.stopping}
-                          onClick={agent.onStop}
+                          onClick={() => {
+                            pressed.current = agent.id;
+                            agent.onStop?.();
+                          }}
                         />
                       </Tooltip>
                     </span>

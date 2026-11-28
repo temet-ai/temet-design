@@ -150,7 +150,7 @@ function actionsMenu(i: Issue, agents: Agent[], a: Actions, withOpen: boolean) {
 type Hold = { answering: boolean; held: boolean; since?: string; for?: string; pending?: "hold" | "resume"; failed?: "hold" | "resume"; error?: string };
 
 function Nav({
-  agents, issues, hold, onHold, onResume, stops, onStop, stoppedOn, starting, onStartAgain,
+  agents, issues, hold, onHold, onResume, stops, onStop, stoppedOn, order, starting, onStartAgain,
 }: {
   agents: Agent[];
   issues: Issue[];
@@ -160,6 +160,8 @@ function Nav({
   stops: Record<string, { pending?: boolean; error?: string }>;
   onStop: (agent: string) => void;
   stoppedOn: Record<string, string>;
+  /** Every agent's id in the order the list shows them, stopped ones included. */
+  order: string[];
   starting: Set<string>;
   onStartAgain: (key: string) => void;
 }) {
@@ -183,7 +185,9 @@ function Nav({
     starting: starting.has(key),
     onStartAgain: () => onStartAgain(key),
   }));
-  const rows = [...running, ...stopped];
+  // A stopped agent keeps its place, so the rows under the pointer do not move when one stops.
+  const at = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
+  const rows = [...running, ...stopped].sort((a, b) => at(a.id) - at(b.id));
   const counts: Partial<Record<StageName, number>> = { done: doneCount };
   for (const i of issues) counts[i.stage] = (counts[i.stage] ?? 0) + 1;
   return (
@@ -486,6 +490,8 @@ export function Radar({
   );
   const [stoppedOn, setStoppedOn] = useState<Record<string, string>>((): Record<string, string> => (stopFirst === "stopped" ? { "clacks#215": "author-69" } : {}));
   const [starting, setStarting] = useState<Set<string>>(new Set());
+  // The left column's order: a stopped agent keeps its slot, and the agent Start again starts takes it.
+  const [order, setOrder] = useState<string[]>(() => runningAgents.map((a) => a.id));
   useEffect(() => {
     if (stopFirst === "stopped") setAgents((list) => list.filter((a) => a.id !== "author-69"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -507,7 +513,9 @@ export function Radar({
     window.setTimeout(() => {
       const was = stoppedOn[key];
       const role = (baseAgentRole(was) ?? "author") as Agent["role"];
-      setAgents((list) => [...list, { id: `${role}-${119 + list.length}`, role, issue: key, machine: "local", model: "opus", state: "working", doing: "", started: "just now" }]);
+      const id = `${role}-${119 + agents.length}`;
+      setAgents((list) => [...list, { id, role, issue: key, machine: "local", model: "opus", state: "working", doing: "", started: "just now" }]);
+      setOrder((o) => (o.includes(was) ? o.map((x) => (x === was ? id : x)) : [...o, id]));
       setStoppedOn((m) => {
         const next = { ...m };
         delete next[key];
@@ -590,7 +598,7 @@ export function Radar({
     <>
       <AppShell
         navLabel="Project, stages and agents"
-        nav={<Nav agents={agents} issues={issues} hold={hold} onHold={holdNow} onResume={resumeNow} stops={stops} onStop={stopAgent} stoppedOn={stoppedOn} starting={starting} onStartAgain={startAgain} />}
+        nav={<Nav agents={agents} issues={issues} hold={hold} onHold={holdNow} onResume={resumeNow} stops={stops} onStop={stopAgent} stoppedOn={stoppedOn} order={order} starting={starting} onStartAgain={startAgain} />}
         sideLabel={issue ? `Issue ${issue.key}` : undefined}
         // On the board the pane lies over the right of it, so the columns keep their width.
         sideOver={view === "board"}
