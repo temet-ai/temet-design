@@ -39,6 +39,10 @@
     "CheckList / tm-row-main tm-row-strong tm-row-title / rest": "CheckList / tm-check-clamp tm-row-title / rest",
     "CheckList / tm-row-main tm-row-strong tm-row-title / hover": "CheckList / tm-check-clamp tm-row-title / hover",
     "DecisionRow / tm-attention tm-row-end / rest": "DecisionRow / tm-row tm-row-end / rest",
-    "DecisionRow / tm-attention tm-row-end / hover": "DecisionRow / tm-row tm-row-end / hover"
+    "DecisionRow / tm-attention tm-row-end / hover": "DecisionRow / tm-row tm-row-end / hover",
+    "IssuePane / tm-issue-head tm-issue-stack / rest": "IssuePane / tm-issue-head tm-issue-pane / rest",
+    "IssuePane / tm-issue-stack / rest": "IssuePane / tm-issue-pane / rest",
+    "IssuePane / tm-issue-head tm-issue-stack / hover": "IssuePane / tm-issue-head tm-issue-pane / hover",
+    "IssuePane / tm-issue-stack / hover": "IssuePane / tm-issue-pane / hover"
   }
 }

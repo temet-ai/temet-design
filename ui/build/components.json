@@ -1,5 +1,5 @@
 {
-  "commit": "cd69fae6b276449775b49a4c6cbde5749ee93004",
+  "commit": "ccbcafecec460c5f9b9e37b26c7501e53213d0f0",
   "storybook": "http://127.0.0.1:6109",
   "parts": [
     {
@@ -35,8 +35,20 @@
       "name": "Heading"
     },
     {
+      "id": "temet-holdcontrol",
+      "name": "HoldControl"
+    },
+    {
       "id": "temet-inputgroup",
       "name": "InputGroup"
+    },
+    {
+      "id": "temet-issueactions",
+      "name": "IssueActions"
+    },
+    {
+      "id": "temet-issuecard",
+      "name": "IssueCard"
     },
     {
       "id": "temet-issuepane",
@@ -79,6 +91,10 @@
       "name": "PropertyList"
     },
     {
+      "id": "temet-refinedialog",
+      "name": "RefineDialog"
+    },
+    {
       "id": "temet-reviewrounds",
       "name": "ReviewRounds"
     },
@@ -89,6 +105,10 @@
     {
       "id": "temet-sidenav",
       "name": "SideNav"
+    },
+    {
+      "id": "temet-stageboard",
+      "name": "StageBoard"
     },
     {
       "id": "temet-stagecounts",
@@ -113,26 +133,6 @@
     {
       "id": "temet-topbar",
       "name": "TopBar"
-    },
-    {
-      "id": "temet-issueactions",
-      "name": "IssueActions"
-    },
-    {
-      "id": "temet-issuecard",
-      "name": "IssueCard"
-    },
-    {
-      "id": "temet-refinedialog",
-      "name": "RefineDialog"
-    },
-    {
-      "id": "temet-stageboard",
-      "name": "StageBoard"
-    },
-    {
-      "id": "temet-holdcontrol",
-      "name": "HoldControl"
     },
     {
       "id": "pages-temet-work-radar",
@@ -18148,7 +18148,7 @@
         }
       },
       "IssuePane": {
-        "tm-issue-stack": {
+        "tm-issue-pane": {
           "rest": {
             "background": "#00000000",
             "text": "#f7f6f9ff",
@@ -18162,7 +18162,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 391.64,
+            "height": 414.64,
             "padding": [
               0,
               0,
@@ -18191,7 +18191,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 391.64,
+            "height": 414.64,
             "padding": [
               0,
               0,
@@ -18208,26 +18208,26 @@
             }
           }
         },
-        "tm-issue-head tm-issue-stack": {
+        "tm-issue-head tm-issue-pane": {
           "rest": {
-            "background": "#1b1622ff",
+            "background": "#00000000",
             "text": "#f7f6f9ff",
             "border": {
               "width": [
                 0,
                 0,
-                0,
+                1,
                 0
               ],
-              "color": null
+              "color": "#ffffff14"
             },
             "radius": 0,
-            "height": 85.59,
+            "height": 88.59,
             "padding": [
               12,
-              0,
-              6,
-              0
+              12,
+              8,
+              12
             ],
             "fontSize": 13,
             "fontWeight": 400,
@@ -18239,24 +18239,24 @@
             }
           },
           "hover": {
-            "background": "#1b1622ff",
+            "background": "#00000000",
             "text": "#f7f6f9ff",
             "border": {
               "width": [
                 0,
                 0,
-                0,
+                1,
                 0
               ],
-              "color": null
+              "color": "#ffffff14"
             },
             "radius": 0,
-            "height": 85.59,
+            "height": 88.59,
             "padding": [
               12,
-              0,
-              6,
-              0
+              12,
+              8,
+              12
             ],
             "fontSize": 13,
             "fontWeight": 400,
@@ -18612,6 +18612,126 @@
             },
             "radius": 0,
             "height": 24,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-issue-pane tm-issue-scroll tm-issue-stack": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 326.05,
+            "padding": [
+              8,
+              12,
+              12,
+              12
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 326.05,
+            "padding": [
+              8,
+              12,
+              12,
+              12
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-issue-scroll tm-issue-stack": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 256.05,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 256.05,
             "padding": [
               0,
               0,
@@ -43199,7 +43319,7 @@
         }
       },
       "IssuePane": {
-        "tm-issue-stack": {
+        "tm-issue-pane": {
           "rest": {
             "background": "#00000000",
             "text": "#1b1622ff",
@@ -43213,7 +43333,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 391.64,
+            "height": 414.64,
             "padding": [
               0,
               0,
@@ -43242,7 +43362,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 391.64,
+            "height": 414.64,
             "padding": [
               0,
               0,
@@ -43259,26 +43379,26 @@
             }
           }
         },
-        "tm-issue-head tm-issue-stack": {
+        "tm-issue-head tm-issue-pane": {
           "rest": {
-            "background": "#ffffffff",
+            "background": "#00000000",
             "text": "#1b1622ff",
             "border": {
               "width": [
                 0,
                 0,
-                0,
+                1,
                 0
               ],
-              "color": null
+              "color": "#14101a14"
             },
             "radius": 0,
-            "height": 85.59,
+            "height": 88.59,
             "padding": [
               12,
-              0,
-              6,
-              0
+              12,
+              8,
+              12
             ],
             "fontSize": 13,
             "fontWeight": 400,
@@ -43290,24 +43410,24 @@
             }
           },
           "hover": {
-            "background": "#ffffffff",
+            "background": "#00000000",
             "text": "#1b1622ff",
             "border": {
               "width": [
                 0,
                 0,
-                0,
+                1,
                 0
               ],
-              "color": null
+              "color": "#14101a14"
             },
             "radius": 0,
-            "height": 85.59,
+            "height": 88.59,
             "padding": [
               12,
-              0,
-              6,
-              0
+              12,
+              8,
+              12
             ],
             "fontSize": 13,
             "fontWeight": 400,
@@ -43663,6 +43783,126 @@
             },
             "radius": 0,
             "height": 24,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-issue-pane tm-issue-scroll tm-issue-stack": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 326.05,
+            "padding": [
+              8,
+              12,
+              12,
+              12
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 326.05,
+            "padding": [
+              8,
+              12,
+              12,
+              12
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-issue-scroll tm-issue-stack": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 256.05,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 256.05,
             "padding": [
               0,
               0,
