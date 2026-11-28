@@ -318,8 +318,9 @@ function Middle({
 }
 
 function Side({
-  issues, selected, agents, decisions, overturns, tab, onTab, onOverturn, onClose, actions,
+  issues, selected, agents, decisions, overturns, tab, onTab, onOverturn, onClose, actions, sharedDeadline,
 }: {
+  sharedDeadline?: string;
   issues: Issue[];
   selected: string;
   agents: Agent[];
@@ -383,6 +384,8 @@ function Side({
       <IssuePane
         key={i.key}
         here
+        // Needs you's heading states the deadline every open decision shares.
+        sharedDeadline={sharedDeadline}
         issueKey={i.key}
         title={i.title}
         stage={i.stage}
@@ -613,6 +616,7 @@ export function Radar({
               onOverturn={send}
               onClose={() => setSelected(null)}
               actions={actions}
+              sharedDeadline={new Set(needs.map((n) => n.overturnBefore)).size === 1 ? needs[0]?.overturnBefore : undefined}
             />
           )
         }

@@ -84,6 +84,8 @@ export interface IssuePaneProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
   onSendCheck?: (check: PlanCheck, index: number) => void;
   /** Sends a review point with its context to a session. */
   onSendPoint?: (round: ReviewRound, point: ReviewPoint) => void;
+  /** A deadline the screen already states for every open decision, such as Needs you's "overturn before merge": decisions with it leave it out, and only one whose deadline differs shows its own. */
+  sharedDeadline?: string;
   /** Closes the pane. With it the pane has a close button at the top right, and q closes it unless the focus is in a field. */
   onClose?: () => void;
   /** The issue's actions menu, such as IssueActions, behind a button beside the close button. */
@@ -106,7 +108,7 @@ const oneDeadline = (ds: IssueDecision[]) => {
  * own area. It goes in AppShell's `side`.
  */
 export function IssuePane({
-  issueKey, title, stage, round, facts, plan, pull, rounds, decisions, tab, defaultTab, onTabChange, onOverturn, onSendDecision, onSendCheck, onSendPoint, onClose, actions, here, className, children, ...rest
+  issueKey, title, stage, round, facts, plan, pull, rounds, decisions, tab, defaultTab, onTabChange, onOverturn, sharedDeadline, onSendDecision, onSendCheck, onSendPoint, onClose, actions, here, className, children, ...rest
 }: IssuePaneProps) {
   const id = useId();
   const [own, setOwn] = useState(defaultTab);
@@ -168,7 +170,7 @@ export function IssuePane({
           {decisions.map((decision) => {
             const { id: decisionId, ...row } = decision;
             // A deadline every decision shares is said once, in the count line.
-            const deadline = oneDeadline(decisions) ? undefined : row.overturnBefore;
+            const deadline = row.overturnBefore === sharedDeadline || oneDeadline(decisions) ? undefined : row.overturnBefore;
             return (
               <DecisionRow
                 {...row}
