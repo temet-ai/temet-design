@@ -9,6 +9,8 @@ export interface AppShellProps extends HTMLAttributes<HTMLDivElement> {
   side?: ReactNode;
   /** The right column's accessible name. */
   sideLabel?: string;
+  /** Lays the right pane over the right of the main column instead of giving it a column, for a main column that needs its full width, such as a StageBoard. */
+  sideOver?: boolean;
   /** A bar across the top of all three columns. */
   top?: ReactNode;
   /** The middle column: the screen's main content. */
@@ -20,8 +22,8 @@ export interface AppShellProps extends HTMLAttributes<HTMLDivElement> {
  * bar across the top. It fills the window and each column scrolls on its own. The side columns take
  * the theme's column widths, which change with the screen width so the middle keeps its room.
  */
-export function AppShell({ nav, navLabel = "Navigation", side, sideLabel = "Selected item", top, className, children, ...rest }: AppShellProps) {
-  const cls = ["tm-shell", top != null && "tm-shell-top", side != null && "tm-shell-side", className].filter(Boolean).join(" ");
+export function AppShell({ nav, navLabel = "Navigation", side, sideLabel = "Selected item", sideOver, top, className, children, ...rest }: AppShellProps) {
+  const cls = ["tm-shell", top != null && "tm-shell-top", side != null && "tm-shell-side", side != null && sideOver && "tm-shell-over", className].filter(Boolean).join(" ");
   return (
     <div {...rest} className={cls}>
       {top != null && <header className="tm-shell-bar">{top}</header>}

@@ -28,3 +28,8 @@ export { PageHeader, type PageHeaderProps, type PageFact } from "./PageHeader";
 export { GroupList, type GroupListProps, type GroupListGroup, type GroupListAgent } from "./GroupList";
 export { MeterList, type MeterListProps, type MeterListItem } from "./MeterList";
 export { StageCounts, type StageCountsProps } from "./StageCounts";
+export { IssueActions, type IssueActionsProps, type IssueActionsAgent } from "./IssueActions";
+export { IssueCard, type IssueCardProps, type IssueCardAgent } from "./IssueCard";
+export { StageBoard, type StageBoardProps, type BoardLane, type BoardIssue } from "./StageBoard";
+export { RefineDialog, type RefineDialogProps, type RefineCheck } from "./RefineDialog";
+export { AGENT_DRAG, ISSUE_DRAG } from "./drag";

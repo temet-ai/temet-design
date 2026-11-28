@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { AGENT_DRAG } from "./drag";
 import { Heading } from "./Heading";
 import { ListRow } from "./ListRow";
 import { StatusTag } from "./StatusTag";
@@ -37,13 +38,15 @@ export interface GroupListProps extends Omit<HTMLAttributes<HTMLElement>, "title
   level?: 1 | 2 | 3 | 4 | 5;
   /** The groups, in order. */
   groups: GroupListGroup[];
+  /** Lets each agent row be dragged onto an IssueCard to assign the agent; the drag carries its id as AGENT_DRAG. */
+  draggableAgents?: boolean;
 }
 
 /**
  * Agent groups in a side column: each group's name and milestone over one row per agent with its
  * role, where it runs and its status. A group with no agents says so.
  */
-export function GroupList({ title = "Groups", level = 2, groups, ...rest }: GroupListProps) {
+export function GroupList({ title = "Groups", level = 2, groups, draggableAgents, ...rest }: GroupListProps) {
   const Name = `h${level + 1}` as "h3";
   return (
     <section {...rest}>
@@ -60,6 +63,16 @@ export function GroupList({ title = "Groups", level = 2, groups, ...rest }: Grou
           {group.agents.map((agent) => (
             <ListRow
               key={agent.id}
+              className={draggableAgents ? "tm-groups-drag" : undefined}
+              draggable={draggableAgents || undefined}
+              onDragStart={
+                draggableAgents
+                  ? (e) => {
+                      e.dataTransfer.setData(AGENT_DRAG, agent.id);
+                      e.dataTransfer.effectAllowed = "link";
+                    }
+                  : undefined
+              }
               compact
               strong
               title={agent.role}

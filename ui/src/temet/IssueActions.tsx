@@ -1,0 +1,75 @@
+import { Menu, MenuDivider, MenuItem } from "@blueprintjs/core";
+import { ArrowRight, Cross, Edit, Maximize, Person } from "@blueprintjs/icons";
+import { STAGE_NAMES, STAGES, type StageName } from "./stages";
+
+/** An agent in the Assign or Unassign list. */
+export interface IssueActionsAgent {
+  /** The agent's id, passed back to onAssign or onUnassign. */
+  id: string;
+  /** The agent as the list names it, such as author-71. */
+  label: string;
+  /** Muted text at the right, such as the issue it is on now or "free". */
+  detail?: string;
+}
+
+export interface IssueActionsProps {
+  /** The issue's stage now; Move to leaves it out. */
+  stage: StageName;
+  /** Opens the issue in the pane. Left out, there is no Open item. */
+  onOpen?: () => void;
+  /** Opens the issue's title and plan for editing, as RefineDialog. */
+  onRefine?: () => void;
+  /** Moves the issue to another stage. */
+  onMove?: (stage: StageName) => void;
+  /** The stages Move to offers. Defaults to every stage but the current one and done. */
+  moveTo?: StageName[];
+  /** The agents that can be put on the issue. */
+  assignable?: IssueActionsAgent[];
+  /** Puts an agent on the issue. */
+  onAssign?: (id: string) => void;
+  /** The agents on the issue now. */
+  assigned?: IssueActionsAgent[];
+  /** Takes an agent off the issue. */
+  onUnassign?: (id: string) => void;
+}
+
+/**
+ * What a person can do to an issue, as one menu: Open, Refine, Move to a stage, Assign an agent
+ * and Unassign one. The same menu sits behind an IssueCard's actions button and an IssuePane's, so
+ * every drag on the board also has a way by menu and keyboard. An item shows only when its handler
+ * is given; Assign and Unassign show only with agents to list.
+ */
+export function IssueActions({ stage, onOpen, onRefine, onMove, moveTo, assignable, onAssign, assigned, onUnassign }: IssueActionsProps) {
+  const stages = moveTo ?? STAGE_NAMES.filter((s) => s !== stage && s !== "done");
+  const canAssign = !!onAssign && !!assignable?.length;
+  const canUnassign = !!onUnassign && !!assigned?.length;
+  return (
+    <Menu>
+      {onOpen && <MenuItem icon={<Maximize />} text="Open" onClick={onOpen} />}
+      {onRefine && <MenuItem icon={<Edit />} text="Refine" onClick={onRefine} />}
+      {(onOpen || onRefine) && (onMove || canAssign || canUnassign) && <MenuDivider />}
+      {onMove && (
+        <MenuItem icon={<ArrowRight />} text="Move to">
+          {stages.map((s) => {
+            const Icon = STAGES[s];
+            return <MenuItem key={s} icon={<Icon />} text={s} onClick={() => onMove(s)} />;
+          })}
+        </MenuItem>
+      )}
+      {canAssign && (
+        <MenuItem icon={<Person />} text="Assign">
+          {assignable!.map((a) => (
+            <MenuItem key={a.id} text={a.label} label={a.detail} onClick={() => onAssign!(a.id)} />
+          ))}
+        </MenuItem>
+      )}
+      {canUnassign && (
+        <MenuItem icon={<Cross />} text="Unassign">
+          {assigned!.map((a) => (
+            <MenuItem key={a.id} text={a.label} label={a.detail} onClick={() => onUnassign!(a.id)} />
+          ))}
+        </MenuItem>
+      )}
+    </Menu>
+  );
+}

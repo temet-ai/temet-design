@@ -1,7 +1,7 @@
-import { useEffect, useId, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useState, type HTMLAttributes, type JSX, type ReactNode } from "react";
 import { Button, Tab } from "@blueprintjs/core";
-import { Cross } from "@blueprintjs/icons";
-import { Tabs, Tooltip } from "../blueprint-wrapped";
+import { Cross, More } from "@blueprintjs/icons";
+import { Popover, Tabs, Tooltip } from "../blueprint-wrapped";
 import { CheckList, type PlanCheck } from "./CheckList";
 import { CutPanel } from "./CutPanel";
 import { DecisionRow, type Decision, type DecisionRowProps, type OverturnChoice } from "./DecisionRow";
@@ -80,6 +80,10 @@ export interface IssuePaneProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
   onOverturn?: (decision: IssueDecision, row: HTMLElement, choice: OverturnChoice) => void;
   /** Closes the pane. With it the pane has a close button at the top right, and q closes it unless the focus is in a field. */
   onClose?: () => void;
+  /** The issue's actions menu, such as IssueActions, behind a button beside the close button. */
+  actions?: JSX.Element;
+  /** Marks the facts panel with CutPanel's `here` edge, as the item the person is in. Set it when the pane shows the issue the person opened, and on no other panel. */
+  here?: boolean;
   /** More panels under the tabs. */
   children?: ReactNode;
 }
@@ -111,7 +115,7 @@ const decisionCount = (ds: IssueDecision[]) => {
  * has a close button and closes on q. It goes in AppShell's `side`.
  */
 export function IssuePane({
-  issueKey, title, stage, round, facts, plan, pull, rounds, decisions, tab, defaultTab, onTabChange, onOverturn, onClose, className, children, ...rest
+  issueKey, title, stage, round, facts, plan, pull, rounds, decisions, tab, defaultTab, onTabChange, onOverturn, onClose, actions, here, className, children, ...rest
 }: IssuePaneProps) {
   const id = useId();
   const [own, setOwn] = useState(defaultTab);
@@ -195,14 +199,23 @@ export function IssuePane({
             <StageTag stage={stage} round={round} />
           </div>
         </div>
-        {onClose && (
-          <Tooltip content="Close (q)" compact placement="left">
-            <Button size="small" variant="minimal" icon={<Cross />} aria-label="Close" aria-keyshortcuts="q" onClick={onClose} />
-          </Tooltip>
+        {(actions || onClose) && (
+          <div className="tm-issue-head-buttons">
+            {actions && (
+              <Popover placement="bottom-end" content={actions}>
+                <Button size="small" variant="minimal" icon={<More />} aria-label="Actions" />
+              </Popover>
+            )}
+            {onClose && (
+              <Tooltip content="Close (q)" compact placement="left">
+                <Button size="small" variant="minimal" icon={<Cross />} aria-label="Close" aria-keyshortcuts="q" onClick={onClose} />
+              </Tooltip>
+            )}
+          </div>
         )}
       </div>
       {facts && (
-        <CutPanel padded>
+        <CutPanel padded here={here}>
           <PropertyList items={facts} />
         </CutPanel>
       )}

@@ -96,8 +96,13 @@ const SPECS: Spec[] = [
       ["CheckList", ["temet-checklist--failed-and-timed"]],
       ["ReviewRounds", ["temet-reviewrounds--default"]],
       ["Disclosure", ["temet-disclosure--closed", "temet-disclosure--open"]],
+      ["StageCounts", ["temet-stagecounts--default"]],
+      ["IssueCard", ["temet-issuecard--default", "temet-issuecard--selected", "temet-issuecard--quiet"]],
+      ["StageBoard", ["temet-stageboard--default"]],
     ] as [string, string[]][]
   ).map(([component, stories]): Spec => ({ component, stories, selector: "#storybook-root [class*='tm-']", states: ["rest", "hover"], variant: /^(tm-[\w-]+|intent-\w+|minimal)$/, root: "[class*='tm-']" })),
+  // RefineDialog renders in a portal, outside the story's root.
+  { component: "RefineDialog", stories: ["temet-refinedialog--default"], selector: ".tm-refine, .tm-refine [class*='tm-']", states: ["rest"], variant: /^(tm-[\w-]+)$/, root: "[class*='tm-']" },
 ];
 
 // In the page: mark the matched elements and their ancestors, and name each element's variant from

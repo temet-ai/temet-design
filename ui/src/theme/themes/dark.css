@@ -176,6 +176,11 @@
   --tm-needs-col-count: 96px;
   --tm-needs-col-cost: 168px;
   --tm-needs-col-deadline: 128px;
+  /* StageBoard: a column with issues at least this wide, an empty one its icon wide. */
+  --tm-board-col-min: 146px;
+  --tm-board-col-empty: 32px;
+  /* A dialog that edits a list of long lines, such as RefineDialog. */
+  --tm-dialog-wide: 720px;
   --tm-issue-col-title-min: 272px;
   --tm-issue-col-title-narrow: 180px;
   --tm-meter-inline-width: 140px;

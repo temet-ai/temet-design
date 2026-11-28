@@ -20,6 +20,23 @@ type Story = StoryObj<typeof meta>;
  */
 export const Radar: Story = {};
 
+/**
+ * The issues as a board: a column per stage, a lane per milestone, Backlog closed with its counts
+ * because no group takes it. Drag a card to another stage of its lane; open its menu for Open,
+ * Refine, Move to, Assign and Unassign. The pane lies over the right of the board, so the columns
+ * keep their width, and picking another card changes what the pane holds.
+ */
+export const Board: Story = { args: { view: "board", selected: "clacks#219" } };
+
+/** The board with the daemon running: agents on their cards. Drag an agent from the left column onto a card to assign it. */
+export const BoardAgentsRunning: Story = { args: { view: "board", daemon: "running", selected: "clacks#219" } };
+
+/** The board with the pane closed: the columns take the width. */
+export const BoardPaneClosed: Story = { args: { view: "board", selected: null } };
+
+/** Refine on clacks#219: its title and the checks of its plan, to edit, add and delete. Save keeps them; Save and send to refiner also hands the issue to a refiner. Escape, the close button or Cancel closes it. */
+export const Refine: Story = { args: { view: "board", daemon: "running", selected: "clacks#219", refine: "clacks#219" } };
+
 /** The daemon running: seven agents in the left column and the Agent column, two new issues being refined. An overturn here goes through. */
 export const AgentsRunning: Story = { args: { daemon: "running" } };
 

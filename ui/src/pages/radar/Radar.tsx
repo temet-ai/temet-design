@@ -1,15 +1,20 @@
 // temet-work's main screen for one project, composed from the design system's parts only. The
 // sample data in ./data.ts has the shape of temet-work's own view on 28 Nov: one project and no
 // areas, 53 open issues (43 in a milestone no group takes), 33 open decisions on 7 issues, long
-// plan checks, and either no agent running (the daemon stopped) or seven.
+// plan checks, and either no agent running (the daemon stopped) or seven. The issues show as a list
+// or as a stage board; on the board a card moves to another stage by drag, an agent is assigned by
+// dragging it from the left column onto a card, and the same actions are in each issue's menu.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GitBranch, GitRepo, Link } from "@blueprintjs/icons";
 import {
-  AppShell, Classes, GroupList, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, SegmentedControl, SideNav, StageCounts, StatusTag,
-  type GroupListAgent, type IssueDecision, type IssueSummary, type IssueTab, type NeedsYouIssue, type OverturnChoice, type PropertyItem, type StageName,
+  AppShell, Classes, GroupList, IssueActions, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, RefineDialog, SegmentedControl, SideNav,
+  StageBoard, StageCounts, StatusTag,
+  type BoardIssue, type BoardLane, type GroupListAgent, type IssueActionsAgent, type IssueDecision, type IssueSummary, type IssueTab, type NeedsYouIssue,
+  type OverturnChoice, type PropertyItem, type RefineCheck, type StageName,
 } from "@temet-ai/design";
 import { decisions as allDecisions, doneCount, endedAgents, group, issues as baseIssues, milestones, project, runningAgents, type Agent, type Decision, type Issue } from "./data";
 
+type View = "list" | "board";
 type GroupBy = "milestone" | "stage" | "group";
 /** Where an overturn stands: its confirm open, being sent, sent, or refused by the daemon. */
 type OverturnState = "open" | "sending" | "sent" | "failed";
@@ -18,7 +23,9 @@ type Overturn = { state: OverturnState; option?: string; reason?: string };
 export interface RadarProps {
   /** Whether temet-work's daemon answers. Stopped, as in the real view: no agent runs, and an overturn comes back not sent. Running: seven agents work, two new issues are being refined, and an overturn goes through. */
   daemon?: "stopped" | "running";
-  /** How the issues are grouped at first. */
+  /** The issues as a list grouped by `groupBy`, or as a board of stages by milestone. */
+  view?: View;
+  /** How the list groups the issues at first. */
   groupBy?: GroupBy;
   /** The issue open in the pane at first, or null for no pane. */
   selected?: string | null;
@@ -26,6 +33,8 @@ export interface RadarProps {
   tab?: IssueTab;
   /** An overturn already under way at first, on a decision of the selected issue: the decision's number, the option and reason typed, and where it stands. */
   overturn?: { decision: number; option?: string; reason?: string; state: OverturnState };
+  /** The key of an issue whose Refine dialog is open at first. */
+  refine?: string;
 }
 
 const costRank = { high: 0, medium: 1, low: 2 } as const;
@@ -79,50 +88,87 @@ const decisionRow = (d: Decision, o: Overturn | undefined): IssueDecision => ({
   overturnReason: o?.state === "sent" ? o.reason : undefined,
 });
 
-function Nav({ running, issues, open }: { running: boolean; issues: Issue[]; open: number }) {
-  const agents: GroupListAgent[] = running
-    ? runningAgents.map((a) => ({
-        id: a.id,
-        role: a.id,
-        where: a.issue,
-        detail: [a.doing, `${a.machine} · ${a.model}`, `started ${a.started}`].filter(Boolean).join(" · "),
-        status: agentStatus[a.state],
-      }))
-    : [];
+/** The work the person can change on this screen: stages, agents on issues, titles and plans. */
+type Actions = {
+  move: (key: string, stage: StageName) => void;
+  assign: (agent: string, key: string) => void;
+  unassign: (agent: string) => void;
+  refine: (key: string) => void;
+  open: (key: string) => void;
+};
+
+/** An issue's actions menu, the same on a card, behind the pane's actions button and in the list's pane. */
+function actionsMenu(i: Issue, agents: Agent[], a: Actions, withOpen: boolean) {
+  const label = (x: Agent): IssueActionsAgent => ({ id: x.id, label: x.id, detail: x.issue ?? "free" });
+  return (
+    <IssueActions
+      stage={i.stage}
+      onOpen={withOpen ? () => a.open(i.key) : undefined}
+      onRefine={() => a.refine(i.key)}
+      onMove={(s) => a.move(i.key, s)}
+      assignable={agents.filter((x) => x.issue !== i.key).map(label)}
+      onAssign={(id) => a.assign(id, i.key)}
+      assigned={agents.filter((x) => x.issue === i.key).map(label)}
+      onUnassign={a.unassign}
+    />
+  );
+}
+
+function Nav({ agents, issues, open }: { agents: Agent[]; issues: Issue[]; open: number }) {
+  const rows: GroupListAgent[] = agents.map((a) => ({
+    id: a.id,
+    role: a.id,
+    where: a.issue ?? "free",
+    detail: [a.doing, `${a.machine} · ${a.model}`, `started ${a.started}`].filter(Boolean).join(" · "),
+    status: a.issue ? agentStatus[a.state] : "idle",
+  }));
   const counts: Partial<Record<StageName, number>> = { done: doneCount };
   for (const i of issues) counts[i.stage] = (counts[i.stage] ?? 0) + 1;
   return (
     <SideNav projects={[{ id: project.id, name: project.name, icon: <GitRepo />, waiting: open }]} selected={project.id}>
       <StageCounts counts={counts} />
       <GroupList
-        groups={[
-          {
-            id: group.id,
-            name: group.name,
-            note: group.milestones.join(", "),
-            agents,
-            empty: `No agents running · ${endedAgents} ended`,
-          },
-        ]}
+        draggableAgents
+        groups={[{ id: group.id, name: group.name, note: group.milestones.join(", "), agents: rows, empty: `No agents running · ${endedAgents} ended` }]}
       />
     </SideNav>
   );
 }
 
 function Middle({
-  issues, agents, groupBy, onGroupBy, needs, selected, onSelect, onNeed,
+  issues, agents, view, onView, groupBy, onGroupBy, needs, decisionsOn, selected, actions,
 }: {
   issues: Issue[];
   agents: Agent[];
+  view: View;
+  onView: (v: View) => void;
   groupBy: GroupBy;
   onGroupBy: (by: GroupBy) => void;
   needs: NeedsYouIssue[];
+  decisionsOn: (key: string) => number;
   selected: string | null;
-  onSelect: (key: string) => void;
-  onNeed: (key: string) => void;
+  actions: Actions;
 }) {
-  const showAgent = agents.length ? undefined : false;
+  const showAgent = agents.some((a) => a.issue) ? undefined : false;
   const open = milestones.filter((m) => issues.some((i) => i.milestone === m.id));
+  const lanes: BoardLane[] = open.map((m) => ({
+    id: m.id,
+    title: m.id,
+    note: scopeNote(m.id, issues),
+    // A milestone no group takes starts closed: its counts show, its cards wait behind plus.
+    defaultOpen: group.milestones.includes(m.id),
+    issues: issues
+      .filter((i) => i.milestone === m.id)
+      .map((i) => ({
+        key: i.key,
+        title: i.title,
+        stage: i.stage,
+        updated: i.updated,
+        decisions: decisionsOn(i.key),
+        agents: agents.filter((a) => a.issue === i.key).map((a) => ({ id: a.id, label: a.id, status: agentStatus[a.state] })),
+      })),
+  }));
+  const byKey = (b: BoardIssue) => issues.find((i) => i.key === b.key)!;
   return (
     <>
       <PageHeader
@@ -131,31 +177,60 @@ function Middle({
           { icon: <Link />, label: "Issues", value: project.tracker },
           { icon: <GitBranch />, label: "Code", value: project.codeHost },
         ]}
-        actionsLabel="Group by"
+        actionsLabel="View"
         actions={
-          <SegmentedControl
-            size="small"
-            intent="primary"
-            value={groupBy}
-            onValueChange={(v) => onGroupBy(v as GroupBy)}
-            options={[
-              { label: "Milestone", value: "milestone" },
-              { label: "Stage", value: "stage" },
-              { label: "Group", value: "group" },
-            ]}
-          />
+          <>
+            <SegmentedControl
+              size="small"
+              intent="primary"
+              value={view}
+              onValueChange={(v) => onView(v as View)}
+              options={[
+                { label: "Board", value: "board" },
+                { label: "List", value: "list" },
+              ]}
+            />
+            {view === "list" && (
+              <>
+                <span className={Classes.TEXT_MUTED} id="radar-group-by">
+                  Group by
+                </span>
+                <SegmentedControl
+                  aria-labelledby="radar-group-by"
+                  size="small"
+                  intent="primary"
+                  value={groupBy}
+                  onValueChange={(v) => onGroupBy(v as GroupBy)}
+                  options={[
+                    { label: "Milestone", value: "milestone" },
+                    { label: "Stage", value: "stage" },
+                    { label: "Group", value: "group" },
+                  ]}
+                />
+              </>
+            )}
+          </>
         }
       />
-      <NeedsYou buildUp issues={needs} selected={selected ?? undefined} onSelect={onNeed} />
-      {groupBy === "milestone" ? (
+      <NeedsYou buildUp issues={needs} selected={selected ?? undefined} onSelect={(key) => actions.open(key)} />
+      {view === "board" ? (
+        <StageBoard
+          lanes={lanes}
+          selected={selected ?? undefined}
+          onOpen={actions.open}
+          onMove={actions.move}
+          onAssign={actions.assign}
+          menu={(b) => actionsMenu(byKey(b), agents, actions, true)}
+        />
+      ) : groupBy === "milestone" ? (
         open.map((m) => (
           <MilestonePanel key={m.id} buildUp name={m.id} done={m.done} total={m.total} note={scopeNote(m.id, issues)}>
-            <IssueTable issues={issues.filter((i) => i.milestone === m.id).map((i) => summary(i, agents))} selected={selected ?? undefined} onSelect={onSelect} showAgent={showAgent} />
+            <IssueTable issues={issues.filter((i) => i.milestone === m.id).map((i) => summary(i, agents))} selected={selected ?? undefined} onSelect={actions.open} showAgent={showAgent} />
           </MilestonePanel>
         ))
       ) : (
         <MilestonePanel key={groupBy} buildUp name="All issues" summary={`${issues.length} open in ${open.map((m) => m.id).join(", ")}`}>
-          <IssueTable issues={issues.map((i) => summary(i, agents))} groupBy={groupBy} showMilestone selected={selected ?? undefined} onSelect={onSelect} showAgent={showAgent} />
+          <IssueTable issues={issues.map((i) => summary(i, agents))} groupBy={groupBy} showMilestone selected={selected ?? undefined} onSelect={actions.open} showAgent={showAgent} />
         </MilestonePanel>
       )}
     </>
@@ -163,7 +238,7 @@ function Middle({
 }
 
 function Side({
-  issues, selected, agents, decisions, overturns, tab, onTab, onOverturn, onClose, onSelect,
+  issues, selected, agents, decisions, overturns, tab, onTab, onOverturn, onClose, actions,
 }: {
   issues: Issue[];
   selected: string;
@@ -174,11 +249,12 @@ function Side({
   onTab: (tab: IssueTab) => void;
   onOverturn: (d: Decision, choice: OverturnChoice) => void;
   onClose: () => void;
-  onSelect: (key: string) => void;
+  actions: Actions;
 }) {
   const region = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(selected);
   const first = useRef(true);
+  // Picking another issue changes what the open pane holds; the pane itself stays where it is.
   useLayoutEffect(() => {
     if (first.current) {
       first.current = false;
@@ -206,7 +282,7 @@ function Side({
           {
             label: "Waits for",
             value: i.dependsOn.map((k) => (
-              <a key={k} className={Classes.MONOSPACE_TEXT} href={`#${k}`} onClick={(e) => (e.preventDefault(), onSelect(k))}>
+              <a key={k} className={Classes.MONOSPACE_TEXT} href={`#${k}`} onClick={(e) => (e.preventDefault(), actions.open(k))}>
                 {k}
               </a>
             )),
@@ -231,11 +307,13 @@ function Side({
     <div ref={region}>
       <IssuePane
         key={i.key}
+        here
         issueKey={i.key}
         title={i.title}
         stage={i.stage}
         round={i.round}
         facts={facts}
+        actions={actionsMenu(i, agents, actions, false)}
         plan={i.checks.length ? { checks: i.checks } : undefined}
         rounds={i.reviews.length ? i.reviews : undefined}
         decisions={own.length ? own.map((d) => decisionRow(d, overturns[d.id])) : undefined}
@@ -248,17 +326,22 @@ function Side({
   );
 }
 
-/** temet-work's screen for one project: the project, its stages and its agents on the left, Needs you and the issues in the middle, the selected issue on the right. */
-export function Radar({ daemon = "stopped", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn }: RadarProps) {
+/** temet-work's screen for one project: the project, its stages and its agents on the left, Needs you and the issues as a board or a list in the middle, the selected issue on the right. */
+export function Radar({
+  daemon = "stopped", view: firstView = "list", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn, refine: firstRefine,
+}: RadarProps) {
   const running = daemon === "running";
-  const issues = issuesFor(running);
-  const agents = running ? runningAgents : [];
+  const [issues, setIssues] = useState(() => issuesFor(running));
+  const [agents, setAgents] = useState<Agent[]>(() => (running ? runningAgents : []));
+  const [view, setView] = useState<View>(firstView);
   const [groupBy, setGroupBy] = useState<GroupBy>(firstGroupBy);
   const [selected, setSelected] = useState<string | null>(firstSelected);
   const [tab, setTab] = useState<IssueTab | undefined>(firstTab ?? (allDecisions.some((d) => d.issue === firstSelected) ? "decisions" : "plan"));
   const [overturns, setOverturns] = useState<Record<number, Overturn>>(overturn ? { [overturn.decision]: overturn } : {});
+  const [refining, setRefining] = useState<string | null>(firstRefine ?? null);
 
   const open = allDecisions.filter((d) => overturns[d.id]?.state !== "sent");
+  const decisionsOn = (key: string) => open.filter((d) => d.issue === key).length;
   // One Needs-you row per issue with open decisions: the costliest first, then the most decisions.
   const needs: NeedsYouIssue[] = [...new Set(open.map((d) => d.issue))]
     .map((key) => {
@@ -267,50 +350,82 @@ export function Radar({ daemon = "stopped", groupBy: firstGroupBy = "milestone",
     })
     .sort((a, b) => costRank[a.costs[0]] - costRank[b.costs[0]] || b.costs.filter((c) => c === b.costs[0]).length - a.costs.filter((c) => c === a.costs[0]).length || b.costs.length - a.costs.length);
 
-  const select = (key: string, nextTab?: IssueTab) => {
-    setSelected(key);
-    setTab(nextTab ?? (open.some((d) => d.issue === key) ? "decisions" : "plan"));
-  };
-
   const send = (d: Decision, choice: OverturnChoice) => {
     setOverturns((m) => ({ ...m, [d.id]: { state: "sending", ...choice } }));
     // The app sends `temet-work overturn DECISION OPTION REASON` over the daemon's socket.
     window.setTimeout(() => setOverturns((m) => ({ ...m, [d.id]: { state: running ? "sent" : "failed", ...choice } })), 1200);
   };
 
+  const update = (key: string, change: Partial<Issue>) => setIssues((list) => list.map((i) => (i.key === key ? { ...i, ...change, updated: "just now" } : i)));
+  const actions: Actions = {
+    open: (key) => {
+      setSelected(key);
+      setTab(open.some((d) => d.issue === key) ? "decisions" : "plan");
+    },
+    move: (key, stage) => update(key, { stage }),
+    assign: (agent, key) => setAgents((list) => list.map((a) => (a.id === agent ? { ...a, issue: key, state: "working" } : a))),
+    unassign: (agent) => setAgents((list) => list.map((a) => (a.id === agent ? { ...a, issue: undefined as unknown as string, state: "idle" } : a))),
+    refine: setRefining,
+  };
+  const saveRefine = (key: string, title: string, checks: RefineCheck[], sendOn: boolean) => {
+    const before = issues.find((i) => i.key === key)!;
+    update(key, { title, checks: checks.map((c, n) => ({ ...c, status: before.checks[n]?.doneWhen === c.doneWhen ? before.checks[n].status : undefined })), ...(sendOn ? { stage: "refining" as StageName, group: before.group ?? group.id } : {}) });
+    // Sent to a refiner: a free one takes it when there is one.
+    const free = sendOn && agents.find((a) => a.role === "refiner" && !a.issue);
+    if (free) actions.assign(free.id, key);
+    setRefining(null);
+  };
+
   const issue = selected ? issues.find((i) => i.key === selected) : undefined;
+  const refineIssue = refining ? issues.find((i) => i.key === refining) : undefined;
   return (
-    <AppShell
-      navLabel="Project, stages and agents"
-      nav={<Nav running={running} issues={issues} open={open.length} />}
-      sideLabel={issue ? `Issue ${issue.key}` : undefined}
-      side={
-        issue && (
-          <Side
-            issues={issues}
-            selected={issue.key}
-            agents={agents}
-            decisions={allDecisions}
-            overturns={overturns}
-            tab={tab}
-            onTab={setTab}
-            onOverturn={send}
-            onClose={() => setSelected(null)}
-            onSelect={(key) => select(key)}
-          />
-        )
-      }
-    >
-      <Middle
-        issues={issues}
-        agents={agents}
-        groupBy={groupBy}
-        onGroupBy={setGroupBy}
-        needs={needs}
-        selected={selected}
-        onSelect={(key) => select(key)}
-        onNeed={(key) => select(key, "decisions")}
-      />
-    </AppShell>
+    <>
+      <AppShell
+        navLabel="Project, stages and agents"
+        nav={<Nav agents={agents} issues={issues} open={open.length} />}
+        sideLabel={issue ? `Issue ${issue.key}` : undefined}
+        // On the board the pane lies over the right of it, so the columns keep their width.
+        sideOver={view === "board"}
+        side={
+          issue && (
+            <Side
+              issues={issues}
+              selected={issue.key}
+              agents={agents}
+              decisions={allDecisions}
+              overturns={overturns}
+              tab={tab}
+              onTab={setTab}
+              onOverturn={send}
+              onClose={() => setSelected(null)}
+              actions={actions}
+            />
+          )
+        }
+      >
+        <Middle
+          issues={issues}
+          agents={agents}
+          view={view}
+          onView={setView}
+          groupBy={groupBy}
+          onGroupBy={setGroupBy}
+          needs={needs}
+          decisionsOn={decisionsOn}
+          selected={selected}
+          actions={actions}
+        />
+      </AppShell>
+      {refineIssue && (
+        <RefineDialog
+          isOpen
+          issueKey={refineIssue.key}
+          title={refineIssue.title}
+          checks={refineIssue.checks.map((c) => ({ doneWhen: c.doneWhen, provenBy: c.provenBy }))}
+          onClose={() => setRefining(null)}
+          onSave={(title, checks, sendOn) => saveRefine(refineIssue.key, title, checks, sendOn)}
+        />
+      )}
+    </>
   );
 }
