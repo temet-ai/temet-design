@@ -89,7 +89,7 @@ const SPECS: Spec[] = [
       ["GroupList", ["temet-grouplist--default"]],
       ["MeterList", ["temet-meterlist--machines"]],
       ["NeedsYou", ["temet-needsyou--default"]],
-      ["DecisionRow", ["temet-decisionrow--medium-cost", "temet-decisionrow--overturned"]],
+      ["DecisionRow", ["temet-decisionrow--medium-cost", "temet-decisionrow--overturned", "temet-decisionrow--overturning", "temet-decisionrow--overturn-ready"]],
       ["MilestonePanel", ["temet-milestonepanel--default", "temet-milestonepanel--empty"]],
       ["IssueTable", ["temet-issuetable--default", "temet-issuetable--selecting", "temet-issuetable--empty"]],
       ["IssuePane", ["temet-issuepane--plan"]],
