@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import { Fragment, type HTMLAttributes } from "react";
 import { ListRow } from "./ListRow";
 import type { StatusName } from "./status";
 import { StatusTag } from "./StatusTag";
@@ -22,7 +22,8 @@ export interface CheckListProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
 
 /**
  * The checks of an issue's plan: for each, what done means, what proves it and its status. With no
- * checks it says "No checks yet".
+ * checks it says "No checks yet". A command wraps between words, never at a hyphen; only a word
+ * wider than the list breaks inside.
  */
 export function CheckList({ checks, ...rest }: CheckListProps) {
   return (
@@ -36,7 +37,15 @@ export function CheckList({ checks, ...rest }: CheckListProps) {
           title={c.doneWhen}
           meta={
             <span>
-              Proven by <span className="tm-mono">{c.provenBy}</span>
+              Proven by{" "}
+              <span className="tm-mono">
+                {c.provenBy.split(" ").map((word, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && " "}
+                    <span className="tm-check-word">{word}</span>
+                  </Fragment>
+                ))}
+              </span>
             </span>
           }
           end={<StatusTag status={c.status}>{c.statusText}</StatusTag>}

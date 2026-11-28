@@ -1,11 +1,23 @@
+import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Search } from "@blueprintjs/icons";
 import { AppShell, CutPanel, Heading, InputGroup, ListRow, Meter, PropertyList, StageTag, StatusTag } from "@temet-ai/design";
 
+// AppShell fills the window. On the docs page each example is cut to one height and takes the
+// column's width, with a margin that keeps the frame's edge in view.
+function ShellFrame({ children }: { children: ReactNode }) {
+  return (
+    <div style={{ boxSizing: "border-box", width: "100vw", maxWidth: "100%", padding: "var(--tm-space-5)" }}>
+      <div style={{ height: "var(--tm-col-right-narrow)", overflow: "hidden" }}>{children}</div>
+    </div>
+  );
+}
+
 const meta = {
   title: "temet/AppShell",
   component: AppShell,
-  parameters: { layout: "fullscreen" },
+  parameters: { layout: "fullscreen", docs: { source: { excludeDecorators: true } } },
+  decorators: [(Story, context) => (context.viewMode === "docs" ? <ShellFrame><Story /></ShellFrame> : <Story />)],
   args: { nav: null },
 } satisfies Meta<typeof AppShell>;
 export default meta;

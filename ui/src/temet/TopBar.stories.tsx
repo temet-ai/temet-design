@@ -4,7 +4,7 @@ import { Help, User } from "@blueprintjs/icons";
 import { AppShell, Button, TopBar } from "@temet-ai/design";
 
 // AppShell fills the window. On the docs page the example is cut off at the bottom of the shell's
-// bar, so the props table follows the bar.
+// bar, so the props table follows the bar, with a margin that keeps the frame's edge in view.
 function BarFrame({ children }: { children: ReactNode }) {
   const frame = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -20,8 +20,10 @@ function BarFrame({ children }: { children: ReactNode }) {
   }, []);
   return (
     // The docs frame is as wide as its story: asking for the window's width fills the column.
-    <div ref={frame} style={{ overflow: "hidden", width: "100vw", maxWidth: "100%" }}>
-      {children}
+    <div style={{ boxSizing: "border-box", width: "100vw", maxWidth: "100%", padding: "var(--tm-space-5)" }}>
+      <div ref={frame} style={{ overflow: "hidden" }}>
+        {children}
+      </div>
     </div>
   );
 }
