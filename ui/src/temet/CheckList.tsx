@@ -43,7 +43,6 @@ function CheckRow({ check }: { check: PlanCheck }) {
   return (
     <ListRow
       data-row
-      strong
       title={
         <div ref={body}>
           <div className={clamp}>{check.doneWhen}</div>
@@ -100,7 +99,7 @@ export function CheckList({ checks, className, ...rest }: CheckListProps) {
   return (
     <div {...rest} className={["tm-checks", className].filter(Boolean).join(" ")}>
       {checks.length > 0 && (
-        <div className="tm-checks-count">
+        <div className="tm-pane-count">
           {checks.length === 1 ? "1 check" : `${checks.length} checks`}: {[...counts].map(([word, n]) => `${n} ${word}`).join(", ")}
         </div>
       )}

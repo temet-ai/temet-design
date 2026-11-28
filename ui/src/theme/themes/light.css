@@ -167,7 +167,7 @@
   --tm-issue-col-milestone: 88px;
   /* NeedsYou's columns after the title: the count of decisions, the costly ones, the deadline. */
   --tm-needs-col-count: 96px;
-  --tm-needs-col-cost: 148px;
+  --tm-needs-col-cost: 168px;
   --tm-needs-col-deadline: 128px;
   --tm-issue-col-title-min: 272px;
   --tm-issue-col-title-narrow: 180px;

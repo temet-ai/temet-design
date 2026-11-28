@@ -57,6 +57,14 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
 }
 
+/* A danger tag on the dark ground, such as Failed, is outlined the same way: a red wash over the
+   dark ground turns brown under deuteranopia. Beats `.bp6-dark .bp6-tag.bp6-minimal.bp6-intent-danger`
+   { background-color: color-mix(in srgb, var(--bp-intent-danger-rest) 20%, transparent) }. */
+.bp6-dark .bp6-tag.bp6-minimal.bp6-intent-danger {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
+}
+
 /* The same for a warning callout. Beats `.bp6-dark .bp6-callout.bp6-intent-warning:not(.bp6-minimal)`
    and, in the light theme, `.bp6-callout.bp6-intent-warning:not(.bp6-minimal)`
    { background-color: color-mix(in srgb, var(--bp-intent-warning-rest) 10 to 20%, transparent) }.
@@ -181,10 +189,11 @@
 
 /* ===== Section titles ===== */
 
-/* temet's Section can render its title at any heading level; it keeps the h6 size at each.
+/* temet's Section can render its title at any heading level; it takes the section heading size at
+   each, the size of Heading's section titles such as Needs you.
    Beats `h2.bp6-heading` to `h5.bp6-heading` { font-size and line-height of that level }. */
 .bp6-section-header .tm-section-title {
-  font-size: var(--bp-typography-size-body-medium);
+  font-size: var(--tm-text-section);
   line-height: var(--bp-typography-line-height-default);
 }
 

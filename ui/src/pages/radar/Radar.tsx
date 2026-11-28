@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GitBranch, GitRepo, Link } from "@blueprintjs/icons";
 import {
-  AppShell, Button, GroupList, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, SegmentedControl, SideNav, StageCounts, StatusTag,
+  AppShell, Classes, GroupList, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, SegmentedControl, SideNav, StageCounts, StatusTag,
   type GroupListAgent, type IssueDecision, type IssueSummary, type IssueTab, type NeedsYouIssue, type OverturnChoice, type PropertyItem, type StageName,
 } from "@temet-ai/design";
 import { decisions as allDecisions, doneCount, endedAgents, group, issues as baseIssues, milestones, project, runningAgents, type Agent, type Decision, type Issue } from "./data";
@@ -40,6 +40,13 @@ function issuesFor(running: boolean): Issue[] {
   const refining = new Set(runningAgents.filter((a) => a.role === "refiner").map((a) => a.issue));
   return baseIssues.map((i) => (refining.has(i.key) ? { ...i, stage: "refining" as StageName, group: group.id, updated: "just now" } : i));
 }
+
+/** For a milestone no group takes: say so, and how many of its issues a group still holds, out of scope. */
+const scopeNote = (milestone: string, issues: Issue[]) => {
+  if (group.milestones.includes(milestone)) return undefined;
+  const held = issues.filter((i) => i.milestone === milestone && i.group != null).length;
+  return held ? `no group takes it · ${held} held by ${group.name}, out of scope` : "no group takes it";
+};
 
 const summary = (i: Issue, agents: Agent[]): IssueSummary => {
   const on = agents.filter((a) => a.issue === i.key);
@@ -77,7 +84,7 @@ function Nav({ running, issues, open }: { running: boolean; issues: Issue[]; ope
     ? runningAgents.map((a) => ({
         id: a.id,
         role: a.id,
-        where: `${a.issue} · ${a.model}`,
+        where: a.issue,
         detail: [a.doing, `${a.machine} · ${a.model}`, `started ${a.started}`].filter(Boolean).join(" · "),
         status: agentStatus[a.state],
       }))
@@ -142,7 +149,7 @@ function Middle({
       <NeedsYou buildUp issues={needs} selected={selected ?? undefined} onSelect={onNeed} />
       {groupBy === "milestone" ? (
         open.map((m) => (
-          <MilestonePanel key={m.id} buildUp name={m.id} done={m.done} total={m.total} note={group.milestones.includes(m.id) ? undefined : "no group takes it"}>
+          <MilestonePanel key={m.id} buildUp name={m.id} done={m.done} total={m.total} note={scopeNote(m.id, issues)}>
             <IssueTable issues={issues.filter((i) => i.milestone === m.id).map((i) => summary(i, agents))} selected={selected ?? undefined} onSelect={onSelect} showAgent={showAgent} />
           </MilestonePanel>
         ))
@@ -195,12 +202,29 @@ function Side({
     { label: "Milestone", value: outOfScope ? `${i.milestone} · out of scope for ${i.group}` : i.milestone },
     { label: "Group", value: i.group ?? "None yet" },
     ...(i.dependsOn.length
-      ? [{ label: "Waits for", value: i.dependsOn.map((k) => <Button key={k} size="small" variant="minimal" text={k} onClick={() => onSelect(k)} />) }]
+      ? [
+          {
+            label: "Waits for",
+            value: i.dependsOn.map((k) => (
+              <a key={k} className={Classes.MONOSPACE_TEXT} href={`#${k}`} onClick={(e) => (e.preventDefault(), onSelect(k))}>
+                {k}
+              </a>
+            )),
+          },
+        ]
       : []),
     ...(i.pull
       ? [{ label: "Pull request", value: [`#${i.pull.number}`, <StatusTag key="checks" status={i.checksOk ? "passed" : "failed"}>{i.checksOk ? "Checks passed" : "Checks failed"}</StatusTag>] }]
       : []),
     { label: "Agents", value: on.length ? on.map((a) => a.id).join(", ") : "None running" },
+    {
+      label: "Tracker",
+      value: (
+        <a href={`${project.issuesUrl}/${i.key.split("#")[1]}`} target="_blank" rel="noreferrer">
+          {project.tracker.replace(/^GitHub /, "")}#{i.key.split("#")[1]}
+        </a>
+      ),
+    },
     { label: "Updated", value: i.updated },
   ];
   return (

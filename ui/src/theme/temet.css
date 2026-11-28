@@ -264,6 +264,23 @@
   background: var(--tm-surface-panel);
   border-left: var(--bp-surface-border-width) solid var(--tm-edge);
 }
+/* Below 1100 px the pane lies over the right of the main column instead of taking a column of its
+   own, so the main column keeps the width its tables need. */
+@media (max-width: 1099px) {
+  .tm-shell.tm-shell-side {
+    grid-template-columns: var(--tm-col-left) minmax(0, 1fr);
+  }
+  .tm-shell-side > .tm-shell-main,
+  .tm-shell-side > .tm-shell-pane {
+    grid-column: 2;
+    grid-row: -2 / -1;
+  }
+  .tm-shell-side > .tm-shell-pane {
+    justify-self: end;
+    width: min(var(--tm-col-right), 100%);
+    z-index: 2;
+  }
+}
 
 /* ===== NeedsYou and DecisionRow ===== */
 .tm-needs-head {
@@ -311,9 +328,19 @@
   margin-top: var(--tm-space-4);
 }
 
+/* The action keeps the right end when there is no deadline beside it. */
+.tm-decision-act > :last-child {
+  margin-left: auto;
+}
+
 /* The confirm under a decision: the other options, the reason, then Cancel and Overturn. */
 .tm-overturn {
   margin-top: var(--tm-space-4);
+}
+/* The option and reason in the same label column as Took and Why above them. */
+.tm-overturn-fields {
+  align-items: baseline;
+  margin-bottom: var(--tm-space-4);
 }
 /* Why the last send failed, above the buttons. */
 .tm-overturn-error {
@@ -326,7 +353,8 @@
 }
 
 /* ===== CheckList ===== */
-.tm-checks-count {
+/* The count line over a pane's list of checks or decisions. */
+.tm-pane-count {
   padding-bottom: var(--tm-space-3);
   font-size: var(--tm-text-small);
   color: var(--bp-typography-color-muted);
@@ -430,12 +458,19 @@ div.tm-issue-quiet {
   flex-direction: column;
   gap: var(--tm-space-5);
 }
-/* The title and its key line at the left, the close button at the right. */
+/* The title and its key line at the left, the close button at the right. It stays at the top
+   while the pane scrolls, so the close button is always in view. */
 .tm-issue-head {
+  position: sticky;
+  top: calc(0px - var(--tm-space-5));
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--tm-space-4);
+  margin-top: calc(0px - var(--tm-space-5));
+  padding: var(--tm-space-5) 0 var(--tm-space-3);
+  background: var(--tm-surface-panel);
 }
 .tm-issue-facts-line {
   display: flex;

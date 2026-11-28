@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
-import { Button, Callout, FormGroup, Radio, RadioGroup, TextArea } from "@blueprintjs/core";
+import { Button, Callout, Radio, RadioGroup, TextArea } from "@blueprintjs/core";
 import { InfoSign, WarningSign } from "@blueprintjs/icons";
 import { grow } from "../motion/motion";
 import { AttentionButton } from "./Attention";
@@ -38,7 +38,7 @@ export interface Decision {
   issue?: string;
   /** When it was decided, such as 10:41. */
   at?: string;
-  /** How costly it is to undo, shown as a tag with an icon and words. */
+  /** How costly it is to undo, shown as a neutral tag with an icon and words ("Medium undo cost"). */
   cost?: UndoCost;
   /** The options that were weighed. */
   weighed?: string[];
@@ -73,8 +73,9 @@ export interface DecisionRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "
  * One decision an agent made, with the deadline for overturning it and the Overturn button. With
  * only the decision, it is a short row with the button at the right. With `question`, `weighed` or
  * `why` it lists them, and the deadline and button sit under the list, as in an issue's pane.
- * Overturn opens a confirm in the row: the other options as radios (the only one already chosen
- * when there is one), a reason, then Cancel and Overturn side by side. Overturn stays disabled
+ * Overturn opens a confirm in the row, its labels in the same column as Took and Why: the other
+ * options as radios (the only one, as text, when there is one), a reason, then Cancel and Overturn
+ * side by side, Overturn in the attention colour. Overturn stays disabled
  * until both are given; Escape or Cancel closes the confirm. While the app sends it, set `pending`;
  * if the send fails, set `error` and the confirm keeps what was typed.
  */
@@ -97,11 +98,17 @@ export function DecisionRow({
     if (open && clicked.current === "open" && form.current) {
       form.current.style.height = "0px";
       grow(form.current, true);
-      form.current.querySelector("input")?.focus({ preventScroll: true });
+      // With one other option it is already chosen, so the reason is next.
+      form.current.querySelector<HTMLElement>(options?.length === 1 ? "textarea" : "input")?.focus({ preventScroll: true });
     }
     if (!open && clicked.current === "cancel") trigger.current?.querySelector("button")?.focus();
     clicked.current = null;
   }, [open]);
+
+  // A send the daemon did not take hands the focus back to Overturn, which sends again.
+  useEffect(() => {
+    if (error != null) form.current?.querySelector<HTMLElement>(".tm-overturn-actions button:last-child")?.focus({ preventScroll: true });
+  }, [error]);
 
   const cancel = () => {
     const close = () => {
@@ -120,8 +127,9 @@ export function DecisionRow({
     <span className="tm-decision-done">{overturned}</span>
   ) : can && !open ? (
     <span ref={trigger}>
-      <AttentionButton
+      <Button
         size="small"
+        variant="outlined"
         text="Overturn"
         aria-label={`${name}: ${took}`}
         onClick={() => {
@@ -141,30 +149,47 @@ export function DecisionRow({
         if (e.key === "Escape" && !pending) cancel();
       }}
     >
-      <RadioGroup
-        label="Switch to"
-        disabled={pending}
-        selectedValue={option ?? ""}
-        onChange={(e) => {
-          const next = e.currentTarget.value;
-          setDraft((d) => ({ ...d, option: next }));
-        }}
-      >
-        {options?.map((o) => <Radio key={o.id} value={o.id} label={o.label} />)}
-      </RadioGroup>
-      <FormGroup label="Reason" labelFor={reasonId}>
-        <TextArea
-          id={reasonId}
-          fill
-          autoResize
-          disabled={pending}
-          value={draft?.reason ?? ""}
-          onChange={(e) => {
-            const next = e.currentTarget.value;
-            setDraft((d) => ({ ...d, reason: next }));
-          }}
-        />
-      </FormGroup>
+      <PropertyList
+        className="tm-overturn-fields"
+        items={[
+          {
+            label: "Switch to",
+            value:
+              options?.length === 1 ? (
+                options[0].label
+              ) : (
+                <div role="group" aria-label="Switch to">
+                  <RadioGroup
+                    disabled={pending}
+                    selectedValue={option ?? ""}
+                    onChange={(e) => {
+                      const next = e.currentTarget.value;
+                      setDraft((d) => ({ ...d, option: next }));
+                    }}
+                  >
+                    {options?.map((o) => <Radio key={o.id} value={o.id} label={o.label} />)}
+                  </RadioGroup>
+                </div>
+              ),
+          },
+          {
+            label: <label htmlFor={reasonId}>Reason</label>,
+            value: (
+              <TextArea
+                id={reasonId}
+                fill
+                autoResize
+                disabled={pending}
+                value={draft?.reason ?? ""}
+                onChange={(e) => {
+                  const next = e.currentTarget.value;
+                  setDraft((d) => ({ ...d, reason: next }));
+                }}
+              />
+            ),
+          },
+        ]}
+      />
       {error != null && (
         <Callout className="tm-overturn-error" intent="danger" compact title="Not sent">
           {error}
@@ -199,8 +224,8 @@ export function DecisionRow({
           {issue && <span className="tm-decision-issue">{issue}</span>}
           <span>{at ? `${by} · ${at}` : by}</span>
           {cost && (
-            <Tag minimal intent={cost === "low" ? "none" : "warning"} icon={cost === "low" ? <InfoSign /> : <WarningSign />}>
-              {cost} to undo
+            <Tag minimal icon={cost === "low" ? <InfoSign /> : <WarningSign />}>
+              {cost.charAt(0).toUpperCase() + cost.slice(1)} undo cost
             </Tag>
           )}
           {!detailed && deadline}

@@ -113,8 +113,8 @@ export function NeedsYou({ issues, selected, onSelect, limit = 5, note, headingL
               {anyCostly && (
                 <td>
                   {costly[n] && (
-                    <Tag minimal intent="warning" icon={<WarningSign />}>
-                      {costly[n].n} {costly[n].level} to undo
+                    <Tag minimal icon={<WarningSign />}>
+                      {costly[n].level.charAt(0).toUpperCase() + costly[n].level.slice(1)} undo cost: {costly[n].n}
                     </Tag>
                   )}
                 </td>

@@ -62,6 +62,7 @@ export const project = {
   id: "clacks",
   name: "clacks",
   tracker: "GitHub grand-trunk/clacks",
+  issuesUrl: "https://github.com/grand-trunk/clacks/issues",
   codeHost: "github.com/grand-trunk/clacks",
   area: null as string | null,
 };
