@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Notifications } from "@blueprintjs/icons";
 import { AttentionText } from "./Attention";
 import { CutPanel, type CutPanelProps } from "./CutPanel";
-import { DecisionRow, type Decision } from "./DecisionRow";
+import { DecisionRow, type Decision, type OverturnChoice } from "./DecisionRow";
 import { Heading } from "./Heading";
 
 /** A decision in the list, with an id to tell it apart. */
@@ -18,8 +18,8 @@ export interface NeedsYouProps extends Omit<CutPanelProps, "attention" | "padded
   note?: ReactNode;
   /** The heading's level, to fit the page's outline. Defaults to 2. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
-  /** Called by a row's Overturn button with the decision and the row's element. */
-  onOverturn?: (decision: NeedsYouDecision, row: HTMLElement) => void;
+  /** Called when a row's overturn is confirmed, with the decision, the row's element and the chosen option and reason. */
+  onOverturn?: (decision: NeedsYouDecision, row: HTMLElement, choice: OverturnChoice) => void;
 }
 
 /**
@@ -41,7 +41,7 @@ export function NeedsYou({ decisions, note, headingLevel = 2, onOverturn, ...res
       </div>
       {decisions.map((decision) => {
         const { id, ...row } = decision;
-        return <DecisionRow {...row} key={id} inset onOverturn={onOverturn && ((el) => onOverturn(decision, el))} />;
+        return <DecisionRow {...row} key={id} inset onOverturn={onOverturn && ((el, choice) => onOverturn(decision, el, choice))} />;
       })}
     </CutPanel>
   );

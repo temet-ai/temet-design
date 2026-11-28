@@ -37,6 +37,7 @@ const meta = {
         took: "Store the token in the system keyring (Secret Service on Linux, Keychain on macOS)",
         weighed: ["Keyring", "Encrypted file in ~/.config", "Ask on every start"],
         why: "Survives restarts, needs no key of our own, and is where other desktop apps keep tokens.",
+        options: [{ id: "file", label: "Encrypted file in ~/.config" }, { id: "ask", label: "Ask on every start" }],
         overturnBefore: "the pull request merges",
       },
       {
@@ -44,6 +45,7 @@ const meta = {
         took: "Refuse to store when the keyring is locked, rather than fall back to a file",
         weighed: ["Refuse and ask", "Fall back to a file"],
         why: "A plain-text fallback is the thing round 1 blocked.",
+        options: [{ id: "file", label: "Fall back to a file" }],
         overturnBefore: "round 2 closes",
       },
     ],
@@ -108,8 +110,8 @@ export const InTheShell: Story = {
         note="2, costliest to undo first"
         onOverturn={() => {}}
         decisions={[
-          { id: "1", issue: "radar#51", by: "arbiter · Claude", took: "Page the channel list 200 at a time instead of loading all", cost: "high", overturnBefore: "merge, in about 20 min" },
-          { id: "2", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked", cost: "medium", overturnBefore: "round 2 closes" },
+          { id: "1", issue: "radar#51", by: "arbiter · Claude", took: "Page the channel list 200 at a time instead of loading all", cost: "high", overturnBefore: "merge, in about 20 min", options: [{ id: "all", label: "Load every channel at once" }] },
+          { id: "2", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked", cost: "medium", overturnBefore: "round 2 closes", options: [{ id: "file", label: "Fall back to a file" }] },
         ]}
       />
       <MilestonePanel name="radar 0.4" done={7} total={12} due="12 Dec">

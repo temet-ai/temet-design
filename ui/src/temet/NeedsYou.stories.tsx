@@ -10,10 +10,10 @@ const meta = {
     note: "4, costliest to undo first",
     onOverturn: fn(),
     decisions: [
-      { id: "1", issue: "radar#51", by: "arbiter · Claude", took: "Page the channel list 200 at a time instead of loading all", cost: "high", overturnBefore: "merge, in about 20 min" },
-      { id: "2", issue: "guild#209", by: "reviewer · Claude", took: "Skip the flaky checkout end-to-end test for this pull request", cost: "high", overturnBefore: "deploy to staging" },
-      { id: "3", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked", cost: "medium", overturnBefore: "round 2 closes" },
-      { id: "4", issue: "mike#318", by: "author · Claude", took: "Keep the old /sessions route as a redirect for one release", cost: "low", overturnBefore: "the next release" },
+      { id: "1", issue: "radar#51", by: "arbiter · Claude", took: "Page the channel list 200 at a time instead of loading all", cost: "high", overturnBefore: "merge, in about 20 min", options: [{ id: "all", label: "Load every channel at once" }] },
+      { id: "2", issue: "guild#209", by: "reviewer · Claude", took: "Skip the flaky checkout end-to-end test for this pull request", cost: "high", overturnBefore: "deploy to staging", options: [{ id: "fix", label: "Fix the test before merging" }] },
+      { id: "3", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked", cost: "medium", overturnBefore: "round 2 closes", options: [{ id: "file", label: "Fall back to a file" }] },
+      { id: "4", issue: "mike#318", by: "author · Claude", took: "Keep the old /sessions route as a redirect for one release", cost: "low", overturnBefore: "the next release", options: [{ id: "remove", label: "Remove the old /sessions route now" }] },
     ],
   },
 } satisfies Meta<typeof NeedsYou>;
@@ -27,7 +27,7 @@ export const Narrow: Story = {
   decorators: [(Story) => <div style={{ maxWidth: "var(--tm-col-right-wide)" }}><Story /></div>],
 };
 
-/** Overturning closes the row with motion.collapse, then the app drops the decision. */
+/** Once an overturn is confirmed, the app closes the row with motion.collapse, then drops the decision. */
 export const Overturning: Story = {
   render: function Needs(args) {
     const [decisions, setDecisions] = useState(args.decisions);

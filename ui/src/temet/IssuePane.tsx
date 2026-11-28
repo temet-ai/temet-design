@@ -3,7 +3,7 @@ import { Tab } from "@blueprintjs/core";
 import { Tabs } from "../blueprint-wrapped";
 import { CheckList, type PlanCheck } from "./CheckList";
 import { CutPanel } from "./CutPanel";
-import { DecisionRow, type Decision } from "./DecisionRow";
+import { DecisionRow, type Decision, type OverturnChoice } from "./DecisionRow";
 import { Heading } from "./Heading";
 import { ListRow } from "./ListRow";
 import { PropertyList, type PropertyItem } from "./PropertyList";
@@ -73,8 +73,8 @@ export interface IssuePaneProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
   defaultTab?: IssueTab;
   /** Called with the tab after a click. */
   onTabChange?: (tab: IssueTab) => void;
-  /** Called by a decision's Overturn button with the decision and the row's element. */
-  onOverturn?: (decision: IssueDecision, row: HTMLElement) => void;
+  /** Called when a decision's overturn is confirmed, with the decision, the row's element and the chosen option and reason. */
+  onOverturn?: (decision: IssueDecision, row: HTMLElement, choice: OverturnChoice) => void;
   /** More panels under the tabs. */
   children?: ReactNode;
 }
@@ -124,7 +124,7 @@ export function IssuePane({
           {decisions.length === 0 && <ListRow data-row title="No decisions yet" />}
           {decisions.map((decision) => {
             const { id: decisionId, ...row } = decision;
-            return <DecisionRow {...row} key={decisionId} onOverturn={onOverturn && ((el) => onOverturn(decision, el))} />;
+            return <DecisionRow {...row} key={decisionId} onOverturn={onOverturn && ((el, choice) => onOverturn(decision, el, choice))} />;
           })}
         </div>
       ),

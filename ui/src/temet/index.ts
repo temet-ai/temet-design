@@ -15,7 +15,7 @@ export { Meter, type MeterProps } from "./Meter";
 export { ListRow, type ListRowProps } from "./ListRow";
 export { InputGroup, type InputGroupProps } from "./InputGroup";
 export { AppShell, type AppShellProps } from "./AppShell";
-export { DecisionRow, type DecisionRowProps, type Decision, type UndoCost } from "./DecisionRow";
+export { DecisionRow, type DecisionRowProps, type Decision, type DecisionOption, type OverturnChoice, type UndoCost } from "./DecisionRow";
 export { NeedsYou, type NeedsYouProps, type NeedsYouDecision } from "./NeedsYou";
 export { CheckList, type CheckListProps, type PlanCheck } from "./CheckList";
 export { ReviewRounds, type ReviewRoundsProps, type ReviewRound, type ReviewPoint } from "./ReviewRounds";
