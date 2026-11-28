@@ -580,6 +580,15 @@ div.tm-issue-quiet {
 .tm-groups-group .tm-row:not(.tm-row-compact) {
   padding: var(--tm-space-2);
 }
+/* An agent's Stop shows while the pointer is on its row or the focus is in it, and while it sends or after it failed. */
+.tm-groups-stop {
+  opacity: 0;
+}
+.tm-row:hover .tm-groups-stop,
+.tm-row:focus-within .tm-groups-stop,
+.tm-groups-stop.tm-groups-stop-shown {
+  opacity: 1;
+}
 .tm-groups-stopped {
   display: inline-flex;
   align-items: center;

@@ -18,9 +18,9 @@ export interface GroupListAgent {
   where?: string;
   /** The full text shown on hover over `where`, such as "Claude · omit · opus". Defaults to `where`. */
   detail?: string;
-  /** The agent's state, shown as a StatusTag. */
+  /** The agent's state, shown as a StatusTag unless it is the list's `usual` state. */
   status: StatusName;
-  /** Stops the agent (`temet-work stop AGENT`): a Stop button at the end of its row. It asks nothing first, since Start again on its issue undoes it. */
+  /** Stops the agent (`temet-work stop AGENT`): a Stop button at the end of its row, shown while the pointer is on the row or the focus is in it. It asks nothing first, since Start again on its issue undoes it. */
   onStop?: () => void;
   /** Set while the stop is sent: the Stop button is busy. */
   stopping?: boolean;
@@ -56,16 +56,19 @@ export interface GroupListProps extends Omit<HTMLAttributes<HTMLElement>, "title
   groups: GroupListGroup[];
   /** Lets each agent row be dragged onto an IssueCard to assign the agent; the drag carries its id as AGENT_DRAG. */
   draggableAgents?: boolean;
+  /** The state most agents are in, which their rows leave unsaid: only an agent in another state shows a StatusTag. Defaults to running. */
+  usual?: StatusName;
 }
 
 /**
  * Agent groups in a side column: each group's name and milestone over one row per agent with its
- * role, where it runs and its status. An agent the person can stop takes two lines: its name,
- * status and Stop, then where it works. An agent the person stopped stays in the list, saying so,
- * with Start again. This list is the screen's one place for its agents and what they work on. A
- * group with no agents says so.
+ * role and where it runs. Only an agent in a state other than `usual` (running) shows its status,
+ * so the rows do not all say the same word. An agent the person can stop takes two lines, its name
+ * then where it works, and its Stop shows while the pointer is on the row or the focus is in it.
+ * An agent the person stopped stays in the list, saying so, with Start again. This list is the
+ * screen's one place for its agents and what they work on. A group with no agents says so.
  */
-export function GroupList({ title = "Groups", level = 2, groups, draggableAgents, ...rest }: GroupListProps) {
+export function GroupList({ title = "Groups", level = 2, groups, draggableAgents, usual = "running", ...rest }: GroupListProps) {
   const Name = `h${level + 1}` as "h3";
   return (
     <section {...rest}>
@@ -116,18 +119,21 @@ export function GroupList({ title = "Groups", level = 2, groups, draggableAgents
               meta={agent.where != null && <span title={agent.detail ?? agent.where}>{agent.where}</span>}
               end={
                 <>
-                  <StatusTag status={agent.status} />
+                  {agent.status !== usual && <StatusTag status={agent.status} />}
                   {agent.onStop && (
-                    <Tooltip content={`Stop ${typeof agent.role === "string" ? agent.role : "the agent"}`} compact placement="right">
-                      <Button
-                        size="small"
-                        variant="minimal"
-                        icon={<Stop />}
-                        aria-label={`Stop ${typeof agent.role === "string" ? agent.role : "the agent"}`}
-                        loading={agent.stopping}
-                        onClick={agent.onStop}
-                      />
-                    </Tooltip>
+                    // Shown on the row's hover or focus; kept in place so the row does not move when it shows.
+                    <span className={["tm-groups-stop", (agent.stopping || agent.stopError != null) && "tm-groups-stop-shown"].filter(Boolean).join(" ")}>
+                      <Tooltip content={`Stop ${typeof agent.role === "string" ? agent.role : "the agent"}`} compact placement="right">
+                        <Button
+                          size="small"
+                          variant="minimal"
+                          icon={<Stop />}
+                          aria-label={`Stop ${typeof agent.role === "string" ? agent.role : "the agent"}`}
+                          loading={agent.stopping}
+                          onClick={agent.onStop}
+                        />
+                      </Tooltip>
+                    </span>
                   )}
                 </>
               }
