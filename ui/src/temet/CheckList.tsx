@@ -3,7 +3,7 @@ import { Button } from "@blueprintjs/core";
 import { Minus, Plus } from "@blueprintjs/icons";
 import { ListRow } from "./ListRow";
 import { SendButton } from "./SendButton";
-import { STATUS, type StatusName } from "./status";
+import type { StatusName } from "./status";
 import { StatusTag } from "./StatusTag";
 
 /** One check in an issue's plan. */
@@ -93,25 +93,14 @@ function CheckRow({ check, onSend }: { check: PlanCheck; onSend?: () => void }) 
 }
 
 /**
- * The checks of an issue's plan: a line counting where they stand, then for each what done means,
- * what proves it and its status. A long done-when or proven-by shows its first lines, with plus to
+ * The checks of an issue's plan: for each, what done means, what proves it and its status. A long done-when or proven-by shows its first lines, with plus to
  * open it whole and minus to close it. A check that has not run has no status tag. With no checks
  * it says "No checks yet". A command wraps between words, never at a hyphen; only a word wider
  * than the list breaks inside.
  */
 export function CheckList({ checks, onSend, className, ...rest }: CheckListProps) {
-  const counts = new Map<string, number>();
-  for (const c of checks) {
-    const word = c.status ? STATUS[c.status].word.toLowerCase() : "not run yet";
-    counts.set(word, (counts.get(word) ?? 0) + 1);
-  }
   return (
     <div {...rest} className={["tm-checks", className].filter(Boolean).join(" ")}>
-      {checks.length > 0 && (
-        <div className="tm-pane-count">
-          {checks.length === 1 ? "1 check" : `${checks.length} checks`}: {[...counts].map(([word, n]) => `${n} ${word}`).join(", ")}
-        </div>
-      )}
       {checks.length === 0 && <ListRow data-row title="No checks yet" />}
       {checks.map((c, i) => (
         <CheckRow key={i} check={c} onSend={onSend && (() => onSend(c, i))} />

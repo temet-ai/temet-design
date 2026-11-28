@@ -9,7 +9,6 @@ const meta = {
     issueKey: "clacks#212",
     title: "Relays drop the GNU overhead when a message passes through more than three towers",
     updated: "6 min ago",
-    decisions: 11,
     agents: [
       { id: "author-71", label: "author-71", status: "running" },
       { id: "investigator-6", label: "investigator-6", status: "running" },
@@ -23,7 +22,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** An issue with open decisions and two agents on it. */
+/** An issue with two agents on it, for a board shown without the left column. */
 export const Default: Story = {};
 
 /** The card open in the pane. */
@@ -50,7 +49,7 @@ export const WithMenu: Story = {
   ),
 };
 
-/** A new issue: no agent, no decision. */
+/** A new issue with no agent. */
 export const Quiet: Story = {
-  args: { issueKey: "clacks#228", title: "Translate the status page into Überwaldean", decisions: 0, agents: [], updated: "10 h ago" },
+  args: { issueKey: "clacks#228", title: "Translate the status page into Überwaldean", agents: [], updated: "10 h ago" },
 };

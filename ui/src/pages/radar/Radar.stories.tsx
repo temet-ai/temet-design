@@ -28,7 +28,7 @@ export const Radar: Story = {};
  */
 export const Board: Story = { args: { view: "board", selected: "clacks#219" } };
 
-/** The board with the daemon running: agents on their cards. Drag an agent from the left column onto a card to assign it. */
+/** The board with the daemon running. Drag an agent from the left column onto a card to assign it: the agent's row then names that issue. */
 export const BoardAgentsRunning: Story = { args: { view: "board", daemon: "running", selected: "clacks#219" } };
 
 /** The board with the pane closed: the columns take the width. */
@@ -37,7 +37,7 @@ export const BoardPaneClosed: Story = { args: { view: "board", selected: null } 
 /** Refine on clacks#219: its title and the checks of its plan, to edit, add and delete. Save keeps them; Save and send to refiner also hands the issue to a refiner. Escape, the close button or Cancel closes it. */
 export const Refine: Story = { args: { view: "board", daemon: "running", selected: "clacks#219", refine: "clacks#219" } };
 
-/** The daemon running: seven agents in the left column and the Agent column, two new issues being refined. An overturn here goes through. */
+/** The daemon running: seven agents in the left column, each with its issue, and two new issues being refined. An overturn here goes through. */
 export const AgentsRunning: Story = { args: { daemon: "running" } };
 
 /** The daemon held since 14:52: nothing new starts in any project, and the agents at work finish their turn. Resume in the left column starts work again; it asks nothing first, since Hold undoes it. */
@@ -79,7 +79,7 @@ export const SendFailed: Story = { args: { send: { item: "decision", state: "fai
 /** Stop pressed on author-69 in the left column: the button is busy until the daemon answers. Stop asks nothing first, since Start again undoes it. */
 export const AgentStopping: Story = { args: { daemon: "running", view: "board", selected: "clacks#215", stop: "stopping" } };
 
-/** author-69 stopped by you: it has left the left column, its card says Stopped by you, and the pane's Agents line has Start again (also in the issue's menu). No agent starts on clacks#215 until then. */
+/** author-69 stopped by you: its row in the left column says so and holds Start again (also in the issue's menu). No agent starts on clacks#215 until then. */
 export const AgentStopped: Story = { args: { daemon: "running", view: "board", selected: "clacks#215", stop: "stopped" } };
 
 /** Not stopped: the daemon's reply under the row, Stop left to send again. */

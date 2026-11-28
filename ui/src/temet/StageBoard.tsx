@@ -17,12 +17,8 @@ export interface BoardIssue {
   stage: StageName;
   /** The agents on it now. */
   agents?: IssueCardAgent[];
-  /** How many of its decisions are open. */
-  decisions?: number;
   /** How long ago it changed. */
   updated?: string;
-  /** The agent a person stopped on it, which IssueCard marks. */
-  stopped?: string;
 }
 
 /** A row of the board, such as a milestone, with its issues. */
@@ -64,7 +60,8 @@ export interface StageBoardProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
  * is dropped on a card, and every card has the same actions by its menu. A lane opens and closes
  * with plus and minus and shows its count per stage while closed; a cell past `limit` cards shows
  * "Show N more". Stages with no issue anywhere shrink to their icon, so the columns in use keep
- * their width. The column heads stay at the top while the board scrolls.
+ * their width. The column heads name the stage only: how many issues each stage holds is
+ * StageCounts' to say, in the left column. The column heads stay at the top while the board scrolls.
  */
 export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "done"), selected, onOpen, onMove, onAssign, menu, limit = 4, className, style, ...rest }: StageBoardProps) {
   const [closed, setClosed] = useState(() => new Set(lanes.filter((l) => l.defaultOpen === false).map((l) => l.id)));
@@ -111,11 +108,9 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
     <div {...rest} className={["tm-board", drag && "tm-board-dragging", className].filter(Boolean).join(" ")} style={grid}>
       {stages.map((s) => {
         const Icon = STAGES[s];
-        const n = lanes.reduce((c, l) => c + l.issues.filter((i) => i.stage === s).length, 0);
         return used.has(s) ? (
           <div key={s} className="tm-board-head">
             <StageTag stage={s} />
-            <span className="tm-board-count">{n}</span>
           </div>
         ) : (
           <div key={s} className="tm-board-head tm-board-head-empty">
@@ -162,9 +157,7 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
                     issueKey={i.key}
                     title={i.title}
                     agents={i.agents}
-                    decisions={i.decisions}
                     updated={i.updated}
-                    stopped={i.stopped}
                     selected={i.key === selected}
                     onOpen={onOpen && (() => onOpen(i.key))}
                     menu={menu?.(i)}

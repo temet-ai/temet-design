@@ -5,9 +5,9 @@
 // or as a stage board; on the board a card moves to another stage by drag, an agent is assigned by
 // dragging it from the left column onto a card, and the same actions are in each issue's menu.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { GitBranch, GitRepo, Link, Play } from "@blueprintjs/icons";
+import { GitBranch, GitRepo, Link } from "@blueprintjs/icons";
 import {
-  AppShell, Button, Classes, GroupList, HoldControl, IssueActions, ProblemList, SendToSession, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, RefineDialog, SegmentedControl, SideNav,
+  AppShell, Classes, GroupList, HoldControl, IssueActions, ProblemList, SendToSession, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, RefineDialog, SegmentedControl, SideNav,
   StageBoard, StageCounts, StatusTag,
   type BoardIssue, type BoardLane, type GroupListAgent, type IssueActionsAgent, type IssueDecision, type IssueSummary, type IssueTab, type NeedsYouIssue,
   type OverturnChoice, type PropertyItem, type RefineCheck, type SendSession, type SendTarget, type StageName,
@@ -149,18 +149,20 @@ function actionsMenu(i: Issue, agents: Agent[], a: Actions, withOpen: boolean) {
 type Hold = { answering: boolean; held: boolean; since?: string; for?: string; pending?: "hold" | "resume"; failed?: "hold" | "resume"; error?: string };
 
 function Nav({
-  agents, issues, open, hold, onHold, onResume, stops, onStop,
+  agents, issues, hold, onHold, onResume, stops, onStop, stoppedOn, starting, onStartAgain,
 }: {
   agents: Agent[];
   issues: Issue[];
-  open: number;
   hold: Hold;
   onHold: () => void;
   onResume: () => void;
   stops: Record<string, { pending?: boolean; error?: string }>;
   onStop: (agent: string) => void;
+  stoppedOn: Record<string, string>;
+  starting: Set<string>;
+  onStartAgain: (key: string) => void;
 }) {
-  const rows: GroupListAgent[] = agents.map((a) => ({
+  const running: GroupListAgent[] = agents.map((a) => ({
     onStop: () => onStop(a.id),
     stopping: stops[a.id]?.pending,
     stopError: stops[a.id]?.error,
@@ -170,10 +172,22 @@ function Nav({
     detail: [a.doing, `${a.machine} · ${a.model}`, `started ${a.started}`].filter(Boolean).join(" · "),
     status: a.issue ? agentStatus[a.state] : "idle",
   }));
+  // An agent the person stopped stays in the list, saying so, with Start again for its issue.
+  const stopped: GroupListAgent[] = Object.entries(stoppedOn).map(([key, id]) => ({
+    id,
+    role: id,
+    where: key,
+    status: "idle",
+    stopped: true,
+    starting: starting.has(key),
+    onStartAgain: () => onStartAgain(key),
+  }));
+  const rows = [...running, ...stopped];
   const counts: Partial<Record<StageName, number>> = { done: doneCount };
   for (const i of issues) counts[i.stage] = (counts[i.stage] ?? 0) + 1;
   return (
-    <SideNav projects={[{ id: project.id, name: project.name, icon: <GitRepo />, waiting: open }]} selected={project.id}>
+    // The project on screen has no waiting count beside it: Needs you is where its decisions are counted.
+    <SideNav projects={[{ id: project.id, name: project.name, icon: <GitRepo /> }]} selected={project.id}>
       <HoldControl
         answering={hold.answering}
         held={hold.held}
@@ -195,7 +209,7 @@ function Nav({
 }
 
 function Middle({
-  issues, agents, view, onView, groupBy, onGroupBy, needs, decisionsOn, selected, actions,
+  issues, agents, view, onView, groupBy, onGroupBy, needs, selected, actions,
 }: {
   issues: Issue[];
   agents: Agent[];
@@ -204,11 +218,11 @@ function Middle({
   groupBy: GroupBy;
   onGroupBy: (by: GroupBy) => void;
   needs: NeedsYouIssue[];
-  decisionsOn: (key: string) => number;
   selected: string | null;
   actions: Actions;
 }) {
-  const showAgent = agents.some((a) => a.issue) ? undefined : false;
+  // The left column is where the agents and their issues are: the tables have no Agent column.
+  const showAgent = false;
   const open = milestones.filter((m) => issues.some((i) => i.milestone === m.id));
   const lanes: BoardLane[] = open.map((m) => ({
     id: m.id,
@@ -223,9 +237,6 @@ function Middle({
         title: i.title,
         stage: i.stage,
         updated: i.updated,
-        decisions: decisionsOn(i.key),
-        stopped: actions.stoppedOn[i.key],
-        agents: agents.filter((a) => a.issue === i.key).map((a) => ({ id: a.id, label: a.id, status: agentStatus[a.state] })),
       })),
   }));
   const byKey = (b: BoardIssue) => issues.find((i) => i.key === b.key)!;
@@ -341,10 +352,7 @@ function Side({
 
   const i = issues.find((x) => x.key === shown) ?? issues.find((x) => x.key === selected)!;
   const own = decisions.filter((d) => d.issue === i.key).sort(byCost);
-  const on = agents.filter((a) => a.issue === i.key);
-  const outOfScope = i.group != null && !group.milestones.includes(i.milestone);
   const facts: PropertyItem[] = [
-    { label: "Milestone", value: outOfScope ? `${i.milestone} · out of scope for ${i.group}` : i.milestone },
     { label: "Group", value: i.group ?? "None yet" },
     ...(i.dependsOn.length
       ? [
@@ -361,15 +369,6 @@ function Side({
     ...(i.pull
       ? [{ label: "Pull request", value: [`#${i.pull.number}`, <StatusTag key="checks" status={i.checksOk ? "passed" : "failed"}>{i.checksOk ? "Checks passed" : "Checks failed"}</StatusTag>] }]
       : []),
-    actions.stoppedOn[i.key]
-      ? {
-          label: "Agents",
-          value: [
-            `${actions.stoppedOn[i.key]} stopped by you`,
-            <Button key="again" size="small" variant="outlined" icon={<Play />} text="Start again" loading={actions.starting.has(i.key)} onClick={() => actions.startAgain(i.key)} />,
-          ],
-        }
-      : { label: "Agents", value: on.length ? on.map((a) => a.id).join(", ") : "None running" },
     {
       label: "Tracker",
       value: (
@@ -378,7 +377,6 @@ function Side({
         </a>
       ),
     },
-    { label: "Updated", value: i.updated },
   ];
   return (
     <div ref={region}>
@@ -473,7 +471,6 @@ export function Radar({
   const refineFrom = useRef<"card" | "pane">("pane");
 
   const open = allDecisions.filter((d) => overturns[d.id]?.state !== "sent");
-  const decisionsOn = (key: string) => open.filter((d) => d.issue === key).length;
   // One Needs-you row per issue with open decisions: the costliest first, then the most decisions.
   const needs: NeedsYouIssue[] = [...new Set(open.map((d) => d.issue))]
     .map((key) => {
@@ -599,7 +596,7 @@ export function Radar({
     <>
       <AppShell
         navLabel="Project, stages and agents"
-        nav={<Nav agents={agents} issues={issues} open={open.length} hold={hold} onHold={holdNow} onResume={resumeNow} stops={stops} onStop={stopAgent} />}
+        nav={<Nav agents={agents} issues={issues} hold={hold} onHold={holdNow} onResume={resumeNow} stops={stops} onStop={stopAgent} stoppedOn={stoppedOn} starting={starting} onStartAgain={startAgain} />}
         sideLabel={issue ? `Issue ${issue.key}` : undefined}
         // On the board the pane lies over the right of it, so the columns keep their width.
         sideOver={view === "board"}
@@ -628,7 +625,6 @@ export function Radar({
           groupBy={groupBy}
           onGroupBy={setGroupBy}
           needs={needs}
-          decisionsOn={decisionsOn}
           selected={selected}
           actions={actions}
         />

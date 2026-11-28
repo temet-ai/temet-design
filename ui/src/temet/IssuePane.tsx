@@ -94,28 +94,10 @@ export interface IssuePaneProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
   children?: ReactNode;
 }
 
-const costs = ["high", "medium", "low"] as const;
 const oneDeadline = (ds: IssueDecision[]) => {
   const open = ds.filter((d) => !d.overturned);
   return open.length > 1 && open.every((d) => d.overturnBefore === open[0].overturnBefore) ? open[0].overturnBefore : undefined;
 };
-/** The open decisions, as Needs you counts them, then the overturned ones: "10 decisions: 2 medium, 8 low undo cost · overturn before merge · 1 overturned". */
-const decisionCount = (ds: IssueDecision[]) => {
-  const open = ds.filter((d) => !d.overturned);
-  const done = ds.length - open.length;
-  const byCost = costs.map((c) => [c, open.filter((d) => d.cost === c).length] as const).filter(([, n]) => n);
-  const deadline = oneDeadline(ds);
-  return [
-    open.length > 0 && `${open.length === 1 ? "1 decision" : `${open.length} decisions`}${byCost.length ? `: ${byCost.map(([c, n]) => `${n} ${c}`).join(", ")} undo cost` : ""}`,
-    deadline && `overturn before ${deadline}`,
-    done > 0 && `${done} overturned`,
-  ]
-    .filter((part): part is string => !!part)
-    // The line wraps between its parts, never inside one.
-    .map((part) => part.replace(/ /g, "\u00a0"))
-    .join(" · ");
-};
-
 /**
  * temet-work's right column: the selected issue's title, key and stage, then its plan, pull
  * request, review rounds and decisions as tabs, each with its count; with only one of those it
@@ -182,7 +164,6 @@ export function IssuePane({
       count: decisions.filter((d) => !d.overturned).length,
       panel: (
         <div>
-          {decisions.length > 0 && <div className="tm-pane-count">{decisionCount(decisions)}</div>}
           {decisions.length === 0 && <ListRow data-row title="No decisions yet" />}
           {decisions.map((decision) => {
             const { id: decisionId, ...row } = decision;

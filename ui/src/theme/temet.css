@@ -376,12 +376,6 @@
 }
 
 /* ===== CheckList ===== */
-/* The count line over a pane's list of checks or decisions. */
-.tm-pane-count {
-  padding-bottom: var(--tm-space-3);
-  font-size: var(--tm-text-small);
-  color: var(--bp-typography-color-muted);
-}
 /* A long done-when shows three lines and a long proven-by two, until the row is opened. */
 .tm-check-clamp {
   display: -webkit-box;
@@ -586,6 +580,11 @@ div.tm-issue-quiet {
 .tm-groups-group .tm-row:not(.tm-row-compact) {
   padding: var(--tm-space-2);
 }
+.tm-groups-stopped {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tm-space-1);
+}
 /* Why a stop failed, under the agent's row. */
 .tm-groups-error {
   margin: var(--tm-space-1) 0 var(--tm-space-3);
@@ -640,11 +639,6 @@ div.tm-issue-quiet {
 }
 .tm-card-head .tm-mono {
   font-size: var(--tm-text-code);
-}
-.tm-card-needs {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--tm-space-1);
 }
 .tm-card-muted {
   color: var(--bp-typography-color-muted);

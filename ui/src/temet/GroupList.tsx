@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { Button, Callout } from "@blueprintjs/core";
-import { Stop } from "@blueprintjs/icons";
+import { Play, Stop } from "@blueprintjs/icons";
+import { AttentionText } from "./Attention";
 import { Tooltip } from "../blueprint-wrapped";
 import { AGENT_DRAG } from "./drag";
 import { Heading } from "./Heading";
@@ -25,6 +26,12 @@ export interface GroupListAgent {
   stopping?: boolean;
   /** Why the last stop failed, such as the daemon's reply, shown under the row with Stop left to send again. */
   stopError?: ReactNode;
+  /** The person stopped this agent: the row says so under its name, in the attention colour, and holds Start again in place of its status and Stop, since nothing starts on its issue until then. */
+  stopped?: boolean;
+  /** Lets agents start on its issue again (`temet-work start ISSUE`), from the row of a stopped agent. */
+  onStartAgain?: () => void;
+  /** Set while Start again is sent: its button is busy. */
+  starting?: boolean;
 }
 
 export interface GroupListGroup {
@@ -54,7 +61,9 @@ export interface GroupListProps extends Omit<HTMLAttributes<HTMLElement>, "title
 /**
  * Agent groups in a side column: each group's name and milestone over one row per agent with its
  * role, where it runs and its status. An agent the person can stop takes two lines: its name,
- * status and Stop, then where it works. A group with no agents says so.
+ * status and Stop, then where it works. An agent the person stopped stays in the list, saying so,
+ * with Start again. This list is the screen's one place for its agents and what they work on. A
+ * group with no agents says so.
  */
 export function GroupList({ title = "Groups", level = 2, groups, draggableAgents, ...rest }: GroupListProps) {
   const Name = `h${level + 1}` as "h3";
@@ -71,6 +80,23 @@ export function GroupList({ title = "Groups", level = 2, groups, draggableAgents
           </Name>
           {group.agents.length === 0 && <ListRow className="tm-groups-empty" compact title="" meta={group.empty ?? "No agents"} />}
           {group.agents.map((agent) => [
+            agent.stopped ? (
+              <ListRow
+                key={agent.id}
+                strong
+                title={agent.role}
+                meta={
+                  <>
+                    {agent.where != null && <span title={agent.detail ?? agent.where}>{agent.where}</span>}
+                    <AttentionText className="tm-groups-stopped">
+                      <Stop size={12} />
+                      Stopped by you
+                    </AttentionText>
+                  </>
+                }
+                end={agent.onStartAgain && <Button size="small" variant="outlined" icon={<Play />} text="Start again" loading={agent.starting} onClick={agent.onStartAgain} />}
+              />
+            ) : (
             <ListRow
               key={agent.id}
               className={draggableAgents ? "tm-groups-drag" : undefined}
@@ -105,7 +131,8 @@ export function GroupList({ title = "Groups", level = 2, groups, draggableAgents
                   )}
                 </>
               }
-            />,
+            />
+            ),
             agent.stopError != null && (
               <Callout key={`${agent.id}:error`} className="tm-groups-error" intent="danger" compact title="Not stopped">
                 {agent.stopError}
