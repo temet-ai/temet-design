@@ -3,8 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type JSX } from "react";
 import { Box, Console, Database, Desktop, GitBranch, Layout, Link, Notifications, Search } from "@blueprintjs/icons";
 import {
-  Alert, AppShell, GroupList, IssuePane, IssueTable, MeterList, MilestonePanel, motion, NeedsYou, OverlayToaster, PageHeader,
-  SegmentedControl, SideNav, type NeedsYouDecision, type Toaster,
+  AppShell, GroupList, IssuePane, IssueTable, MeterList, MilestonePanel, motion, NeedsYou, OverlayToaster, PageHeader,
+  SegmentedControl, SideNav, type Decision, type NeedsYouDecision, type OverturnChoice, type Toaster,
 } from "@temet-ai/design";
 import { areas, groups, issue, limits, machines, needProject, needsYou, plans, project, sameDecision } from "./data";
 
@@ -13,14 +13,17 @@ const projectIcons: Record<string, JSX.Element> = {
 };
 
 type GroupBy = "milestone" | "stage" | "group";
-/** What an Overturn button asks to overturn. */
-type Ask = { issue: string; by: string; took: string; need?: NeedsYouDecision; row?: HTMLElement; decision?: string };
+/** An overturn the person has confirmed in a decision row: which decision, and the option they switched to. */
+type Ask = { issue: string; switchedTo: string; need?: NeedsYouDecision; row?: HTMLElement; decision?: string };
 
-/** The confirm question, such as "Overturn the arbiter's decision on radar#51? Claude chose to page the channel list…". */
-function question({ by, issue: key, took }: Ask) {
-  const [role, runtime] = by.split(" · ");
-  return `Overturn the ${role}'s decision on ${key}? ${runtime ?? role} chose to ${took.charAt(0).toLowerCase()}${took.slice(1)}.`;
-}
+/** The label of the option the person chose. */
+const chosen = (d: Decision, c: OverturnChoice) => d.options?.find((o) => o.id === c.option)?.label ?? c.option;
+
+/** How long a toast stays in ms, from the theme's --tm-d-toast. The built CSS can give it in seconds ("5s"). */
+const toastTimeout = () => {
+  const v = getComputedStyle(document.documentElement).getPropertyValue("--tm-d-toast").trim();
+  return (parseFloat(v) || 0) * (/[^m]s$/.test(v) ? 1000 : 1);
+};
 
 function Nav({ needs }: { needs: NeedsYouDecision[] }) {
   // Each project's count is what in Needs you belongs to it, so it drops when a decision is overturned.
@@ -68,7 +71,7 @@ function Middle({ selected, onSelect, needs, onOverturn }: { selected: string; o
         buildUp
         decisions={needs}
         note={`${needs.length}, costliest to undo first`}
-        onOverturn={(n, row) => onOverturn({ issue: n.issue ?? "", by: n.by, took: n.took, need: n, row })}
+        onOverturn={(n, row, c) => onOverturn({ issue: n.issue ?? "", switchedTo: chosen(n, c), need: n, row })}
       />
       {by === "milestone" ? (
         project.milestones.map((m) => (
@@ -128,7 +131,7 @@ function Side({ selected, overturned, onOverturn }: { selected: string; overturn
         decisions={full ? issue.decisions.map((d) => (overturned.has(d.id) ? { ...d, overturned: "Overturned just now" } : d)) : []}
         // An issue's open decisions are already in Needs you, so the pane opens on the plan.
         defaultTab="plan"
-        onOverturn={(d) => onOverturn({ issue: i.key, by: d.by, took: d.took, decision: d.id })}
+        onOverturn={(d, _row, c) => onOverturn({ issue: i.key, switchedTo: chosen(d, c), decision: d.id })}
       />
     </div>
   );
@@ -139,7 +142,6 @@ export function Radar() {
   const [selected, setSelected] = useState(issue.key);
   const [needs, setNeeds] = useState(needsYou);
   const [overturned, setOverturned] = useState<Set<string>>(new Set());
-  const [ask, setAsk] = useState<Ask | null>(null);
   const toaster = useRef<Toaster | null>(null);
 
   useEffect(() => {
@@ -152,10 +154,8 @@ export function Radar() {
     };
   }, []);
 
-  const overturn = () => {
-    if (!ask) return;
-    const done = ask;
-    setAsk(null);
+  // The decision row asks for the option and the reason itself, so the page acts at once.
+  const overturn = (done: Ask) => {
     // A Needs-you row and a decision in the pane can be the same decision; overturning one overturns both.
     const need = done.need ?? needs.find((n) => sameDecision[n.id] === done.decision);
     const decision = done.decision ?? (done.need ? sameDecision[done.need.id] : undefined);
@@ -163,22 +163,18 @@ export function Radar() {
     if (need && done.row) motion.collapse(done.row, false).finished.then(drop);
     else if (need) drop();
     if (decision) setOverturned((s) => new Set(s).add(decision));
-    toaster.current?.show({ message: `Overturned on ${done.issue}: ${done.took}`, icon: <Notifications />, timeout: 5000 });
+    const to = done.switchedTo;
+    toaster.current?.show({ message: `Overturned on ${done.issue}, switched to ${to.charAt(0).toLowerCase()}${to.slice(1)}`, icon: <Notifications />, timeout: toastTimeout() });
   };
 
   return (
-    <>
-      <AppShell
-        navLabel="Projects, agents and machines"
-        nav={<Nav needs={needs} />}
-        sideLabel={`Issue ${selected}`}
-        side={<Side selected={selected} overturned={overturned} onOverturn={setAsk} />}
-      >
-        <Middle selected={selected} onSelect={setSelected} needs={needs} onOverturn={setAsk} />
-      </AppShell>
-      <Alert isOpen={!!ask} cancelButtonText="Cancel" confirmButtonText="Overturn" intent="primary" onCancel={() => setAsk(null)} onConfirm={overturn}>
-        {ask && <p>{question(ask)}</p>}
-      </Alert>
-    </>
+    <AppShell
+      navLabel="Projects, agents and machines"
+      nav={<Nav needs={needs} />}
+      sideLabel={`Issue ${selected}`}
+      side={<Side selected={selected} overturned={overturned} onOverturn={overturn} />}
+    >
+      <Middle selected={selected} onSelect={setSelected} needs={needs} onOverturn={overturn} />
+    </AppShell>
   );
 }

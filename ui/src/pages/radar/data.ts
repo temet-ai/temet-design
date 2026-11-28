@@ -126,6 +126,7 @@ export const issue: {
       took: "Store the token in the system keyring (Secret Service on Linux, Keychain on macOS)",
       weighed: ["Keyring", "Encrypted file in ~/.config", "Ask on every start"],
       why: "Survives restarts, needs no key of our own, and is where other desktop apps keep tokens.",
+      options: [{ id: "file", label: "Encrypted file in ~/.config" }, { id: "ask", label: "Ask on every start" }],
       overturnBefore: "the pull request merges",
     },
     {
@@ -133,6 +134,7 @@ export const issue: {
       took: "Refuse to store the token when the keyring is locked rather than fall back to a file",
       weighed: ["Refuse and ask", "Fall back to a file"],
       why: "A plain-text fallback is the thing round 1 blocked.",
+      options: [{ id: "file", label: "Fall back to a file" }],
       overturnBefore: "round 2 closes",
     },
   ],
@@ -161,8 +163,20 @@ export const sameDecision: Record<string, string> = { n3: "d2" };
 // Decisions agents already made and acted on, for the person to read. Nothing waits on them; work
 // carries on. Sorted by how costly they get to undo, soonest point of no return first.
 export const needsYou: NeedsYouDecision[] = [
-  { id: "n1", issue: "radar#51", by: "arbiter · Claude", took: "Page the channel list 200 at a time instead of loading all", overturnBefore: "merge, in about 20 min", cost: "high" },
-  { id: "n2", issue: "guild#209", by: "reviewer · Claude", took: "Skip the flaky checkout end-to-end test for this pull request", overturnBefore: "deploy to staging", cost: "high" },
-  { id: "n3", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked rather than fall back to a file", overturnBefore: "round 2 closes", cost: "medium" },
-  { id: "n4", issue: "mike#318", by: "author · Claude", took: "Keep the old /sessions route as a redirect for one release", overturnBefore: "the next release", cost: "low" },
+  {
+    id: "n1", issue: "radar#51", by: "arbiter · Claude", took: "Page the channel list 200 at a time instead of loading all", overturnBefore: "merge, in about 20 min", cost: "high",
+    options: [{ id: "all", label: "Load every channel at once" }, { id: "scroll", label: "Load channels as the list scrolls" }],
+  },
+  {
+    id: "n2", issue: "guild#209", by: "reviewer · Claude", took: "Skip the flaky checkout end-to-end test for this pull request", overturnBefore: "deploy to staging", cost: "high",
+    options: [{ id: "retry", label: "Run the test and retry it once on failure" }, { id: "hold", label: "Hold the pull request until the test is fixed" }],
+  },
+  {
+    id: "n3", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked rather than fall back to a file", overturnBefore: "round 2 closes", cost: "medium",
+    options: [{ id: "file", label: "Fall back to a file" }],
+  },
+  {
+    id: "n4", issue: "mike#318", by: "author · Claude", took: "Keep the old /sessions route as a redirect for one release", overturnBefore: "the next release", cost: "low",
+    options: [{ id: "remove", label: "Remove the old route now" }, { id: "two", label: "Keep the redirect for two releases" }],
+  },
 ];
