@@ -12,7 +12,7 @@
 // arrive instead.
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { arrive, collapse, join, leave, pane, places, tick, travel, type Places, type Speed } from "./motion";
+import { arrive, collapse, gridColumns, join, leave, pane, places, tick, travel, type Places, type Speed } from "./motion";
 
 // ===== Tick =====
 
@@ -84,6 +84,10 @@ export interface TravelOptions extends Speed {
   from?: (key: string) => DOMRect | undefined;
   /** Limits the movement to one direction. */
   axis?: "both" | "x" | "y";
+  /** The grid whose columns may change width with the layout, such as a board whose stage gets its
+   *  first card: true for the frame itself, or a selector for the grid inside it. Its columns ease
+   *  from their old widths to the new (motion.ts columns), and only items that changed cell travel. */
+  columns?: boolean | string;
 }
 
 /**
@@ -97,27 +101,34 @@ export interface TravelOptions extends Speed {
  *
  * ```tsx
  * const board = useRef<HTMLDivElement>(null);
- * useTravel(board, issues.map((i) => `${i.key}:${i.stage}`).join(), { lead: moved ? [moved] : [], from: (key) => (key === dropped?.key ? dropped.rect : undefined) });
+ * useTravel(board, issues.map((i) => `${i.key}:${i.stage}`).join(), { columns: true, lead: moved ? [moved] : [], from: (key) => (key === dropped?.key ? dropped.rect : undefined) });
  * return <div ref={board}>{issues.map((i) => <IssueCard key={i.key} data-key={i.key} … />)}</div>;
  * ```
  */
 export function useTravel(frame: RefObject<HTMLElement | null>, change: unknown, options: TravelOptions = {}) {
   const committed = useRef(change);
-  const before = useRef<Places | null>(null);
+  const before = useRef<{ places: Places; cols?: string } | null>(null);
   const opts = useRef(options);
   opts.current = options;
   const select = options.select ?? "[data-key]";
   const items = (root: HTMLElement) => [...root.querySelectorAll(select)];
+  const grid = (root: HTMLElement) =>
+    options.columns === true ? root : typeof options.columns === "string" ? root.querySelector<HTMLElement>(options.columns) : null;
   // Measured during render: the DOM still shows the layout React is about to replace.
   if (Object.is(change, committed.current)) before.current = null;
-  else if (!before.current && frame.current) before.current = places(frame.current, items(frame.current), options.key);
+  else if (!before.current && frame.current) {
+    const g = grid(frame.current);
+    before.current = { places: places(frame.current, items(frame.current), options.key), cols: g ? gridColumns(g) : undefined };
+  }
   useLayoutEffect(() => {
     if (Object.is(change, committed.current)) return;
     committed.current = change;
     const root = frame.current;
-    const was = before.current;
+    const snap = before.current;
     before.current = null;
-    if (!root || !was) return;
+    if (!root || !snap) return;
+    const was = snap.places;
+    const g = snap.cols != null ? grid(root) : null;
     const { from, lead, key, axis, k } = opts.current;
     const now = items(root);
     if (from) {
@@ -128,7 +139,7 @@ export function useTravel(frame: RefObject<HTMLElement | null>, change: unknown,
         if (r) was.set(keyOf(el), new DOMRect(r.left - f.left, r.top - f.top, r.width, r.height));
       }
     }
-    travel(root, now, was, { lead, key, axis, k });
+    travel(root, now, was, { lead, key, axis, k, columns: g ? { grid: g, before: snap.cols! } : undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [change]);
 }

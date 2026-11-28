@@ -10,12 +10,12 @@
  * still exists with the property named; if Blueprint changed it, change or drop the rule here.
  */
 
-/* Rows arriving from below or from above, staggered by --tm-d-stagger: arrive in movements.ts. */
-@keyframes tm-arrive-below {
-  from { opacity: 0; transform: translateY(var(--tm-rise)); }
-}
-@keyframes tm-arrive-above {
-  from { opacity: 0; transform: translateY(calc(-1 * var(--tm-rise))); }
+/* A row arriving opens downward from its top edge, staggered by --tm-d-stagger: arrive in
+   movements.ts. It is a reveal: no fade and no rise. The clip ends at "none", so nothing stays
+   clipped, such as a focused item's ring, once it has arrived. */
+@keyframes tm-arrive {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
 }
 @keyframes tm-fade-in {
   from { opacity: 0; }
@@ -63,7 +63,7 @@
   > .bp6-popover-content
   > .bp6-menu
   > li {
-  animation: tm-arrive-above var(--tm-d-small) var(--tm-ease-out) backwards;
+  animation: tm-arrive var(--tm-d-small) var(--tm-ease-out) backwards;
 }
 :is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover:not(.bp6-tooltip, .bp6-minimal, .bp6-popover-minimal-animation) > .bp6-popover-content > .bp6-menu > li:nth-child(2) { animation-delay: calc(1 * var(--tm-d-stagger)); }
 :is(.bp6-popover-enter-active, .bp6-popover-enter-done, .bp6-popover-appear-active, .bp6-popover-appear-done) > .bp6-popover:not(.bp6-tooltip, .bp6-minimal, .bp6-popover-minimal-animation) > .bp6-popover-content > .bp6-menu > li:nth-child(3) { animation-delay: calc(2 * var(--tm-d-stagger)); }
@@ -153,7 +153,7 @@
   transition: clip-path var(--tm-d-panel) var(--tm-ease-out);
 }
 .bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > .bp6-dialog > * {
-  animation: tm-arrive-below var(--tm-d-small) var(--tm-ease-out) calc(0.5 * var(--tm-d-panel)) backwards;
+  animation: tm-arrive var(--tm-d-small) var(--tm-ease-out) calc(0.5 * var(--tm-d-panel)) backwards;
 }
 .bp6-dialog-container:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > .bp6-dialog > :nth-child(2) {
   animation-delay: calc(0.5 * var(--tm-d-panel) + var(--tm-d-stagger));
@@ -189,7 +189,7 @@
   transition: transform var(--tm-d-small) var(--tm-ease-in);
 }
 .bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > * {
-  animation: tm-arrive-below var(--tm-d-small) var(--tm-ease-out) var(--tm-d-panel) backwards;
+  animation: tm-arrive var(--tm-d-small) var(--tm-ease-out) var(--tm-d-panel) backwards;
 }
 .bp6-drawer:is(.bp6-overlay-enter-active, .bp6-overlay-enter-done, .bp6-overlay-appear-active, .bp6-overlay-appear-done) > :nth-child(2) {
   animation-delay: calc(var(--tm-d-panel) + var(--tm-d-stagger));

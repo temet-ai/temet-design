@@ -514,16 +514,16 @@ const flow: BoardIssue[] = [
 ];
 const moved = flow.map((i) => (i.key === "clacks#220" ? { ...i, stage: "working" as const, agents: [author("author-72")] } : i));
 
-/** An issue moves from ready to working: the card goes over the others to its new cell, the card
- *  already there moves down, and the ready column, now empty, narrows while every card and head to
- *  its right moves left. Then it goes back. */
+/** An issue moves from ready to working: the card goes over the others to its new cell and the card
+ *  already there moves down, while the ready column, now empty, narrows and the columns to its right
+ *  widen, their cards moving and resizing with them. Then it goes back. */
 export function TravelDemo() {
   const [there, setThere] = useState(false);
   const k = useRef(1);
   const board = useRef<HTMLDivElement>(null);
   // A cell shows its cards in list order, so clacks#220 lands above clacks#218.
   const issues = there ? moved : flow;
-  useTravel(board, there, { select: ".tm-card, .tm-board-head", key: card, lead: ["clacks#220"], k: k.current });
+  useTravel(board, there, { select: ".tm-card, .tm-board-head", key: card, lead: ["clacks#220"], columns: ".tm-board", k: k.current });
   const run: Run = async (_root, slow) => {
     k.current = slow;
     await pause(hold(slow, 0.5));
@@ -917,7 +917,6 @@ export function MotionTokens() {
     ["--tm-ease-in", "leaving"],
     ["--tm-ease-state", "a change that goes both ways on one curve, such as Collapse"],
     ["--tm-ease-linear", "the hue edge's drift, at one speed throughout"],
-    ["--tm-rise", "how far a row rises as it arrives"],
     ["--tm-slide", "how far a notice travels to its edge"],
   ];
   return (

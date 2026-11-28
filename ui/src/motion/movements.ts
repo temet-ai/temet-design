@@ -18,7 +18,8 @@
 //                with now, "rest" for the height a body keeps when closed (grow: 0, or the first few
 //                items of a menu that opens to show all of them)
 //   width        a fraction of the track, 0..1, or "current" / "next" for a value change (fill);
-//                for a grid column, 0 for shut and "auto" for the width the layout gives it (pane)
+//                for a grid column, 0 for shut, "current" for the width it is drawn with and "auto"
+//                for the width the layout gives it (pane, travel)
 //   draw         0..1 of a border's length drawn
 //   text         "current" or "next": the old and the new value of a number or a word
 //
@@ -89,10 +90,11 @@ const SPACE =
 const COLUMN =
   "the pane's column in its grid, when the pane takes one rather than lying over the main column: the column before it gives up or takes back the same width, and the pane keeps its own width at the column's right end, so the main column's edge stays on the pane's edge";
 
-const rowArrives = (what: string, from: "below" | "above", delay?: Delay): Step => ({
+/** A row arrives by opening downward from its top edge: a reveal, with no fade and no rise. */
+const rowArrives = (what: string, delay?: Delay): Step => ({
   what,
-  from: { opacity: 0, translateY: from === "below" ? "--tm-rise" : "-(--tm-rise)" },
-  to: { opacity: 1, translateY: 0 },
+  from: { clip: "bottom" },
+  to: { clip: "none" },
   duration: "--tm-d-small",
   curve: "--tm-ease-out",
   stagger: "--tm-d-stagger",
@@ -110,14 +112,14 @@ const leaves = (what: string): Step => ({
 export const MOVEMENTS = {
   arrive: {
     for: "Rows arrive one after another from the top: the last step of every build-up. A group of rows, such as a board's lane, arrives together, one stagger after the group before.",
-    open: [rowArrives("each row, or each group of rows together", "below")],
+    open: [rowArrives("each row, or each group of rows together")],
     reduced: FADE,
   },
   grow: {
     for: "A body grows to its height or closes, from the height it has now, so a second click reverses it.",
     open: [
       { what: "body", from: { height: "current" }, to: { height: "auto" }, duration: "--tm-d-panel", curve: "--tm-ease-out" },
-      rowArrives("each row in the body", "above"),
+      rowArrives("each row in the body"),
     ],
     // "rest" is the height the body keeps when closed: 0, or the first few items of a menu that
     // opens to show all of them.
@@ -128,7 +130,7 @@ export const MOVEMENTS = {
     for: "A popout (menu, select list, popover) opens downward from its control, then its items arrive one after another.",
     open: [
       { what: "surface", from: { clip: "bottom" }, to: { clip: "none" }, duration: "--tm-d-small", curve: "--tm-ease-out" },
-      rowArrives("each item", "above"),
+      rowArrives("each item"),
     ],
     reduced: FADE,
   },
@@ -151,7 +153,7 @@ export const MOVEMENTS = {
     for: "A side pane slides in from its edge, and its contents arrive once it is in place; it leaves the same way, faster.",
     open: [
       { what: "pane", from: { translateX: "100%" }, to: { translateX: 0 }, duration: "--tm-d-panel", curve: "--tm-ease-out" },
-      rowArrives("each part of the pane", "below", [t("--tm-d-panel")]),
+      rowArrives("each part of the pane", [t("--tm-d-panel")]),
       // The main column beside it narrows as the pane comes in, so its edge follows the pane's.
       step({ what: COLUMN, from: { width: 0 }, to: { width: "auto" }, duration: "--tm-d-panel", curve: "--tm-ease-out" }),
     ],
@@ -175,7 +177,7 @@ export const MOVEMENTS = {
     for: "An item leaves a list for good: it closes upward to its top edge, then its space closes and what follows moves up. It comes back the other way: its space opens, then it arrives. Rows of a table too.",
     open: [
       { what: SPACE, from: { height: 0 }, to: { height: "auto" }, duration: "--tm-d-small", curve: "--tm-ease-out" },
-      rowArrives("item", "below", [t("--tm-d-small", 0.5)]),
+      rowArrives("item", [t("--tm-d-small", 0.5)]),
     ],
     close: [
       step({ what: "item", from: { clip: "none" }, to: { clip: "bottom" }, duration: "--tm-d-small", curve: "--tm-ease-in" }),
@@ -188,7 +190,7 @@ export const MOVEMENTS = {
     open: [
       { what: "area", from: { clip: "bottom" }, to: { clip: "none" }, duration: "--tm-d-panel", curve: "--tm-ease-out" },
       { what: "border", from: { draw: 0 }, to: { draw: 1 }, duration: "--tm-d-stage", curve: "--tm-ease-out", delay: [t("--tm-d-panel", 0.5)] },
-      rowArrives("each row", "below", [t("--tm-d-panel", 0.5), t("--tm-d-stage", 0.5)]),
+      rowArrives("each row", [t("--tm-d-panel", 0.5), t("--tm-d-stage", 0.5)]),
     ],
     reduced: FADE,
   },
@@ -196,7 +198,7 @@ export const MOVEMENTS = {
     for: "The content of a region changes in place: the old content leaves, then the new rows arrive from the top. The frame stays where it is; when its height follows its content, its edge eases to the new height.",
     open: [
       { ...leaves("old content"), duration: "--tm-d-small" },
-      rowArrives("each new row", "below", [t("--tm-d-small")]),
+      rowArrives("each new row", [t("--tm-d-small")]),
       step({ what: "frame, when its height follows the content", from: { height: "current" }, to: { height: "auto" }, duration: "--tm-d-small", curve: "--tm-ease-out", delay: [t("--tm-d-small")] }),
     ],
     reduced: FADE,
@@ -227,7 +229,14 @@ export const MOVEMENTS = {
     open: [
       step({ what: "the item the person moved, drawn over the others: from where it was drawn, or from where it was let go when it was dropped", from: { translateX: "current", translateY: "current" }, to: { translateX: 0, translateY: 0 }, duration: "--tm-d-panel", curve: "--tm-ease-out" }),
       step({ what: "each other item that changed place", from: { translateX: "current", translateY: "current" }, to: { translateX: 0, translateY: 0 }, duration: "--tm-d-small", curve: "--tm-ease-out" }),
-      rowArrives("each item new to the layout", "below", [t("--tm-d-small")]),
+      rowArrives("each item new to the layout", [t("--tm-d-small")]),
+      step({
+        what: "the frame's grid columns, when they change width, such as a board's stage that gets its first card or loses its last: each eases from the width it is drawn with to the width the layout gives it, starting with the change; items move and resize with their columns, and only an item that changed cell travels",
+        from: { width: "current" },
+        to: { width: "auto" },
+        duration: "--tm-d-small",
+        curve: "--tm-ease-out",
+      }),
     ],
     reduced: FADE,
   },
@@ -254,7 +263,7 @@ export const MOVEMENTS = {
     for: "Blueprint's Popover with a menu: unfold, then fold.",
     open: [
       { what: ".bp6-popover", from: { clip: "bottom" }, to: { clip: "none" }, duration: "--tm-d-small", curve: "--tm-ease-out" },
-      rowArrives(".bp6-menu > li", "above"),
+      rowArrives(".bp6-menu > li"),
     ],
     close: [leaves(".bp6-popover")],
     reduced: FADE,
@@ -272,7 +281,7 @@ export const MOVEMENTS = {
     open: [
       { what: ".bp6-overlay-backdrop", from: { opacity: 0 }, to: { opacity: 1 }, duration: "--tm-d-small", curve: "--tm-ease-out" },
       { what: ".bp6-dialog", from: { clip: "bottom" }, to: { clip: "none" }, duration: "--tm-d-panel", curve: "--tm-ease-out" },
-      rowArrives(".bp6-dialog > *", "below", [t("--tm-d-panel", 0.5)]),
+      rowArrives(".bp6-dialog > *", [t("--tm-d-panel", 0.5)]),
     ],
     close: [
       { ...leaves(".bp6-dialog"), duration: "--tm-d-small" },
@@ -286,7 +295,7 @@ export const MOVEMENTS = {
     open: [
       { what: ".bp6-overlay-backdrop", from: { opacity: 0 }, to: { opacity: 1 }, duration: "--tm-d-small", curve: "--tm-ease-out" },
       { what: ".bp6-drawer", from: { translateX: "100%" }, to: { translateX: 0 }, duration: "--tm-d-panel", curve: "--tm-ease-out" },
-      rowArrives(".bp6-drawer > *", "below", [t("--tm-d-panel")]),
+      rowArrives(".bp6-drawer > *", [t("--tm-d-panel")]),
     ],
     close: [
       { what: ".bp6-drawer", from: { translateX: 0 }, to: { translateX: "100%" }, duration: "--tm-d-small", curve: "--tm-ease-in" },

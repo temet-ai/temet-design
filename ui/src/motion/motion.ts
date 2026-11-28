@@ -44,7 +44,6 @@ export const fade = (name: DurationToken, k = 1) => (still() ? ms(tok("--tm-d-st
 /** A delay written in tokens, in ms. */
 const after = (delay: Delay | undefined, k: number) => (delay ?? []).reduce((sum, p) => sum + d(p.token, k) * p.times, 0);
 const ease = (step: Step) => tok(step.curve);
-const lift = (up = false) => (still() ? "none" : `translateY(${up ? "-" : ""}${tok("--tm-rise")})`);
 const noop = () => undefined;
 
 // ===== Taking over from a movement under way, and the styles a movement lends =====
@@ -52,6 +51,8 @@ const noop = () => undefined;
 const kebab = (p: string) => p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const NOT_PROPS = new Set(["offset", "computedOffset", "easing", "composite"]);
 const OPEN_CLIP = "inset(0px)";
+/** Cut away from the bottom up: a row opens downward from its top edge from here. */
+const SHUT_CLIP = "inset(0px 0px 100% 0px)";
 
 /** The movements motion.ts runs on this element itself: Web Animations, not CSS transitions or CSS
  *  animations such as a spinner's turn. A finished movement that holds its end (fill forwards) is
@@ -154,19 +155,19 @@ export function wait(name: "popover" | "tooltip" | "dialog" | "drawer" | "collap
 
 const group = (g: Element | readonly Element[]): readonly Element[] => (g instanceof Element ? [g] : g);
 
-/** Rows arrive one after another from the top: the last step of every build-up. An entry that is a
- *  list is a group that arrives together, such as a board's lane, a stagger after the group before.
- *  A row that is still leaving or arriving comes in from where it is drawn.
- *  Returns the time in ms until the last row has arrived. */
+/** Rows arrive one after another from the top, each opening downward from its top edge: the last
+ *  step of every build-up. An entry that is a list is a group that arrives together, such as a
+ *  board's lane, a stagger after the group before. A row that is still leaving or arriving comes in
+ *  from where it is drawn. Table rows (tr) clip like any other row. Under reduced motion the rows
+ *  fade in over --tm-d-state. Returns the time in ms until the last row has arrived. */
 export function arrive(
   rows: readonly (Element | readonly Element[])[],
-  { k = 1, start = 0, from = "below", step = M.arrive.open[0] }: Speed & { start?: number; from?: "below" | "above"; step?: Step } = {},
+  { k = 1, start = 0, step = M.arrive.open[0] }: Speed & { start?: number; step?: Step } = {},
 ) {
   const each = fade(step.duration, k);
   const gap = d(step.stagger ?? "--tm-d-stagger", k);
-  // Under reduced motion the rows only fade in.
-  const fresh: Keyframe = still() ? { opacity: 0 } : { opacity: 0, transform: lift(from === "above") };
-  const to: Keyframe = still() ? { opacity: 1 } : { opacity: 1, transform: "none" };
+  const fresh: Keyframe = still() ? { opacity: 0 } : { clipPath: SHUT_CLIP };
+  const to: Keyframe = still() ? { opacity: 1 } : { clipPath: OPEN_CLIP };
   rows.forEach((g, i) =>
     group(g).forEach((row) => play(row, resume(row, fresh, to), each, ease(step), { delay: start + i * gap, fill: "backwards" })),
   );
@@ -219,12 +220,12 @@ export function grow(
       resting.add(body);
     }
   }, noop);
-  if (open && rows.length) return Math.max(t, arrive(rows, { k, from: "above", step: M.grow.open[1] }));
+  if (open && rows.length) return Math.max(t, arrive(rows, { k, step: M.grow.open[1] }));
   return t;
 }
 
 /** A popout (menu, select list, popover) unfolds from its control: the surface opens downward from
- *  the control's edge, then its items arrive one after another. Under reduced motion it only fades in. */
+ *  the control's edge, then its items arrive one after another, each opening from its top edge. Under reduced motion it only fades in. */
 export function unfold(el: HTMLElement, items: Element[] = [], { k = 1 }: Speed = {}) {
   const [surface, item] = M.unfold.open;
   const t = d(surface.duration, k);
@@ -236,7 +237,7 @@ export function unfold(el: HTMLElement, items: Element[] = [], { k = 1 }: Speed 
   play(el, [{ clipPath: `inset(${m} ${m} 100% ${m})` }, { clipPath: `inset(${m})` }], t, ease(surface));
   const gap = d(item.stagger ?? "--tm-d-stagger", k);
   items.forEach((it, i) =>
-    play(it, [{ opacity: 0, transform: lift(true) }, { opacity: 1, transform: "none" }], d(item.duration, k), ease(item), {
+    play(it, [{ clipPath: SHUT_CLIP }, { clipPath: OPEN_CLIP }], d(item.duration, k), ease(item), {
       delay: gap * i,
       fill: "backwards",
     }),
@@ -328,7 +329,7 @@ const SPACE = ["height", "paddingTop", "paddingBottom", "borderTopWidth", "borde
 
 /** An item leaves a list for good: it closes upward to its top edge, then its space closes and what
  *  follows moves up into it. With `open` it comes back the other way: its space opens, pushing what
- *  follows down, then it arrives. A second call during one goes on from where things are drawn.
+ *  follows down, then it opens downward from its top edge. A second call during one goes on from where things are drawn.
  *  The item is a block, such as a row in a column of rows, or a table row: for a table row, `box` is
  *  the element around the table whose height changes with it (its parent by default), so a table
  *  needs a wrapper of its own when it shares its parent with more content. For an item that arrives,
@@ -348,10 +349,12 @@ export function collapse(el: HTMLElement, open: boolean, { k = 1, box, then }: S
   const tSpace = d(open ? space.duration : close.duration, k);
   const goingOn = moving(el) || after_.some(moving) || (!!frame && moving(frame));
 
-  // The item: it closes upward to its top edge, or rises in; under reduced motion it fades.
+  // The item: it closes upward to its top edge, or opens downward from it; under reduced motion it fades.
   const ITEM = calm ? ["opacity"] : ["opacity", "transform", "clipPath"];
-  const itemFrom: Keyframe = calm ? { opacity: open ? 0 : 1 } : open ? { opacity: 0, transform: lift(), clipPath: OPEN_CLIP } : { opacity: 1, transform: "none", clipPath: OPEN_CLIP };
-  const itemTo: Keyframe = calm ? { opacity: open ? 1 : 0 } : open ? { opacity: 1, transform: "none", clipPath: OPEN_CLIP } : { opacity: 1, transform: "none", clipPath: "inset(0px 0px 100% 0px)" };
+  const shown: Keyframe = { opacity: 1, transform: "none", clipPath: OPEN_CLIP };
+  const hidden: Keyframe = { opacity: 1, transform: "none", clipPath: SHUT_CLIP };
+  const itemFrom: Keyframe = calm ? { opacity: open ? 0 : 1 } : open ? hidden : shown;
+  const itemTo: Keyframe = calm ? { opacity: open ? 1 : 0 } : open ? shown : hidden;
   // The space closes once the item has, and opens at once; a call that takes over starts both at once.
   const spaceDelay = open || goingOn ? 0 : calm ? fadeT : after(close.delay, k);
   const itemDelay = !open || goingOn || calm ? 0 : after(arrives.delay, k);
@@ -403,7 +406,11 @@ export function collapse(el: HTMLElement, open: boolean, { k = 1, box, then }: S
  *  the cut, then its rows arrive one after another. Rows are the section header, table rows and
  *  [data-row] elements inside the panel, or the body's children when it has none of those.
  *  Under reduced motion the panel fades in. Returns the time in ms until it has finished. */
+const building = new WeakMap<HTMLElement, object>();
 export function buildUp(panel: HTMLElement, { k = 1, lead = 0, rows }: Speed & { lead?: number; rows?: Element[] } = {}) {
+  // The latest build-up of this panel: an earlier one that is stopped must not clean up after it.
+  const run = {};
+  building.set(panel, run);
   const [areaStep, lineStep, rowStep] = M.buildUp.open;
   const body = panel.querySelector<HTMLElement>(":scope > .tm-cut-body") ?? panel;
   const found = body.querySelectorAll(".bp6-section-header, tbody tr, [data-row]");
@@ -444,6 +451,8 @@ export function buildUp(panel: HTMLElement, { k = 1, lead = 0, rows }: Speed & {
   const drawAt = lead + after(lineStep.delay, k);
   const done = () => {
     svg.remove();
+    if (building.get(panel) !== run) return;
+    building.delete(panel);
     panel.style.background = "";
   };
   play(path, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], line, ease(lineStep), { delay: drawAt, fill: "both" }).finished.then(done, done);
@@ -568,6 +577,29 @@ export function places(frame: Element, items: Iterable<Element>, key: (el: Eleme
   return out;
 }
 
+/** A grid's columns as px, read before a change: what columns() eases from. During a change under
+ *  way it reads the columns as they are drawn. */
+export const gridColumns = (grid: Element) => getComputedStyle(grid).gridTemplateColumns;
+
+/** A grid's columns change width, such as a board's stage that gets its first card or loses its
+ *  last: they ease from `before` (gridColumns() taken before the change) to the widths the layout
+ *  gives them now, on --tm-d-small easing out, and what is in them moves and resizes with them.
+ *  Call it after the change, before the browser paints; travel() calls it first with its `columns`
+ *  option, so items are measured under the old columns and only an item that changed cell travels.
+ *  A second call during one goes on from the drawn columns, when `before` was read during it. It
+ *  does nothing when the number of columns changed. Under reduced motion the columns change at
+ *  once. Returns the time in ms. */
+export function columns(grid: HTMLElement, before: string, { k = 1 }: Speed = {}) {
+  const step = M.travel.open[3];
+  stop(grid);
+  const now = gridColumns(grid);
+  const t = d(step.duration, k);
+  const px = (v: string) => v.split(" ").every((c) => /^[\d.]+px$/.test(c));
+  if (!t || now === before || before.split(" ").length !== now.split(" ").length || !px(before) || !px(now)) return 0;
+  play(grid, [{ gridTemplateColumns: before }, { gridTemplateColumns: now }], t, ease(step));
+  return t;
+}
+
 /** Items change place in a layout, such as a card moved to another stage of a board: each item that
  *  `before` (from places()) has somewhere else moves from there to where it is now. The items in
  *  `lead`, the ones the person moved, take --tm-d-panel and go over the others; the rest take
@@ -576,15 +608,25 @@ export function places(frame: Element, items: Iterable<Element>, key: (el: Eleme
  *  with the one around it. Call it after the change, before the browser paints (a layout effect).
  *  An item still moving goes on from where it was drawn when `before` was taken. To have a dropped
  *  item settle from where it was let go, set its place in `before` to the drop point. `axis` limits
- *  the movement to one direction, such as "x" for sticky column heads. Under reduced motion the
- *  items take their places at once and new ones fade in. Returns the time in ms. */
+ *  the movement to one direction, such as "x" for sticky column heads. `columns` is a grid whose
+ *  columns may have changed width, with gridColumns() read before the change: they ease first
+ *  (columns()). Under reduced motion the items take their places at once and new ones fade in.
+ *  Returns the time in ms. */
 export function travel(
   frame: Element,
   items: Iterable<Element>,
   before: Places,
-  { k = 1, lead = [], key = dataKey, axis = "both" }: Speed & { lead?: readonly string[]; key?: (el: Element) => string; axis?: "both" | "x" | "y" } = {},
+  {
+    k = 1,
+    lead = [],
+    key = dataKey,
+    axis = "both",
+    columns: cols,
+  }: Speed & { lead?: readonly string[]; key?: (el: Element) => string; axis?: "both" | "x" | "y"; columns?: { grid: HTMLElement; before: string } } = {},
 ) {
   const [led, other, arrives] = M.travel.open;
+  // The columns start easing from their old widths first, so the items below are measured under them.
+  const tc = cols ? columns(cols.grid, cols.before, { k }) : 0;
   const f = frame.getBoundingClientRect();
   const fresh: Element[] = [];
   const moves = new Map<Element, { dx: number; dy: number; now: Keyframe; rest: Keyframe; id: string }>();
@@ -610,7 +652,7 @@ export function travel(
       id,
     });
   }
-  let t = 0;
+  let t = tc;
   for (const [el, m] of moves) {
     // An item inside another that moves goes with it: it moves only by the difference.
     for (let up = el.parentElement; up && up !== frame; up = up.parentElement) {
@@ -641,7 +683,7 @@ export function leave(items: readonly Element[], { k = 1, then }: Speed & { then
   const step = M.leave.close[0];
   const t = fade(step.duration, k);
   const fresh: Keyframe = still() ? { opacity: 1 } : { clipPath: OPEN_CLIP };
-  const to: Keyframe = still() ? { opacity: 0 } : { clipPath: "inset(0px 0px 100% 0px)" };
+  const to: Keyframe = still() ? { opacity: 0 } : { clipPath: SHUT_CLIP };
   const all = items.map((el) => play(el, resume(el, fresh, to), t, ease(step), { fill: "forwards" }));
   if (then) Promise.all(all.map((a) => a.finished)).then(then, noop);
   return t;
