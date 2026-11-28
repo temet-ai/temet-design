@@ -427,6 +427,16 @@ textarea.bp6-input {
   color: var(--bp-typography-color-muted);
 }
 
+/* ===== Radio group ===== */
+
+/* A RadioGroup's label takes the same space under it as a FormGroup's label, so "Switch to" and
+   "Reason" in DecisionRow's overturn form sit alike over their fields. Beats `label.bp6-label
+   { margin-bottom: calc(var(--bp-surface-spacing) * 4) }`; a FormGroup's label has
+   `.bp6-form-group label.bp6-label { margin-bottom: var(--bp-surface-spacing) }`. */
+.bp6-radio-group > label.bp6-label {
+  margin-bottom: var(--bp-surface-spacing);
+}
+
 /* ===== Selected rows ===== */
 
 /* A selected tree node is a solid accent bar in Blueprint. temet's selected style is an accent
