@@ -7,7 +7,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GitBranch, GitRepo, Link } from "@blueprintjs/icons";
 import {
-  AppShell, Classes, GroupList, IssueActions, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, RefineDialog, SegmentedControl, SideNav,
+  AppShell, Classes, GroupList, HoldControl, IssueActions, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, RefineDialog, SegmentedControl, SideNav,
   StageBoard, StageCounts, StatusTag,
   type BoardIssue, type BoardLane, type GroupListAgent, type IssueActionsAgent, type IssueDecision, type IssueSummary, type IssueTab, type NeedsYouIssue,
   type OverturnChoice, type PropertyItem, type RefineCheck, type StageName,
@@ -21,8 +21,10 @@ type OverturnState = "open" | "sending" | "sent" | "failed";
 type Overturn = { state: OverturnState; option?: string; reason?: string };
 
 export interface RadarProps {
-  /** Whether temet-work's daemon answers. Stopped, as in the real view: no agent runs, and an overturn comes back not sent. Running: seven agents work, two new issues are being refined, and an overturn goes through. */
-  daemon?: "stopped" | "running";
+  /** Whether temet-work's daemon answers, and whether a person holds it. Stopped, as in the real view: no daemon answers, no agent runs, and an overturn comes back not sent. Running: seven agents work, two new issues are being refined, and an overturn goes through. Held: as running, but held since 14:52, so nothing new starts and the agents finish their turn. */
+  daemon?: "stopped" | "running" | "held";
+  /** A hold or resume under way at first: being sent, or refused by the daemon. */
+  hold?: "holding" | "resuming" | "refused";
   /** The issues as a list grouped by `groupBy`, or as a board of stages by milestone. */
   view?: View;
   /** How the list groups the issues at first. */
@@ -115,7 +117,10 @@ function actionsMenu(i: Issue, agents: Agent[], a: Actions, withOpen: boolean) {
   );
 }
 
-function Nav({ agents, issues, open }: { agents: Agent[]; issues: Issue[]; open: number }) {
+/** The daemon's hold as the left column shows it. */
+type Hold = { answering: boolean; held: boolean; since?: string; for?: string; pending?: "hold" | "resume"; error?: string };
+
+function Nav({ agents, issues, open, hold, onHold, onResume }: { agents: Agent[]; issues: Issue[]; open: number; hold: Hold; onHold: () => void; onResume: () => void }) {
   const rows: GroupListAgent[] = agents.map((a) => ({
     id: a.id,
     role: a.id,
@@ -127,6 +132,16 @@ function Nav({ agents, issues, open }: { agents: Agent[]; issues: Issue[]; open:
   for (const i of issues) counts[i.stage] = (counts[i.stage] ?? 0) + 1;
   return (
     <SideNav projects={[{ id: project.id, name: project.name, icon: <GitRepo />, waiting: open }]} selected={project.id}>
+      <HoldControl
+        answering={hold.answering}
+        held={hold.held}
+        heldSince={hold.since}
+        heldFor={hold.for}
+        pending={hold.pending}
+        error={hold.error}
+        onHold={onHold}
+        onResume={onResume}
+      />
       <StageCounts counts={counts} />
       <GroupList
         draggableAgents
@@ -329,9 +344,28 @@ function Side({
 
 /** temet-work's screen for one project: the project, its stages and its agents on the left, Needs you and the issues as a board or a list in the middle, the selected issue on the right. */
 export function Radar({
-  daemon = "stopped", view: firstView = "list", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn, refine: firstRefine,
+  daemon = "stopped", hold: firstHold, view: firstView = "list", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn, refine: firstRefine,
 }: RadarProps) {
-  const running = daemon === "running";
+  const running = daemon !== "stopped";
+  // The hold, from the view's held and held_since. The refused example: Hold pressed on a screen
+  // that had not yet seen a hold someone made from a shell.
+  const [hold, setHold] = useState<Hold>(() => ({
+    answering: running,
+    held: daemon === "held" || firstHold === "resuming",
+    since: daemon === "held" || firstHold === "resuming" ? "14:52" : undefined,
+    for: daemon === "held" || firstHold === "resuming" ? "38 min" : undefined,
+    pending: firstHold === "holding" ? "hold" : firstHold === "resuming" ? "resume" : undefined,
+    error: firstHold === "refused" ? "the daemon is already held, since 14:52; temet-work resume lifts the hold" : undefined,
+  }));
+  // The app sends `temet-work hold` or `temet-work resume`; the next view says whether it held.
+  const holdNow = () => {
+    setHold((h) => ({ ...h, pending: "hold", error: undefined }));
+    window.setTimeout(() => setHold((h) => ({ ...h, pending: undefined, held: true, since: "15:30", for: "just now" })), 900);
+  };
+  const resumeNow = () => {
+    setHold((h) => ({ ...h, pending: "resume", error: undefined }));
+    window.setTimeout(() => setHold((h) => ({ ...h, pending: undefined, held: false, since: undefined, for: undefined })), 900);
+  };
   const [issues, setIssues] = useState(() => issuesFor(running));
   const [agents, setAgents] = useState<Agent[]>(() => (running ? runningAgents : []));
   const [view, setView] = useState<View>(firstView);
@@ -400,7 +434,7 @@ export function Radar({
     <>
       <AppShell
         navLabel="Project, stages and agents"
-        nav={<Nav agents={agents} issues={issues} open={open.length} />}
+        nav={<Nav agents={agents} issues={issues} open={open.length} hold={hold} onHold={holdNow} onResume={resumeNow} />}
         sideLabel={issue ? `Issue ${issue.key}` : undefined}
         // On the board the pane lies over the right of it, so the columns keep their width.
         sideOver={view === "board"}

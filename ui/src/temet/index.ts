@@ -33,3 +33,4 @@ export { IssueCard, type IssueCardProps, type IssueCardAgent } from "./IssueCard
 export { StageBoard, type StageBoardProps, type BoardLane, type BoardIssue } from "./StageBoard";
 export { RefineDialog, type RefineDialogProps, type RefineCheck } from "./RefineDialog";
 export { AGENT_DRAG, ISSUE_DRAG } from "./drag";
+export { HoldControl, type HoldControlProps } from "./HoldControl";

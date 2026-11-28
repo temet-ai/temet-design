@@ -736,6 +736,20 @@ div.tm-issue-quiet {
   color: var(--bp-typography-color-muted);
 }
 
+/* ===== HoldControl ===== */
+.tm-hold-held {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tm-space-2);
+}
+.tm-hold-error {
+  margin-top: var(--tm-space-2);
+}
+/* The held row's two lines line up with the compact rows of the other lists. */
+.tm-hold-row:not(.tm-row-compact) {
+  padding: var(--tm-space-1) var(--tm-space-2);
+}
+
 /* ===== StageCounts ===== */
 .tm-stage-count {
   font-variant-numeric: tabular-nums;

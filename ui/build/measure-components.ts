@@ -99,6 +99,7 @@ const SPECS: Spec[] = [
       ["StageCounts", ["temet-stagecounts--default"]],
       ["IssueCard", ["temet-issuecard--default", "temet-issuecard--selected", "temet-issuecard--quiet"]],
       ["StageBoard", ["temet-stageboard--default"]],
+      ["HoldControl", ["temet-holdcontrol--running", "temet-holdcontrol--held", "temet-holdcontrol--refused", "temet-holdcontrol--not-answering"]],
     ] as [string, string[]][]
   ).map(([component, stories]): Spec => ({ component, stories, selector: "#storybook-root [class*='tm-']", states: ["rest", "hover"], variant: /^(tm-[\w-]+|intent-\w+|minimal)$/, root: "[class*='tm-']" })),
   // RefineDialog renders in a portal, outside the story's root.

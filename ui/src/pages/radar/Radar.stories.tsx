@@ -40,6 +40,18 @@ export const Refine: Story = { args: { view: "board", daemon: "running", selecte
 /** The daemon running: seven agents in the left column and the Agent column, two new issues being refined. An overturn here goes through. */
 export const AgentsRunning: Story = { args: { daemon: "running" } };
 
+/** The daemon held since 14:52: nothing new starts in any project, and the agents at work finish their turn. Resume in the left column starts work again; it asks nothing first, since Hold undoes it. */
+export const Held: Story = { args: { daemon: "held", view: "board", selected: "clacks#219" } };
+
+/** Hold pressed: the button is busy until the daemon answers. */
+export const Holding: Story = { args: { daemon: "running", hold: "holding", view: "board", selected: "clacks#219" } };
+
+/** Resume pressed: the button is busy until the daemon answers. */
+export const Resuming: Story = { args: { daemon: "held", hold: "resuming", view: "board", selected: "clacks#219" } };
+
+/** Refused: Hold was pressed on a screen that had not yet seen a hold made from a shell. The daemon's reply shows under the row; the next view shows the hold. */
+export const HoldRefused: Story = { args: { daemon: "running", hold: "refused", view: "board", selected: "clacks#219" } };
+
 /** Group by Stage: the furthest stage first, so the issues being worked come before the 22 ready and 27 new ones. */
 export const GroupedByStage: Story = { args: { groupBy: "stage" } };
 
