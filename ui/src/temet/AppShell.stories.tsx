@@ -1,13 +1,14 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Search } from "@blueprintjs/icons";
-import { AppShell, CutPanel, Heading, InputGroup, IssueTable, ListRow, Meter, MilestonePanel, PropertyList, StageTag, StatusTag } from "@temet-ai/design";
+import { AppShell, CutPanel, GroupList, Heading, IssuePane,ListRow, Meter, PropertyList, StageTag, StatusTag, TopBar } from "@temet-ai/design";
 
 // AppShell fills the window. On the docs page each example is cut to one height and takes the
-// column's width, with a margin that keeps the frame's edge in view.
+// column's width, with a margin that keeps the frame's edge in view. Its side columns follow the
+// window's width, which the frame does not have, so they take their narrow widths here.
 function ShellFrame({ children }: { children: ReactNode }) {
+  const narrow = { "--tm-col-left": "var(--tm-col-left-narrow)", "--tm-col-right": "var(--tm-col-right-narrow)" } as CSSProperties;
   return (
-    <div style={{ boxSizing: "border-box", width: "100vw", maxWidth: "100%", padding: "var(--tm-space-5)" }}>
+    <div style={{ ...narrow, boxSizing: "border-box", width: "100vw", maxWidth: "100%", padding: "var(--tm-space-5)" }}>
       <div style={{ height: "var(--tm-col-right-narrow)", overflow: "hidden" }}>{children}</div>
     </div>
   );
@@ -94,33 +95,72 @@ export const TwoColumns: Story = {
   ),
 };
 
-/** With a bar across the top, holding the search over every project. */
+/** With TopBar across the top: the product's name and the search over every project. */
 export const WithTopBar: Story = {
   render: (args) => (
     <AppShell
       {...args}
-      top={<InputGroup size="small" leftIcon={<Search />} aria-label="Search issues in every project" defaultValue="keyring" style={{ maxWidth: 320 }} />}
+      navLabel="Projects, agents and machines"
+      top={<TopBar product="temet-work" search={{ label: "Search issues in every project", defaultValue: "keyring" }} />}
       nav={
-        <section>
-          <Heading note="radar 0.4">keyring</Heading>
-          <ListRow compact strong title="builder" meta="omit · opus" end={<StatusTag status="running" />} />
-        </section>
+        <>
+          <GroupList
+            groups={[
+              {
+                id: "sign-in",
+                name: "radar sign-in",
+                note: "radar 0.4",
+                agents: [
+                  { id: "a1", role: "author", where: "omit · sonnet", detail: "Claude · omit · sonnet", status: "running" },
+                  { id: "a2", role: "reviewer", where: "deus · gpt-5-codex", detail: "Codex · deus · gpt-5-codex", status: "waiting" },
+                  { id: "a3", role: "arbiter", where: "omit · opus", detail: "Claude · omit · opus", status: "idle" },
+                ],
+              },
+            ]}
+          />
+          <section>
+            <Heading>Machines</Heading>
+            <Meter label="omit" value={0.75} reading="3 / 4 slots" />
+            <Meter label="deus" value={0.5} reading="1 / 2 slots" />
+            <Meter label="mac" value={1} reading="2 / 2 slots" />
+          </section>
+        </>
       }
+      sideLabel="Issue radar#44"
       side={
-        <CutPanel padded>
-          <PropertyList items={[{ label: "Milestone", value: "radar 0.4" }, { label: "Agent", value: "builder" }]} />
-        </CutPanel>
+        <IssuePane
+          issueKey="radar#44"
+          title="Keep the keyring token out of the CI log"
+          stage="in review"
+          facts={[
+            { label: "Milestone", value: "radar 0.4" },
+            { label: "Agent", value: "builder-2" },
+            { label: "Updated", value: "12 min ago" },
+          ]}
+          plan={{
+            folder: "omit:~/work/radar-2",
+            merge: "squash after CI and one approval",
+            checks: [
+              { doneWhen: "The CI log holds no token", provenBy: "cargo nextest run -p radar-slack ci_log", status: "passed" },
+              { doneWhen: "Signing in still works after a restart", provenBy: "cargo nextest run -p radar-slack sign_in", status: "running" },
+            ],
+          }}
+        />
       }
     >
       <Heading size="page">radar</Heading>
-      <MilestonePanel name="radar 0.4" done={7} total={12} due="12 Dec">
-        <IssueTable
-          issues={[
-            { key: "radar#44", title: "Keep the keyring token out of the CI log", stage: "in review", agent: "builder-2", updated: "12 min ago" },
-            { key: "radar#47", title: "Rotate the deploy key on omit", stage: "working", agent: "reviewer", updated: "1 h ago" },
-          ]}
-        />
-      </MilestonePanel>
+      <CutPanel padded>
+        <Heading note="4 issues">radar 0.4</Heading>
+        <ListRow strong title="radar#44 Keep the keyring token out of the CI log" meta="builder-2 · 12 min ago" end={<StageTag stage="in review" />} />
+        <ListRow strong title="radar#47 Rotate the deploy key on omit" meta="reviewer · 1 h ago" end={<StageTag stage="working" />} />
+        <ListRow strong title="radar#51 Page the channel list past 1,000 channels" meta="arbiter · 2 h ago" end={<StageTag stage="with arbiter" />} />
+        <ListRow strong title="radar#42 Keep the cursor row when a message arrives" meta="author · 3 h ago" end={<StageTag stage="checks" />} />
+      </CutPanel>
+      <CutPanel padded>
+        <Heading note="2 issues">radar 0.5</Heading>
+        <ListRow strong title="radar#55 Search every connected workspace" meta="author · 1 min ago" end={<StageTag stage="working" />} />
+        <ListRow strong title="radar#58 Copy a mouse selection inside tmux" meta="reviewer · 8 min ago" end={<StageTag stage="in review" />} />
+      </CutPanel>
     </AppShell>
   ),
 };
