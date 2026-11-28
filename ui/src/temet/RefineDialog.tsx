@@ -25,6 +25,8 @@ export interface RefineDialogProps {
   onClose: () => void;
   /** Saves the title and the checks with a done-when; `send` is true for "Save and send to refiner". */
   onSave: (title: string, checks: RefineCheck[], send: boolean) => void;
+  /** Called once the dialog has closed. Put the focus back on the button that opened it there, since a menu item that opened it is gone. */
+  onClosed?: () => void;
 }
 
 /**
@@ -33,9 +35,19 @@ export interface RefineDialogProps {
  * edit; Save and send to refiner also hands the issue to a refiner, which writes the plan from it.
  * The dialog closes with its close button, Escape or Cancel, and its buttons sit side by side.
  */
-export function RefineDialog({ isOpen, issueKey, title, checks, onClose, onSave }: RefineDialogProps) {
+export function RefineDialog({ isOpen, issueKey, title, checks, onClose, onSave, onClosed }: RefineDialogProps) {
   const [draftTitle, setTitle] = useState(title);
   const [draft, setDraft] = useState(checks);
+  // The fields size to their text; once the code face has loaded they are sized again, so a
+  // command is not cut to the height it had in the fallback face.
+  const [fonts, setFonts] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void document.fonts.ready.then(() => live && setFonts(true));
+    return () => {
+      live = false;
+    };
+  }, []);
   // A new issue, or the same one opened again, starts from what it has now.
   useEffect(() => {
     if (!isOpen) return;
@@ -46,7 +58,7 @@ export function RefineDialog({ isOpen, issueKey, title, checks, onClose, onSave 
   const set = (n: number, part: Partial<RefineCheck>) => setDraft((c) => c.map((x, i) => (i === n ? { ...x, ...part } : x)));
   const save = (send: boolean) => onSave(draftTitle.trim(), draft.filter((c) => c.doneWhen.trim()), send);
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title={`Refine ${issueKey}`} icon={<Edit />} className="tm-refine">
+    <Dialog isOpen={isOpen} onClose={onClose} onClosed={onClosed} title={`Refine ${issueKey}`} icon={<Edit />} className="tm-refine">
       <DialogBody>
         <FormGroup label="Title" labelFor="tm-refine-title">
           <InputGroup id="tm-refine-title" fill value={draftTitle} onChange={(e) => setTitle(e.target.value)} />
@@ -57,7 +69,7 @@ export function RefineDialog({ isOpen, issueKey, title, checks, onClose, onSave 
             <span>Proven by</span>
           </div>
           {draft.map((c, n) => (
-            <div key={n} className="tm-refine-row">
+            <div key={`${n}:${fonts}`} className="tm-refine-row">
               <TextArea aria-label={`Check ${n + 1}: done when`} fill autoResize value={c.doneWhen} onChange={(e) => set(n, { doneWhen: e.target.value })} />
               <TextArea className="tm-mono" aria-label={`Check ${n + 1}: proven by`} fill autoResize value={c.provenBy} onChange={(e) => set(n, { provenBy: e.target.value })} />
               <Button variant="minimal" icon={<Trash />} aria-label={`Delete check ${n + 1}`} onClick={() => setDraft((x) => x.filter((_, i) => i !== n))} />

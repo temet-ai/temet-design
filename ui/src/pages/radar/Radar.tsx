@@ -93,7 +93,8 @@ type Actions = {
   move: (key: string, stage: StageName) => void;
   assign: (agent: string, key: string) => void;
   unassign: (agent: string) => void;
-  refine: (key: string) => void;
+  /** Opens Refine; `from` is where its menu was, so the focus can go back there. */
+  refine: (key: string, from: "card" | "pane") => void;
   open: (key: string) => void;
 };
 
@@ -104,7 +105,7 @@ function actionsMenu(i: Issue, agents: Agent[], a: Actions, withOpen: boolean) {
     <IssueActions
       stage={i.stage}
       onOpen={withOpen ? () => a.open(i.key) : undefined}
-      onRefine={() => a.refine(i.key)}
+      onRefine={() => a.refine(i.key, withOpen ? "card" : "pane")}
       onMove={(s) => a.move(i.key, s)}
       assignable={agents.filter((x) => x.issue !== i.key).map(label)}
       onAssign={(id) => a.assign(id, i.key)}
@@ -339,6 +340,9 @@ export function Radar({
   const [tab, setTab] = useState<IssueTab | undefined>(firstTab ?? (allDecisions.some((d) => d.issue === firstSelected) ? "decisions" : "plan"));
   const [overturns, setOverturns] = useState<Record<number, Overturn>>(overturn ? { [overturn.decision]: overturn } : {});
   const [refining, setRefining] = useState<string | null>(firstRefine ?? null);
+  // The issue the dialog shows, kept while it closes, and the menu that opened it.
+  const [shownRefine, setShownRefine] = useState<string | null>(firstRefine ?? null);
+  const refineFrom = useRef<"card" | "pane">("pane");
 
   const open = allDecisions.filter((d) => overturns[d.id]?.state !== "sent");
   const decisionsOn = (key: string) => open.filter((d) => d.issue === key).length;
@@ -365,7 +369,21 @@ export function Radar({
     move: (key, stage) => update(key, { stage }),
     assign: (agent, key) => setAgents((list) => list.map((a) => (a.id === agent ? { ...a, issue: key, state: "working" } : a))),
     unassign: (agent) => setAgents((list) => list.map((a) => (a.id === agent ? { ...a, issue: undefined as unknown as string, state: "idle" } : a))),
-    refine: setRefining,
+    refine: (key, from) => {
+      refineFrom.current = from;
+      setRefining(key);
+      setShownRefine(key);
+    },
+  };
+  // Back to the Actions button whose menu opened Refine: the menu item itself is gone.
+  const refineClosed = () => {
+    const key = shownRefine;
+    setShownRefine(null);
+    const button =
+      refineFrom.current === "card"
+        ? document.querySelector<HTMLElement>(`[aria-label="Actions for ${key}"]`)
+        : document.querySelector<HTMLElement>(".tm-shell-pane [aria-label=Actions]");
+    button?.focus();
   };
   const saveRefine = (key: string, title: string, checks: RefineCheck[], sendOn: boolean) => {
     const before = issues.find((i) => i.key === key)!;
@@ -377,7 +395,7 @@ export function Radar({
   };
 
   const issue = selected ? issues.find((i) => i.key === selected) : undefined;
-  const refineIssue = refining ? issues.find((i) => i.key === refining) : undefined;
+  const refineIssue = shownRefine ? issues.find((i) => i.key === shownRefine) : undefined;
   return (
     <>
       <AppShell
@@ -418,7 +436,8 @@ export function Radar({
       </AppShell>
       {refineIssue && (
         <RefineDialog
-          isOpen
+          isOpen={refining != null}
+          onClosed={refineClosed}
           issueKey={refineIssue.key}
           title={refineIssue.title}
           checks={refineIssue.checks.map((c) => ({ doneWhen: c.doneWhen, provenBy: c.provenBy }))}

@@ -172,6 +172,7 @@
   /* StageBoard: a column with issues at least this wide, an empty one its icon wide. */
   --tm-board-col-min: 146px;
   --tm-board-col-empty: 32px;
+  --tm-board-col-narrow: 260px;
   /* A dialog that edits a list of long lines, such as RefineDialog. */
   --tm-dialog-wide: 720px;
   --tm-issue-col-title-min: 272px;

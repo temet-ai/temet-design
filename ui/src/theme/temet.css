@@ -279,6 +279,14 @@
   width: min(var(--tm-col-right), 100%);
   z-index: 2;
 }
+/* Only a StageBoard runs under the pane: the page's head and controls and Needs you keep the
+   width left of it, so they stay in view and in reach. Narrower than 1100 px there is no room
+   beside the pane, which then lies over everything as in any view. */
+@media (min-width: 1100px) {
+  .tm-shell-over > .tm-shell-main > :not(.tm-board) {
+    max-width: calc(100% - var(--tm-col-right));
+  }
+}
 /* Below 1100 px the pane lies over the right of the main column instead of taking a column of its
    own, so the main column keeps the width its tables need. */
 @media (max-width: 1099px) {
@@ -623,19 +631,21 @@ div.tm-issue-quiet {
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
-/* The agents at the left of the last line, how long ago it changed at the right. */
+/* The agents, then how long ago it changed at the right, on a line of its own when the agents
+   leave no room: an agent's name is never cut. */
 .tm-card-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--tm-space-3);
+  gap: var(--tm-space-2) var(--tm-space-3);
 }
 .tm-card-agents {
   display: flex;
-  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--tm-space-2);
   min-width: 0;
+  max-width: 100%;
 }
 .tm-card-updated {
   flex: none;
@@ -712,6 +722,13 @@ div.tm-issue-quiet {
   box-shadow: inset 0 0 0 1px var(--tm-selected-line);
 }
 
+/* In a window narrower than 700 px a card keeps a readable width and the board scrolls sideways. */
+@media (max-width: 699px) {
+  .tm-board {
+    --tm-board-col-min: var(--tm-board-col-narrow);
+  }
+}
+
 /* ===== RefineDialog ===== */
 .tm-refine {
   width: min(var(--tm-dialog-wide), calc(100vw - 2 * var(--tm-space-6)));
@@ -730,6 +747,22 @@ div.tm-issue-quiet {
 }
 .tm-refine-row {
   margin-bottom: var(--tm-space-3);
+}
+/* Below 700 px a check's proven-by goes under its done-when. */
+@media (max-width: 699px) {
+  .tm-refine-head {
+    display: none;
+  }
+  .tm-refine-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .tm-refine-row > :nth-child(2) {
+    grid-column: 1;
+  }
+  .tm-refine-row > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+  }
 }
 /* A proven-by is a command, in the code face. Beats `.bp6-input { font-family: inherit }`. */
 .tm-refine-row textarea.tm-mono {
