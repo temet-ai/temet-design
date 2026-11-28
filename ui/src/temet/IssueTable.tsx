@@ -84,7 +84,9 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
   if (!issues.length)
     return (
       <div {...rest} ref={self} className={className}>
-        <SectionCard className="tm-issue-quiet">No issues</SectionCard>
+        <SectionCard padded={false} className="tm-issue-quiet">
+          No issues
+        </SectionCard>
       </div>
     );
 

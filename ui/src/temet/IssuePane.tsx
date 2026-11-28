@@ -81,8 +81,8 @@ export interface IssuePaneProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
 
 /**
  * temet-work's right column: the selected issue's title, key and stage, then its plan, pull
- * request, review rounds and decisions as tabs. For an issue with none of those yet, pass `facts`.
- * It goes in AppShell's `side`.
+ * request, review rounds and decisions as tabs; with only one of those it shows it with no tab
+ * row. For an issue with none of them yet, pass `facts`. It goes in AppShell's `side`.
  */
 export function IssuePane({
   issueKey, title, stage, facts, plan, pull, rounds, decisions, tab, defaultTab, onTabChange, onOverturn, className, children, ...rest
@@ -148,7 +148,8 @@ export function IssuePane({
           <PropertyList items={facts} />
         </CutPanel>
       )}
-      {tabs.length > 0 && (
+      {tabs.length === 1 && tabs[0].panel}
+      {tabs.length > 1 && (
         <Tabs
           id={id}
           selectedTabId={open}

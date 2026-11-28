@@ -344,6 +344,10 @@
   margin-top: calc(0px - var(--tm-space-1));
   margin-bottom: calc(0px - var(--tm-space-1));
 }
+/* "No issues" in place of a table: one inset, alone or in a MilestonePanel. */
+div.tm-issue-quiet {
+  padding: var(--tm-space-6);
+}
 .tm-issue-quiet {
   color: var(--bp-typography-color-muted);
 }

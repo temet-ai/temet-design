@@ -71,7 +71,7 @@ export const NeedsYou: Story = {
         title="Drop the cached session on every retry"
         meta={
           <>
-            <span>radar#44</span>
+            <span className="tm-decision-issue">radar#44</span>
             <span>builder-2</span>
             <Tag minimal intent="warning" icon={<WarningSign />}>
               high to undo

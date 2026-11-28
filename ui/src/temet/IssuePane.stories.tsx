@@ -62,6 +62,11 @@ export const Plan: Story = {
   args: { defaultTab: "plan" },
 };
 
+/** With only a plan there is no tab row. */
+export const PlanOnly: Story = {
+  args: { pull: undefined, rounds: undefined, decisions: undefined, defaultTab: "plan" },
+};
+
 export const PullRequest: Story = {
   args: { defaultTab: "pull" },
 };

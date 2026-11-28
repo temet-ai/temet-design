@@ -1,15 +1,36 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AppShell, CutPanel, GroupList, Heading, IssuePane,ListRow, Meter, PropertyList, StageTag, StatusTag, TopBar } from "@temet-ai/design";
 
-// AppShell fills the window. On the docs page each example is cut to one height and takes the
-// column's width, with a margin that keeps the frame's edge in view. Its side columns follow the
-// window's width, which the frame does not have, so they take their narrow widths here.
+// AppShell fills the window. On the docs page each example is cut off under its longest column's
+// content and takes the column's width, with a margin that keeps the frame's edge in view. Its side
+// columns follow the window's width, which the frame does not have, so they take their narrow
+// widths here.
 function ShellFrame({ children }: { children: ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = frame.current!;
+    const columns = [...el.querySelectorAll<HTMLElement>(".tm-shell-col")];
+    const fit = () => {
+      const bar = el.querySelector<HTMLElement>(".tm-shell-bar")?.offsetHeight ?? 0;
+      const needs = columns.map((column) => {
+        const last = column.lastElementChild;
+        if (!last) return 0;
+        return last.getBoundingClientRect().bottom - column.getBoundingClientRect().top + column.scrollTop + parseFloat(getComputedStyle(column).paddingBottom);
+      });
+      el.style.height = `${Math.ceil(bar + Math.max(...needs))}px`;
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    columns.forEach((column) => [...column.children].forEach((child) => watch.observe(child)));
+    return () => watch.disconnect();
+  }, []);
   const narrow = { "--tm-col-left": "var(--tm-col-left-narrow)", "--tm-col-right": "var(--tm-col-right-narrow)" } as CSSProperties;
   return (
     <div style={{ ...narrow, boxSizing: "border-box", width: "100vw", maxWidth: "100%", padding: "var(--tm-space-5)" }}>
-      <div style={{ height: "var(--tm-col-right-narrow)", overflow: "hidden" }}>{children}</div>
+      <div ref={frame} style={{ overflow: "hidden" }}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -66,8 +87,8 @@ export const ThreeColumns: Story = {
       <Heading size="page">radar</Heading>
       <CutPanel padded>
         <Heading note="2 issues">radar 0.4</Heading>
-        <ListRow strong title="radar#44 Keep the keyring token out of the CI log" meta="builder-2 · 12 min ago" end={<StageTag stage="in review" />} />
-        <ListRow strong title="radar#47 Rotate the deploy key on omit" meta="reviewer · 1 h ago" end={<StageTag stage="working" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#44</span> Keep the keyring token out of the CI log</>} meta="builder-2 · 12 min ago" end={<StageTag stage="in review" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#47</span> Rotate the deploy key on omit</>} meta="reviewer · 1 h ago" end={<StageTag stage="working" />} />
       </CutPanel>
     </AppShell>
   ),
@@ -151,15 +172,15 @@ export const WithTopBar: Story = {
       <Heading size="page">radar</Heading>
       <CutPanel padded>
         <Heading note="4 issues">radar 0.4</Heading>
-        <ListRow strong title="radar#44 Keep the keyring token out of the CI log" meta="builder-2 · 12 min ago" end={<StageTag stage="in review" />} />
-        <ListRow strong title="radar#47 Rotate the deploy key on omit" meta="reviewer · 1 h ago" end={<StageTag stage="working" />} />
-        <ListRow strong title="radar#51 Page the channel list past 1,000 channels" meta="arbiter · 2 h ago" end={<StageTag stage="with arbiter" />} />
-        <ListRow strong title="radar#42 Keep the cursor row when a message arrives" meta="author · 3 h ago" end={<StageTag stage="checks" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#44</span> Keep the keyring token out of the CI log</>} meta="builder-2 · 12 min ago" end={<StageTag stage="in review" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#47</span> Rotate the deploy key on omit</>} meta="reviewer · 1 h ago" end={<StageTag stage="working" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#51</span> Page the channel list past 1,000 channels</>} meta="arbiter · 2 h ago" end={<StageTag stage="with arbiter" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#42</span> Keep the cursor row when a message arrives</>} meta="author · 3 h ago" end={<StageTag stage="checks" />} />
       </CutPanel>
       <CutPanel padded>
         <Heading note="2 issues">radar 0.5</Heading>
-        <ListRow strong title="radar#55 Search every connected workspace" meta="author · 1 min ago" end={<StageTag stage="working" />} />
-        <ListRow strong title="radar#58 Copy a mouse selection inside tmux" meta="reviewer · 8 min ago" end={<StageTag stage="in review" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#55</span> Search every connected workspace</>} meta="author · 1 min ago" end={<StageTag stage="working" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#58</span> Copy a mouse selection inside tmux</>} meta="reviewer · 8 min ago" end={<StageTag stage="in review" />} />
       </CutPanel>
     </AppShell>
   ),
