@@ -1,5 +1,7 @@
 {
   "renames": {
+    "ListRow / tm-attention-text tm-row-end / hover": "ListRow / tm-decision-deadline tm-row-meta / hover",
+    "ListRow / tm-attention-text tm-row-end / rest": "ListRow / tm-decision-deadline tm-row-meta / rest",
     "DecisionRow / tm-attention-text tm-row-meta / hover": "DecisionRow / tm-decision-deadline tm-row-meta / hover",
     "DecisionRow / tm-attention-text tm-row-meta / rest": "DecisionRow / tm-decision-deadline tm-row-meta / rest",
     "NeedsYou / tm-attention-text tm-row-meta / hover": "NeedsYou / tm-decision-deadline tm-row-meta / hover",

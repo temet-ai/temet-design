@@ -13,7 +13,7 @@ export function AttentionButton({ className, ...rest }: AttentionButtonProps) {
 
 export interface AttentionTextProps extends HTMLAttributes<HTMLSpanElement> {}
 
-/** Text in the attention colour, such as "Overturn before merge". Colour on the text only, never a fill behind it. */
+/** Text in the attention colour, such as the "Needs you" heading. Colour on the text only, never a fill behind it. */
 export function AttentionText({ className, ...rest }: AttentionTextProps) {
   return <span {...rest} className={["tm-attention-text", className].filter(Boolean).join(" ")} />;
 }

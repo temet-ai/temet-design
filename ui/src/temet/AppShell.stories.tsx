@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Search } from "@blueprintjs/icons";
-import { AppShell, CutPanel, Heading, InputGroup, ListRow, Meter, PropertyList, StageTag, StatusTag } from "@temet-ai/design";
+import { AppShell, CutPanel, Heading, InputGroup, IssueTable, ListRow, Meter, MilestonePanel, PropertyList, StageTag, StatusTag } from "@temet-ai/design";
 
 // AppShell fills the window. On the docs page each example is cut to one height and takes the
 // column's width, with a margin that keeps the frame's edge in view.
@@ -113,6 +113,14 @@ export const WithTopBar: Story = {
       }
     >
       <Heading size="page">radar</Heading>
+      <MilestonePanel name="radar 0.4" done={7} total={12} due="12 Dec">
+        <IssueTable
+          issues={[
+            { key: "radar#44", title: "Keep the keyring token out of the CI log", stage: "in review", agent: "builder-2", updated: "12 min ago" },
+            { key: "radar#47", title: "Rotate the deploy key on omit", stage: "working", agent: "reviewer", updated: "1 h ago" },
+          ]}
+        />
+      </MilestonePanel>
     </AppShell>
   ),
 };

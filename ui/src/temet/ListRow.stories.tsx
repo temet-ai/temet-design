@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { WarningSign } from "@blueprintjs/icons";
-import { AttentionButton, AttentionText, CutPanel, Heading, ListRow, PropertyList, StatusTag, Tag } from "@temet-ai/design";
+import { AttentionButton, CutPanel,Heading, ListRow, PropertyList, StatusTag, Tag } from "@temet-ai/design";
 
 const meta = {
   title: "temet/ListRow",
@@ -76,14 +76,10 @@ export const NeedsYou: Story = {
             <Tag minimal intent="warning" icon={<WarningSign />}>
               high to undo
             </Tag>
+            <span className="tm-decision-deadline">Overturn before merge</span>
           </>
         }
-        end={
-          <>
-            <AttentionText>Overturn before merge</AttentionText>
-            <AttentionButton size="small" text="Overturn" />
-          </>
-        }
+        end={<AttentionButton size="small" text="Overturn" />}
       />
     </CutPanel>
   ),
