@@ -3,8 +3,11 @@ import { useRef } from "react";
 import { Notifications } from "@blueprintjs/icons";
 import { Button, OverlayToaster, Toast } from "@temet-ai/design";
 
-/** How long a toast stays, from --tm-d-toast; until the theme defines it the toast stays until dismissed. */
-const toastTimeout = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tm-d-toast")) || 0;
+/** How long a toast stays, from --tm-d-toast, which the browser may give in s or ms; without it the toast stays until dismissed. */
+const toastTimeout = () => {
+  const v = getComputedStyle(document.documentElement).getPropertyValue("--tm-d-toast").trim();
+  return (parseFloat(v) || 0) * (v.endsWith("ms") ? 1 : v.endsWith("s") ? 1000 : 1);
+};
 
 const meta = {
   title: "Blueprint/Toast",

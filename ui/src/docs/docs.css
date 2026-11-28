@@ -24,6 +24,17 @@
   background: var(--tm-surface-page);
   clip-path: polygon(var(--tm-cut-in) 0, 100% 0, 100% calc(100% - var(--tm-cut-in)), calc(100% - var(--tm-cut-in)) 100%, 0 100%, 0 var(--tm-cut-in));
 }
+/* The docs page sits on the page ground, so a panel drawn in a frame (a drawer, a dialog) keeps
+   its edge against the page in the light theme, where the panel and Storybook's docs ground are
+   both white, and the frame's cut stays visible under it. */
+.sbdocs.sbdocs-wrapper {
+  background: var(--tm-surface-page);
+}
+/* The props table's body carries Storybook's blurred drop-shadow filter; its rows keep their
+   1 px borders. */
+.sbdocs .docblock-argstable-body {
+  filter: none;
+}
 /* The frame's toolbar (zoom and open buttons) has its own panel fill, which would hide the cut. */
 .sbdocs.sbdocs-preview > div:first-child {
   background: transparent;

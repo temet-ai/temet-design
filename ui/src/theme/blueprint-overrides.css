@@ -215,6 +215,10 @@ table.bp6-html-table,
 .bp6-running-text h5, h5.bp6-heading,
 .bp6-running-text h6, h6.bp6-heading,
 .bp6-dark h5.bp6-heading, .bp6-dark h6.bp6-heading { color: var(--bp-typography-color-muted); }
+/* A callout's title is an h5, so the muted colour above would draw it lighter than the text under
+   it; a callout with no intent gives its title the callout's own text colour (an intent callout
+   colours its title through Blueprint). Beats `.bp6-dark h5.bp6-heading` and the muted rule above. */
+.bp6-callout:not([class*="bp6-intent-"]) .bp6-heading { color: inherit; }
 
 /* Blueprint sets no font on a text area, so it shows the browser's monospace beside the sans of
    every other input. Beats the user agent's `textarea { font-family: monospace }`. */
