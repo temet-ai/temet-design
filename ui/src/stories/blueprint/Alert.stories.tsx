@@ -8,8 +8,7 @@ const meta = {
   component: Alert,
   args: {
     isOpen: true,
-    icon: "undo",
-    intent: "danger",
+    intent: "primary",
     cancelButtonText: "Cancel",
     confirmButtonText: "Overturn",
     onCancel: fn(),
@@ -28,7 +27,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Merge: Story = {
-  args: { intent: "primary", icon: "git-merge", confirmButtonText: "Merge" },
+  args: { confirmButtonText: "Merge" },
   render: (args) => (
     <Alert {...args}>
       <p>Merge radar#44 with squash after CI and one approval.</p>
