@@ -1,6 +1,6 @@
 {
-  "commit": "d89e011b720defc9931f6018d94a0bbec9fb41b2",
-  "storybook": "http://127.0.0.1:6107",
+  "commit": "97d73f2268581d90e98d2758b5a7ca7533153359",
+  "storybook": "http://127.0.0.1:6109",
   "parts": [
     {
       "id": "temet-appshell",
@@ -113,6 +113,22 @@
     {
       "id": "temet-topbar",
       "name": "TopBar"
+    },
+    {
+      "id": "temet-issueactions",
+      "name": "IssueActions"
+    },
+    {
+      "id": "temet-issuecard",
+      "name": "IssueCard"
+    },
+    {
+      "id": "temet-refinedialog",
+      "name": "RefineDialog"
+    },
+    {
+      "id": "temet-stageboard",
+      "name": "StageBoard"
     },
     {
       "id": "pages-temet-work-radar",
@@ -18548,6 +18564,66 @@
             }
           }
         },
+        "tm-issue-head tm-issue-head-buttons": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 24,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 24,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
         "tm-issue-stack tm-props": {
           "rest": {
             "background": "#00000000",
@@ -21345,6 +21421,3135 @@
             "fontSize": 12,
             "fontWeight": 400,
             "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        }
+      },
+      "StageCounts": {
+        "tm-heading tm-heading-section tm-list-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 18,
+            "padding": [
+              0,
+              4,
+              0,
+              4
+            ],
+            "fontSize": 14,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 18,
+            "padding": [
+              0,
+              4,
+              0,
+              4
+            ],
+            "fontSize": 14,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-heading tm-heading-section tm-heading-text tm-list-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 18,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 14,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 18,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 14,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row tm-row-compact": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "color": "#ffffff14"
+            },
+            "radius": 0,
+            "height": 27.7,
+            "padding": [
+              2,
+              4,
+              2,
+              4
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "color": "#ffffff14"
+            },
+            "radius": 0,
+            "height": 27.7,
+            "padding": [
+              2,
+              4,
+              2,
+              4
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row tm-row-compact tm-row-main": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 22.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 22.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row-main tm-row-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 22.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 22.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "minimal tm-row-title tm-status": {
+          "rest": {
+            "background": "#978da926",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#978da926",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row tm-row-compact tm-row-end": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row-end tm-stage-count": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row-end tm-stage-count tm-stage-none": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        }
+      },
+      "IssueCard": {
+        "tm-card": {
+          "rest": {
+            "background": "#1b1622ff",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 159.53,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#ffffff2e"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#241d2dff",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 159.53,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#ffffff2e"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-head": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-head tm-mono": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-attention-text tm-card-head tm-card-needs": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#ff9e4aff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#ff9e4aff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-foot": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 63.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 63.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-agents tm-card-foot": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 44,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 44,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "intent-primary minimal tm-card-agents tm-status": {
+          "rest": {
+            "background": "#5b21b633",
+            "text": "#9773f7ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#5b21b633",
+            "text": "#9773f7ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-foot tm-card-muted tm-card-updated": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-selected": {
+          "rest": {
+            "background": "#5b21b633",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 159.53,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": -1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#5b21b633",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 159.53,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": -1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-head tm-card-selected": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-selected tm-card-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-foot tm-card-selected": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 63.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 63.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        }
+      },
+      "StageBoard": {
+        "tm-board": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 751.55,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 751.55,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board tm-board-head": {
+          "rest": {
+            "background": "#14101aff",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#ffffff2e"
+            },
+            "radius": 0,
+            "height": 33,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#14101aff",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#ffffff2e"
+            },
+            "radius": 0,
+            "height": 33,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "minimal tm-board-head tm-status": {
+          "rest": {
+            "background": "#978da926",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#978da926",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-count tm-board-head": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board tm-board-head tm-board-head-empty": {
+          "rest": {
+            "background": "#14101aff",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#ffffff2e"
+            },
+            "radius": 0,
+            "height": 33.7,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#14101aff",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#ffffff2e"
+            },
+            "radius": 0,
+            "height": 33.7,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-head tm-board-head-empty tm-board-icon": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board tm-board-lane": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#ffffff14"
+            },
+            "radius": 0,
+            "height": 33,
+            "padding": [
+              4,
+              0,
+              4,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#ffffff14"
+            },
+            "radius": 0,
+            "height": 33,
+            "padding": [
+              4,
+              0,
+              4,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "minimal tm-board-lane tm-disclosure-head": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#ffffffff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 24,
+            "padding": [
+              0,
+              8,
+              0,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#685e783d",
+            "text": "#ffffffff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 24,
+            "padding": [
+              0,
+              8,
+              0,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-lane tm-board-lane-note": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board tm-board-cell": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 106.83,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 106.83,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-cell tm-card": {
+          "rest": {
+            "background": "#1b1622ff",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 94.83,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#ffffff2e"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#241d2dff",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 94.83,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#ffffff2e"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-head": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-head tm-mono": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 33.41,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 33.41,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-foot": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-agents tm-card-foot": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 0,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 0,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-foot tm-card-muted tm-card-updated": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board tm-board-cell tm-board-cell-empty": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 26,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 26,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-attention-text tm-card-head tm-card-needs": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#ff9e4aff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#ff9e4aff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "intent-primary minimal tm-card-agents tm-status": {
+          "rest": {
+            "background": "#5b21b633",
+            "text": "#9773f7ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#5b21b633",
+            "text": "#9773f7ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-cell tm-card tm-card-selected": {
+          "rest": {
+            "background": "#5b21b633",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 116.11,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": -1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#5b21b633",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 116.11,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": -1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-head tm-card-selected": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-selected tm-card-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-foot tm-card-selected": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 20,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 20,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-cell tm-board-count": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        }
+      },
+      "RefineDialog": {
+        "tm-refine: tm-refine": {
+          "rest": {
+            "background": "#1b1622ff",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 398.13,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": false,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#ffffff2e"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        ".tm-refine [class*='tm-']: tm-refine tm-refine-checks": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 214.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        ".tm-refine [class*='tm-']: tm-refine-checks tm-refine-head": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#a8a0b4ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 19.42,
+            "padding": [
+              0,
+              0,
+              4,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        ".tm-refine [class*='tm-']: tm-refine-checks tm-refine-row": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 49,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        ".tm-refine [class*='tm-']: tm-mono tm-refine-row": {
+          "rest": {
+            "background": "#14101a4d",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 47,
+            "padding": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 0,
+                "color": "#967be800"
+              },
+              {
+                "inset": false,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 0,
+                "color": "#967be800"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#ffffff33"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": -1,
+                "blur": 1,
+                "spread": 0,
+                "color": "#ffffff4d"
+              }
+            ],
             "outline": {
               "width": 0,
               "color": null,
@@ -39472,6 +42677,66 @@
             }
           }
         },
+        "tm-issue-head tm-issue-head-buttons": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 24,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 24,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
         "tm-issue-stack tm-props": {
           "rest": {
             "background": "#00000000",
@@ -42233,6 +45498,3135 @@
             "fontSize": 12,
             "fontWeight": 400,
             "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        }
+      },
+      "StageCounts": {
+        "tm-heading tm-heading-section tm-list-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 18,
+            "padding": [
+              0,
+              4,
+              0,
+              4
+            ],
+            "fontSize": 14,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 18,
+            "padding": [
+              0,
+              4,
+              0,
+              4
+            ],
+            "fontSize": 14,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-heading tm-heading-section tm-heading-text tm-list-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 18,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 14,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 18,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 14,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row tm-row-compact": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "color": "#14101a14"
+            },
+            "radius": 0,
+            "height": 27.7,
+            "padding": [
+              2,
+              4,
+              2,
+              4
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "color": "#14101a14"
+            },
+            "radius": 0,
+            "height": 27.7,
+            "padding": [
+              2,
+              4,
+              2,
+              4
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row tm-row-compact tm-row-main": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 22.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 22.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row-main tm-row-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 22.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 22.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "minimal tm-row-title tm-status": {
+          "rest": {
+            "background": "#978da926",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#978da926",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row tm-row-compact tm-row-end": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row-end tm-stage-count": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-row-end tm-stage-count tm-stage-none": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16.7,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        }
+      },
+      "IssueCard": {
+        "tm-card": {
+          "rest": {
+            "background": "#ffffffff",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 159.53,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#14101a2e"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#f7f6f9ff",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 159.53,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#14101a2e"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-head": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-head tm-mono": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-attention-text tm-card-head tm-card-needs": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#bf330cff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#bf330cff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-foot": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 63.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 63.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-agents tm-card-foot": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 44,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 44,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "intent-primary minimal tm-card-agents tm-status": {
+          "rest": {
+            "background": "#5b21b61a",
+            "text": "#4c1d95ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#5b21b61a",
+            "text": "#4c1d95ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-foot tm-card-muted tm-card-updated": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-selected": {
+          "rest": {
+            "background": "#5b21b61f",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 159.53,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": -1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#5b21b61f",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 159.53,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": -1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-head tm-card-selected": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-selected tm-card-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-foot tm-card-selected": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 63.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 63.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        }
+      },
+      "StageBoard": {
+        "tm-board": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 751.55,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 751.55,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board tm-board-head": {
+          "rest": {
+            "background": "#efedf2ff",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#14101a2e"
+            },
+            "radius": 0,
+            "height": 33,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#efedf2ff",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#14101a2e"
+            },
+            "radius": 0,
+            "height": 33,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "minimal tm-board-head tm-status": {
+          "rest": {
+            "background": "#978da926",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#978da926",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-count tm-board-head": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board tm-board-head tm-board-head-empty": {
+          "rest": {
+            "background": "#efedf2ff",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#14101a2e"
+            },
+            "radius": 0,
+            "height": 33.7,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#efedf2ff",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#14101a2e"
+            },
+            "radius": 0,
+            "height": 33.7,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-head tm-board-head-empty tm-board-icon": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 16,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board tm-board-lane": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#14101a14"
+            },
+            "radius": 0,
+            "height": 33,
+            "padding": [
+              4,
+              0,
+              4,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "color": "#14101a14"
+            },
+            "radius": 0,
+            "height": 33,
+            "padding": [
+              4,
+              0,
+              4,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "minimal tm-board-lane tm-disclosure-head": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 24,
+            "padding": [
+              0,
+              8,
+              0,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#473d5514",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 24,
+            "padding": [
+              0,
+              8,
+              0,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 600,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-lane tm-board-lane-note": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board tm-board-cell": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 106.83,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 106.83,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-cell tm-card": {
+          "rest": {
+            "background": "#ffffffff",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 94.83,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#14101a2e"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#f7f6f9ff",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 94.83,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#14101a2e"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-head": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-head tm-mono": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 33.41,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 33.41,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-foot": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-agents tm-card-foot": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 0,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 0,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card-foot tm-card-muted tm-card-updated": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board tm-board-cell tm-board-cell-empty": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 26,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 26,
+            "padding": [
+              6,
+              0,
+              6,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-attention-text tm-card-head tm-card-needs": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#bf330cff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#bf330cff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "intent-primary minimal tm-card-agents tm-status": {
+          "rest": {
+            "background": "#5b21b61a",
+            "text": "#4c1d95ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#5b21b61a",
+            "text": "#4c1d95ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 20,
+            "padding": [
+              2,
+              6,
+              2,
+              6
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-cell tm-card tm-card-selected": {
+          "rest": {
+            "background": "#5b21b61f",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 116.11,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": -1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#5b21b61f",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 116.11,
+            "padding": [
+              6,
+              8,
+              6,
+              8
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": -1,
+                "blur": 0,
+                "spread": 0,
+                "color": "#5b21b6ff"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-head tm-card-selected": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 26,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-selected tm-card-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 50.11,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-card tm-card-foot tm-card-selected": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 20,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 20,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-board-cell tm-board-count": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        }
+      },
+      "RefineDialog": {
+        "tm-refine: tm-refine": {
+          "rest": {
+            "background": "#f7f6f9ff",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 398.13,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": false,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#14101a2e"
+              }
+            ],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        ".tm-refine [class*='tm-']: tm-refine tm-refine-checks": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 214.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        ".tm-refine [class*='tm-']: tm-refine-checks tm-refine-head": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#685e78ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 19.42,
+            "padding": [
+              0,
+              0,
+              4,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        ".tm-refine [class*='tm-']: tm-refine-checks tm-refine-row": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 49,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        ".tm-refine [class*='tm-']: tm-mono tm-refine-row": {
+          "rest": {
+            "background": "#ffffffff",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 2,
+            "height": 47,
+            "padding": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 0,
+                "color": "#47089500"
+              },
+              {
+                "inset": false,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 0,
+                "color": "#47089500"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": 0,
+                "blur": 0,
+                "spread": 1,
+                "color": "#14101a33"
+              },
+              {
+                "inset": true,
+                "x": 0,
+                "y": 1,
+                "blur": 1,
+                "spread": 0,
+                "color": "#14101a4d"
+              }
+            ],
             "outline": {
               "width": 0,
               "color": null,
