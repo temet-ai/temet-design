@@ -1,6 +1,6 @@
 {
-  "commit": "8369829b32a9224447a290326fce860edf944551",
-  "storybook": "http://127.0.0.1:57477",
+  "commit": "17a757217b67f131ebb3096154c27fa16690b0ec",
+  "storybook": "http://127.0.0.1:6217",
   "parts": [
     {
       "id": "temet-appshell",
