@@ -1,6 +1,6 @@
 {
-  "commit": "c3b0e8e6eaefd701a44f9a4608fcc58d22c7f119",
-  "storybook": "http://127.0.0.1:51998",
+  "commit": "35b07eee2e4cd4f6f51470393219f0368032f36c",
+  "storybook": "http://127.0.0.1:51467",
   "parts": [
     {
       "id": "temet-appshell",
@@ -7718,7 +7718,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 55.7,
+            "height": 73.13,
             "padding": [
               1,
               1,
@@ -7747,7 +7747,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 55.7,
+            "height": 73.13,
             "padding": [
               1,
               1,
@@ -7778,7 +7778,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 53.7,
+            "height": 71.13,
             "padding": [
               0,
               0,
@@ -7807,7 +7807,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 53.7,
+            "height": 71.13,
             "padding": [
               0,
               0,
@@ -7838,7 +7838,7 @@
               "color": "#ffffff14"
             },
             "radius": 0,
-            "height": 53.7,
+            "height": 71.13,
             "padding": [
               8,
               12,
@@ -7867,7 +7867,7 @@
               "color": "#ffffff14"
             },
             "radius": 0,
-            "height": 53.7,
+            "height": 71.13,
             "padding": [
               8,
               12,
@@ -7898,7 +7898,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 36.7,
+            "height": 54.13,
             "padding": [
               0,
               0,
@@ -7927,7 +7927,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 36.7,
+            "height": 54.13,
             "padding": [
               0,
               0,
@@ -7935,6 +7935,66 @@
               0
             ],
             "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-decision-issue tm-row-meta": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
             "fontWeight": 400,
             "shadow": [],
             "outline": {
@@ -10343,6 +10403,66 @@
               0
             ],
             "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-decision-issue tm-row-strong tm-row-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#f7f6f9ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
             "fontWeight": 400,
             "shadow": [],
             "outline": {
@@ -17524,12 +17644,12 @@
               "color": null
             },
             "radius": 0,
-            "height": 56.7,
+            "height": 48.7,
             "padding": [
-              20,
-              20,
-              20,
-              20
+              16,
+              16,
+              16,
+              16
             ],
             "fontSize": 13,
             "fontWeight": 400,
@@ -17553,12 +17673,12 @@
               "color": null
             },
             "radius": 0,
-            "height": 56.7,
+            "height": 48.7,
             "padding": [
-              20,
-              20,
-              20,
-              20
+              16,
+              16,
+              16,
+              16
             ],
             "fontSize": 13,
             "fontWeight": 400,
@@ -27506,7 +27626,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 55.7,
+            "height": 73.13,
             "padding": [
               1,
               1,
@@ -27535,7 +27655,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 55.7,
+            "height": 73.13,
             "padding": [
               1,
               1,
@@ -27566,7 +27686,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 53.7,
+            "height": 71.13,
             "padding": [
               0,
               0,
@@ -27595,7 +27715,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 53.7,
+            "height": 71.13,
             "padding": [
               0,
               0,
@@ -27626,7 +27746,7 @@
               "color": "#14101a14"
             },
             "radius": 0,
-            "height": 53.7,
+            "height": 71.13,
             "padding": [
               8,
               12,
@@ -27655,7 +27775,7 @@
               "color": "#14101a14"
             },
             "radius": 0,
-            "height": 53.7,
+            "height": 71.13,
             "padding": [
               8,
               12,
@@ -27686,7 +27806,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 36.7,
+            "height": 54.13,
             "padding": [
               0,
               0,
@@ -27715,7 +27835,7 @@
               "color": null
             },
             "radius": 0,
-            "height": 36.7,
+            "height": 54.13,
             "padding": [
               0,
               0,
@@ -27723,6 +27843,66 @@
               0
             ],
             "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-decision-issue tm-row-meta": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15.42,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
             "fontWeight": 400,
             "shadow": [],
             "outline": {
@@ -30131,6 +30311,66 @@
               0
             ],
             "fontSize": 13,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          }
+        },
+        "tm-decision-issue tm-row-strong tm-row-title": {
+          "rest": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
+            "fontWeight": 400,
+            "shadow": [],
+            "outline": {
+              "width": 0,
+              "color": null,
+              "offset": 0
+            }
+          },
+          "hover": {
+            "background": "#00000000",
+            "text": "#1b1622ff",
+            "border": {
+              "width": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "color": null
+            },
+            "radius": 0,
+            "height": 15,
+            "padding": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "fontSize": 12,
             "fontWeight": 400,
             "shadow": [],
             "outline": {
@@ -37312,12 +37552,12 @@
               "color": null
             },
             "radius": 0,
-            "height": 56.7,
+            "height": 48.7,
             "padding": [
-              20,
-              20,
-              20,
-              20
+              16,
+              16,
+              16,
+              16
             ],
             "fontSize": 13,
             "fontWeight": 400,
@@ -37341,12 +37581,12 @@
               "color": null
             },
             "radius": 0,
-            "height": 56.7,
+            "height": 48.7,
             "padding": [
-              20,
-              20,
-              20,
-              20
+              16,
+              16,
+              16,
+              16
             ],
             "fontSize": 13,
             "fontWeight": 400,
