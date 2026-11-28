@@ -395,6 +395,15 @@
 .tm-check-toggle-none {
   visibility: hidden;
 }
+/* A check's Send button shows on the row under the pointer or holding the focus; it stays in
+   the tab order, and shows when it has the focus. */
+.tm-check-send {
+  opacity: 0;
+}
+.tm-row:hover .tm-check-send,
+.tm-row:focus-within .tm-check-send {
+  opacity: 1;
+}
 /* A command's word moves to the next line whole; one wider than the line breaks inside. */
 .tm-check-word {
   display: inline-block;

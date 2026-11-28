@@ -398,7 +398,7 @@ function Side({
         onTabChange={onTab}
         onOverturn={(d, _row, choice) => onOverturn(own.find((x) => String(x.id) === d.id)!, choice)}
         onSendDecision={(d) => actions.send({ item: `decision ${d.id} on ${i.key}`, preview: d.question ?? d.took, context: ["its options and why", ...contextOf(i, own.length)], issue: i.key })}
-        onSendCheck={(c, n) => actions.send({ item: `check ${n + 1} on ${i.key}`, preview: c.doneWhen, context: [`proven by ${c.provenBy.split(" ").slice(0, 4).join(" ")}…`, ...contextOf(i, own.length)], issue: i.key })}
+        onSendCheck={(c, n) => actions.send({ item: `check ${n + 1} on ${i.key}`, preview: c.doneWhen, context: ["how it is proven", ...contextOf(i, own.length)], issue: i.key })}
         onSendPoint={(r, p) => actions.send({ item: `a round ${r.round} point on ${i.key}`, preview: p.text, context: [p.reply ? "the author's reply" : "no reply yet", ...contextOf(i, own.length)], issue: i.key })}
         onClose={onClose}
       />
@@ -457,7 +457,7 @@ export function Radar({
     return {
       issue: { item: i.key, preview: i.title, context: ctx, issue: i.key },
       decision: { item: `decision 2 on ${i.key}`, preview: d.question, context: ["its options and why", ...ctx], issue: i.key },
-      check: { item: `check 1 on ${i.key}`, preview: i.checks[0].doneWhen, context: ["proven by cargo nextest run -p…", ...ctx], issue: i.key },
+      check: { item: `check 1 on ${i.key}`, preview: i.checks[0].doneWhen, context: ["how it is proven", ...ctx], issue: i.key },
       point: { item: `a round 1 point on ${i.key}`, preview: i.reviews[0].points[0].text, context: ["the author's reply", ...ctx], issue: i.key },
       problem: { item: problems[1].name, preview: problems[1].text, context: contextOf(baseIssues.find((x) => x.key === "clacks#203")!, 1), issue: "clacks#203" },
     }[firstSend.item];

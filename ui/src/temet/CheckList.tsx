@@ -80,7 +80,12 @@ function CheckRow({ check, onSend }: { check: PlanCheck; onSend?: () => void }) 
             // Holds the button's place, so status tags line up whether a row opens or not.
             <Button className="tm-check-toggle-none" size="small" variant="minimal" icon={<Plus />} disabled tabIndex={-1} aria-hidden />
           )}
-          {onSend && <SendButton item="the check" onClick={onSend} />}
+          {onSend && (
+            // Shown on the row under the pointer or holding the focus: a plan has up to 16 checks.
+            <span className="tm-check-send">
+              <SendButton item="the check" onClick={onSend} />
+            </span>
+          )}
         </>
       }
     />

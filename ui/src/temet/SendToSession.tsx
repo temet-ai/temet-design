@@ -111,12 +111,21 @@ export function SendToSession({ isOpen, item, preview, context, sessions, defaul
   );
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} onClosed={onClosed} title={`Send ${item}`} icon={<SendMessage />} className="tm-send">
+    <Dialog
+      isOpen={isOpen}
+      onClose={onClose}
+      onClosed={onClosed}
+      // The focus starts on the chosen session, so the arrow keys move the choice at once.
+      onOpened={(el) => el.querySelector<HTMLElement>(".tm-send-to input:checked")?.focus()}
+      title={`Send ${item}`}
+      icon={<SendMessage />}
+      className="tm-send"
+    >
       <DialogBody>
         <PropertyList
           items={[
             ...(preview != null ? [{ label: "Item", value: <div className="tm-send-preview">{preview}</div> }] : []),
-            ...(context?.length ? [{ label: "With", value: context.map((c) => <Tag key={c} minimal>{c}</Tag>) }] : []),
+            ...(context?.length ? [{ label: "With", value: context.map((c) => <Tag key={c} minimal multiline>{c}</Tag>) }] : []),
             ...(sent
               ? [{ label: "Sent to", value: <StatusTag status="passed">{sentTo ?? "the session"}</StatusTag> }]
               : [
