@@ -496,19 +496,26 @@ div.tm-issue-quiet {
   gap: var(--tm-space-1);
 }
 /* In AppShell's pane the head stays put and the rest scrolls in its own area under it, so the
-   close button is always in view and nothing passes under the head. */
+   close button is always in view and nothing passes under the head. The pane ends where its
+   content ends, with an edge under it, and is never taller than the window: an issue with little
+   in it leaves no empty column below. */
 .tm-shell-pane:has(.tm-issue-pane) {
   overflow: hidden;
   padding: 0;
+  align-self: start;
+  max-height: 100%;
+  border-bottom: var(--bp-surface-border-width) solid var(--tm-edge);
 }
 .tm-shell-pane:has(.tm-issue-pane) > * {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
   min-height: 0;
 }
 .tm-issue-pane {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 0 1 auto;
   min-height: 0;
 }
 /* The title and its key line at the left, the actions and close buttons at the right. */
@@ -522,7 +529,7 @@ div.tm-issue-quiet {
   border-bottom: var(--bp-surface-border-width) solid var(--tm-edge-quiet);
 }
 .tm-issue-scroll {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   padding: var(--tm-space-4) var(--tm-space-5) var(--tm-space-5);
