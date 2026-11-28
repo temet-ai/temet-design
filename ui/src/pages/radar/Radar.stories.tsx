@@ -49,8 +49,8 @@ export const Holding: Story = { args: { daemon: "running", hold: "holding", view
 /** Resume pressed: the button is busy until the daemon answers. */
 export const Resuming: Story = { args: { daemon: "held", hold: "resuming", view: "board", selected: "clacks#219" } };
 
-/** Refused: Hold was pressed on a screen that had not yet seen a hold made from a shell. The daemon's reply shows under the row; the next view shows the hold. */
-export const HoldRefused: Story = { args: { daemon: "running", hold: "refused", view: "board", selected: "clacks#219" } };
+/** Not held: the daemon stopped before it answered. Its reply shows under the row, with Hold to send again. A refusal that the daemon is already held is no failure: the row shows Held since then, with no note. */
+export const HoldFailed: Story = { args: { daemon: "running", hold: "failed", view: "board", selected: "clacks#219" } };
 
 /** Group by Stage: the furthest stage first, so the issues being worked come before the 22 ready and 27 new ones. */
 export const GroupedByStage: Story = { args: { groupBy: "stage" } };

@@ -23,8 +23,8 @@ export const Held: Story = { args: { held: true, heldSince: "14:52", heldFor: "3
 /** Resume pressed: busy until the daemon answers. */
 export const Resuming: Story = { args: { held: true, heldSince: "14:52", heldFor: "38 min", pending: "resume" } };
 
-/** Refused: the daemon's reply under the row, the button as it was. */
-export const Refused: Story = { args: { error: "the daemon is already held, since 14:52; temet-work resume lifts the hold" } };
+/** A hold that failed: the reply under the row, Hold as it was, to send again. A reply that the daemon is already held is no failure: the row shows Held. */
+export const Failed: Story = { args: { failed: "hold", error: "the daemon stopped before it answered" } };
 
 /** No daemon answers on its socket: nothing to press. */
 export const NotAnswering: Story = { args: { answering: false } };
