@@ -43,6 +43,18 @@
     "IssuePane / tm-issue-head tm-issue-stack / rest": "IssuePane / tm-issue-head tm-issue-pane / rest",
     "IssuePane / tm-issue-stack / rest": "IssuePane / tm-issue-pane / rest",
     "IssuePane / tm-issue-head tm-issue-stack / hover": "IssuePane / tm-issue-head tm-issue-pane / hover",
-    "IssuePane / tm-issue-stack / hover": "IssuePane / tm-issue-pane / hover"
+    "IssuePane / tm-issue-stack / hover": "IssuePane / tm-issue-pane / hover",
+    "CheckList / tm-checks tm-pane-count / hover": "CheckList / tm-checks tm-row / hover",
+    "CheckList / tm-checks tm-pane-count / rest": "CheckList / tm-checks tm-row / rest",
+    "IssuePane / tm-checks tm-pane-count / hover": "IssuePane / tm-checks tm-row / hover",
+    "IssuePane / tm-checks tm-pane-count / rest": "IssuePane / tm-checks tm-row / rest",
+    "IssueCard / tm-attention-text tm-card-head tm-card-needs / hover": "IssueCard / tm-card-head tm-mono / hover",
+    "IssueCard / tm-attention-text tm-card-head tm-card-needs / rest": "IssueCard / tm-card-head tm-mono / rest",
+    "StageBoard / tm-attention-text tm-card-head tm-card-needs / hover": "StageBoard / tm-card-head tm-mono / hover",
+    "StageBoard / tm-attention-text tm-card-head tm-card-needs / rest": "StageBoard / tm-card-head tm-mono / rest",
+    "StageBoard / tm-board-count tm-board-head / hover": "StageBoard / minimal tm-board-head tm-status / hover",
+    "StageBoard / tm-board-count tm-board-head / rest": "StageBoard / minimal tm-board-head tm-status / rest",
+    "GroupList / intent-primary minimal tm-row-end tm-status / hover": "GroupList / minimal tm-row-end tm-status / hover",
+    "GroupList / intent-primary minimal tm-row-end tm-status / rest": "GroupList / minimal tm-row-end tm-status / rest"
   }
 }
