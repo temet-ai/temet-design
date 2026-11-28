@@ -57,7 +57,7 @@ export const WithStages: Story = {
           <span>
             <strong>radar#39</strong> Resize no longer clears the screen on kitty
           </span>
-          <StageTag stage="deployed" />
+          <StageTag stage="done" />
         </Card>
       </CardList>
     </div>

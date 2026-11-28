@@ -13,7 +13,7 @@ const meta = {
       ["radar#44", "Signing in from radar stores a user token that outlives a restart", "in review", "reviewer · Codex", "4 min ago"],
       ["radar#51", "Slack channel list pages past 1,000 channels", "with arbiter", "arbiter · Claude", "11 min ago"],
       ["radar#47", "Show unread counts per channel in the side bar", "refining", "refiner · Claude", "20 min ago"],
-      ["radar#39", "Resize no longer clears the screen on kitty", "deployed", "—", "2 h ago"],
+      ["radar#39", "Resize no longer clears the screen on kitty", "done", "—", "2 h ago"],
       ["radar#42", "Keep the cursor row when a message arrives", "working", "author · Claude", "26 min ago"],
       ["radar#55", "Search messages across every connected workspace", "working", "author · Claude", "1 min ago"],
     ];

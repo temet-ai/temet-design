@@ -175,7 +175,7 @@ export const WithTopBar: Story = {
         <ListRow strong title={<><span className="tm-decision-issue">radar#44</span> Keep the keyring token out of the CI log</>} meta="builder-2 · 12 min ago" end={<StageTag stage="in review" />} />
         <ListRow strong title={<><span className="tm-decision-issue">radar#47</span> Rotate the deploy key on omit</>} meta="reviewer · 1 h ago" end={<StageTag stage="working" />} />
         <ListRow strong title={<><span className="tm-decision-issue">radar#51</span> Page the channel list past 1,000 channels</>} meta="arbiter · 2 h ago" end={<StageTag stage="with arbiter" />} />
-        <ListRow strong title={<><span className="tm-decision-issue">radar#42</span> Keep the cursor row when a message arrives</>} meta="author · 3 h ago" end={<StageTag stage="checks" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#42</span> Keep the cursor row when a message arrives</>} meta="author · 3 h ago" end={<StageTag stage="in review" />} />
       </CutPanel>
       <CutPanel padded>
         <Heading note="2 issues">radar 0.5</Heading>

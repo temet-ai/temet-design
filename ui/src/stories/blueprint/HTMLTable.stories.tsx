@@ -41,7 +41,7 @@ export const SelectedRow: Story = {
       { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review", updated: "4 min ago" },
       { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter", updated: "11 min ago" },
       { key: "radar#47", title: "Show unread counts per channel in the side bar", stage: "refining", updated: "20 min ago" },
-      { key: "radar#39", title: "Resize no longer clears the screen on kitty", stage: "deployed", updated: "2 h ago" },
+      { key: "radar#39", title: "Resize no longer clears the screen on kitty", stage: "done", updated: "2 h ago" },
     ];
     return (
       <HTMLTable {...args} interactive compact>

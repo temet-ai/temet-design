@@ -29,6 +29,6 @@ export const InnerLabels: Story = {
 };
 
 export const AlignRight: Story = {
-  args: { alignIndicator: "end", label: "Show deployed issues", defaultChecked: true },
+  args: { alignIndicator: "end", label: "Show done issues", defaultChecked: true },
   decorators: [(Story) => <div style={{ width: 320 }}><Story /></div>],
 };
