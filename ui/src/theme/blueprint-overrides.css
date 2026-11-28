@@ -454,25 +454,27 @@ table.bp6-html-table tbody tr[aria-selected="true"] td,
 /* An outlined button keeps the default text colour and a grey border whatever its intent colour,
    so the attention colour never reaches it. temet's AttentionButton adds .tm-attention.
    Beats `.bp6-dark .bp6-button.bp6-outlined` and, in the light theme, `.bp6-button.bp6-outlined`
-   { color: var(--bp-intent-default-foreground); border-color: var(--bp-surface-border-color-strong) }. */
-.bp6-button.bp6-outlined.tm-attention,
-.bp6-button.bp6-outlined.tm-attention .bp6-button-text,
-.bp6-button.bp6-outlined.tm-attention .bp6-icon,
-.bp6-dark .bp6-button.bp6-outlined.tm-attention,
-.bp6-dark .bp6-button.bp6-outlined.tm-attention .bp6-button-text,
-.bp6-dark .bp6-button.bp6-outlined.tm-attention .bp6-icon {
+   { color: var(--bp-intent-default-foreground); border-color: var(--bp-surface-border-color-strong) }.
+   A disabled AttentionButton is left out of every rule here, so it keeps Blueprint's disabled
+   outlined look (muted text and border, no hover) in both themes. */
+.bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled),
+.bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled) .bp6-button-text,
+.bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled) .bp6-icon,
+.bp6-dark .bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled),
+.bp6-dark .bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled) .bp6-button-text,
+.bp6-dark .bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled) .bp6-icon {
   color: var(--tm-attention);
 }
-.bp6-button.bp6-outlined.tm-attention,
-.bp6-dark .bp6-button.bp6-outlined.tm-attention {
+.bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled),
+.bp6-dark .bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled) {
   border-color: var(--tm-attention);
 }
-.bp6-button.bp6-outlined.tm-attention:hover,
-.bp6-dark .bp6-button.bp6-outlined.tm-attention:hover {
+.bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled):hover,
+.bp6-dark .bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled):hover {
   background-color: color-mix(in srgb, var(--tm-attention) 12%, transparent);
 }
-.bp6-button.bp6-outlined.tm-attention:active,
-.bp6-dark .bp6-button.bp6-outlined.tm-attention:active {
+.bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled):active,
+.bp6-dark .bp6-button.bp6-outlined.tm-attention:not(.bp6-disabled):active {
   background-color: color-mix(in srgb, var(--tm-attention) 20%, transparent);
 }
 
