@@ -23,6 +23,7 @@ export const InADecision: Story = {
         by="arbiter · Claude"
         took="Page the channel list 200 at a time instead of loading all"
         overturnBefore="merge, in about 20 min"
+        options={[{ id: "all", label: "Load every channel at once" }]}
         onOverturn={() => {}}
       />
     </CutPanel>

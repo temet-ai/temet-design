@@ -83,6 +83,12 @@ export const WithReasons: Story = {
   decorators: [(Story) => <div style={{ maxWidth: "var(--tm-col-right-narrow)" }}><Story /></div>],
 };
 
+/** In the pane the confirm opens under the reasons and the deadline. */
+export const WithReasonsOverturning: Story = {
+  args: { ...WithReasons.args, defaultDraft: {} },
+  decorators: WithReasons.decorators,
+};
+
 export const WithReasonsOverturned: Story = {
   args: { ...WithReasons.args, overturned: "Overturned just now" },
   decorators: WithReasons.decorators,
