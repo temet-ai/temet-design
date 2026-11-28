@@ -391,12 +391,23 @@
 }
 /* A check's Send button shows on the row under the pointer or holding the focus; it stays in
    the tab order, and shows when it has the focus. */
-.tm-check-send {
+/*
+ * An action every row or card has (Send, Stop, Overturn, a card's menu, a check's Show all)
+ * shows on the one under the pointer or holding the focus, on the selected card, and while its
+ * menu is open or it is busy (tm-reveal-shown). It keeps its place, so nothing moves when it shows.
+ */
+.tm-reveal {
   opacity: 0;
 }
-.tm-row:hover .tm-check-send,
-.tm-row:focus-within .tm-check-send {
+:is(.tm-row, .tm-card):is(:hover, :focus-within) .tm-reveal,
+.tm-card-selected .tm-reveal,
+.tm-reveal.tm-reveal-shown,
+.tm-reveal:has(.bp6-popover-open) {
   opacity: 1;
+}
+/* A plan check whose text is cut opens and closes with a click anywhere on its row. */
+.tm-check-openable {
+  cursor: pointer;
 }
 /* A command's word moves to the next line whole; one wider than the line breaks inside. */
 .tm-check-word {
@@ -579,15 +590,6 @@ div.tm-issue-quiet {
 /* An agent row with Stop: two lines at the side column's padding, the second muted. */
 .tm-groups-group .tm-row:not(.tm-row-compact) {
   padding: var(--tm-space-2);
-}
-/* An agent's Stop shows while the pointer is on its row or the focus is in it, and while it sends or after it failed. */
-.tm-groups-stop {
-  opacity: 0;
-}
-.tm-row:hover .tm-groups-stop,
-.tm-row:focus-within .tm-groups-stop,
-.tm-groups-stop.tm-groups-stop-shown {
-  opacity: 1;
 }
 .tm-groups-stopped {
   display: inline-flex;
@@ -827,6 +829,9 @@ div.tm-issue-quiet {
   display: inline-flex;
   align-items: center;
   gap: var(--tm-space-2);
+}
+.tm-decision-buttons-top {
+  margin-left: auto;
 }
 .tm-problems-head {
   padding: var(--tm-space-4) var(--tm-space-5) 0;

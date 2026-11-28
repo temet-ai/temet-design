@@ -98,7 +98,7 @@ export function IssueCard({
       <div className="tm-card-head">
         <span className="tm-mono">{issueKey}</span>
         {menu && (
-          <span className="tm-card-menu" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+          <span className="tm-card-menu tm-reveal" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
             <Popover placement="bottom-end" content={menu}>
               <Button variant="minimal" size="small" icon={<More />} aria-label={`Actions for ${issueKey}`} />
             </Popover>

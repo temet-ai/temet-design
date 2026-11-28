@@ -43,9 +43,20 @@ function CheckRow({ check, onSend }: { check: PlanCheck; onSend?: () => void }) 
   }, [open]);
 
   const clamp = open ? undefined : "tm-check-clamp";
+  const openable = long || open;
   return (
     <ListRow
       data-row
+      className={openable ? "tm-check-openable" : undefined}
+      // A cut check opens with a click anywhere on its row, except on its buttons or while text is being selected.
+      onClick={
+        openable
+          ? (e) => {
+              if ((e.target as HTMLElement).closest("button, a") || window.getSelection()?.toString()) return;
+              setOpen(!open);
+            }
+          : undefined
+      }
       title={
         <div ref={body}>
           <div className={clamp}>{check.doneWhen}</div>
@@ -67,22 +78,25 @@ function CheckRow({ check, onSend }: { check: PlanCheck; onSend?: () => void }) 
       end={
         <>
           {check.status && <StatusTag status={check.status}>{check.statusText}</StatusTag>}
-          {long || open ? (
-            <Button
-              size="small"
-              variant="minimal"
-              icon={open ? <Minus /> : <Plus />}
-              aria-label={open ? "Show less" : "Show all"}
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
-            />
+          {openable ? (
+            // For the keyboard; the pointer opens the row anywhere. The ellipsis shows the text is cut.
+            <span className={["tm-reveal", open && "tm-reveal-shown"].filter(Boolean).join(" ")}>
+              <Button
+                size="small"
+                variant="minimal"
+                icon={open ? <Minus /> : <Plus />}
+                aria-label={open ? "Show less" : "Show all"}
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+              />
+            </span>
           ) : (
             // Holds the button's place, so status tags line up whether a row opens or not.
             <Button className="tm-check-toggle-none" size="small" variant="minimal" icon={<Plus />} disabled tabIndex={-1} aria-hidden />
           )}
           {onSend && (
             // Shown on the row under the pointer or holding the focus: a plan has up to 16 checks.
-            <span className="tm-check-send">
+            <span className="tm-reveal">
               <SendButton item="the check" onClick={onSend} />
             </span>
           )}

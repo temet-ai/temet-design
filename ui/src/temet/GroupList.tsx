@@ -122,7 +122,7 @@ export function GroupList({ title = "Groups", level = 2, groups, draggableAgents
                   {agent.status !== usual && <StatusTag status={agent.status} />}
                   {agent.onStop && (
                     // Shown on the row's hover or focus; kept in place so the row does not move when it shows.
-                    <span className={["tm-groups-stop", (agent.stopping || agent.stopError != null) && "tm-groups-stop-shown"].filter(Boolean).join(" ")}>
+                    <span className={["tm-reveal", (agent.stopping || agent.stopError != null) && "tm-reveal-shown"].filter(Boolean).join(" ")}>
                       <Tooltip content={`Stop ${typeof agent.role === "string" ? agent.role : "the agent"}`} compact placement="right">
                         <Button
                           size="small"

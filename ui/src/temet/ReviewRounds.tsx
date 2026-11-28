@@ -35,8 +35,12 @@ export interface ReviewRoundsProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 
 /**
  * An issue's review rounds: for each round its reviewer and status, then every point with the
- * author's reply and whether it is open or resolved. With no rounds it says "Not reviewed yet".
+ * author's reply. Only a point in the other state than most of its round's (open or resolved) says
+ * which it is in, and its Send shows while the pointer is on it or the focus is in it. With no rounds it says "Not reviewed yet".
  */
+/** Whether most of a round's points are resolved (a tie counts as open). */
+const mostlyResolved = (r: ReviewRound) => r.points.filter((p) => p.resolved).length * 2 > r.points.length;
+
 export function ReviewRounds({ rounds, onSend, className, ...rest }: ReviewRoundsProps) {
   return (
     <div {...rest} className={["tm-rounds", className].filter(Boolean).join(" ")}>
@@ -52,8 +56,13 @@ export function ReviewRounds({ rounds, onSend, className, ...rest }: ReviewRound
               meta={p.reply ? `Author: ${p.reply}` : "No reply yet"}
               end={
                 <>
-                  <StatusTag status={p.resolved ? "resolved" : "open"} />
-                  {onSend && <SendButton item="the point" onClick={() => onSend(r, p)} />}
+                  {/* Only a point in the other state than most of its round's says which it is in. */}
+                  {p.resolved !== mostlyResolved(r) && <StatusTag status={p.resolved ? "resolved" : "open"} />}
+                  {onSend && (
+                    <span className="tm-reveal">
+                      <SendButton item="the point" onClick={() => onSend(r, p)} />
+                    </span>
+                  )}
                 </>
               }
             />

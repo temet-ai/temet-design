@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { Button, Callout, Radio, RadioGroup, TextArea } from "@blueprintjs/core";
-import { InfoSign, WarningSign } from "@blueprintjs/icons";
+import { WarningSign } from "@blueprintjs/icons";
 import { grow } from "../motion/motion";
 import { AttentionButton } from "./Attention";
 import { ListRow } from "./ListRow";
@@ -39,7 +39,7 @@ export interface Decision {
   issue?: string;
   /** When it was decided, such as 10:41. */
   at?: string;
-  /** How costly it is to undo, shown as a neutral tag with an icon and words ("Medium undo cost"). */
+  /** How costly it is to undo. Medium and high show as a neutral tag with an icon and words ("Medium undo cost"); low, the cost of most decisions, is left unsaid. */
   cost?: UndoCost;
   /** The options that were weighed. */
   weighed?: string[];
@@ -73,7 +73,8 @@ export interface DecisionRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "
 }
 
 /**
- * One decision an agent made, with the deadline for overturning it and the Overturn button. With
+ * One decision an agent made, with the deadline for overturning it and the Overturn button, which
+ * shows, with Send, while the pointer is on the row or the focus is in it. With
  * only the decision, it is a short row with the button at the right. With `question`, `weighed` or
  * `why` it lists them, and the deadline and button sit under the list, as in an issue's pane.
  * Overturn opens a confirm in the row, its labels in the same column as Took and Why: the other
@@ -129,7 +130,7 @@ export function DecisionRow({
   const action = overturned ? (
     <span className="tm-decision-done">{overturned}</span>
   ) : can && !open ? (
-    <span ref={trigger}>
+    <span ref={trigger} className="tm-reveal">
       <Button
         size="small"
         variant="outlined"
@@ -215,6 +216,17 @@ export function DecisionRow({
     </div>
   ) : null;
 
+  const buttons = (action || onSend) && (
+    <span className={["tm-decision-buttons", detailed && !deadline && "tm-decision-buttons-top"].filter(Boolean).join(" ")}>
+      {onSend && (
+        <span className="tm-reveal">
+          <SendButton item="the decision" onClick={onSend} />
+        </span>
+      )}
+      {action}
+    </span>
+  );
+
   return (
     <ListRow
       {...rest}
@@ -226,17 +238,24 @@ export function DecisionRow({
         <>
           {issue && <span className="tm-decision-issue">{issue}</span>}
           <span>{at ? `${by} · ${at}` : by}</span>
-          {cost && (
-            <Tag minimal icon={cost === "low" ? <InfoSign /> : <WarningSign />}>
+          {/* Low is most decisions' cost, so only a costlier one says it. */}
+          {cost && cost !== "low" && (
+            <Tag minimal icon={<WarningSign />}>
               {cost.charAt(0).toUpperCase() + cost.slice(1)} undo cost
             </Tag>
           )}
           {!detailed && deadline}
+          {/* With no deadline of its own to sit beside, a long decision's buttons go at the right of this line. */}
+          {detailed && !deadline && buttons}
         </>
       }
       end={!detailed && (action || onSend) && (
         <>
-          {onSend && <SendButton item="the decision" onClick={onSend} />}
+          {onSend && (
+            <span className="tm-reveal">
+              <SendButton item="the decision" onClick={onSend} />
+            </span>
+          )}
           {action}
         </>
       )}
@@ -257,13 +276,10 @@ export function DecisionRow({
               ...(overturned && overturnReason ? [{ label: "Reason", value: overturnReason }] : []),
             ]}
           />
-          {(deadline || action || onSend) && (
+          {deadline && (
             <div className="tm-decision-act">
               {deadline}
-              <span className="tm-decision-buttons">
-                {onSend && <SendButton item="the decision" onClick={onSend} />}
-                {action}
-              </span>
+              {buttons}
             </div>
           )}
           {confirm}

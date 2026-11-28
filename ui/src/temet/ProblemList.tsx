@@ -39,7 +39,13 @@ export function ProblemList({ problems, onSend, headingLevel = 2, ...rest }: Pro
         </Heading>
       </div>
       {problems.map((p) => (
-        <ListRow key={p.name} data-row inset title={<span className="tm-mono">{p.name}</span>} meta={p.text} end={onSend && <SendButton item={p.name} onClick={() => onSend(p)} />} />
+        <ListRow key={p.name} data-row inset title={<span className="tm-mono">{p.name}</span>} meta={p.text} end={
+            onSend && (
+              <span className="tm-reveal">
+                <SendButton item={p.name} onClick={() => onSend(p)} />
+              </span>
+            )
+          } />
       ))}
     </CutPanel>
   );
