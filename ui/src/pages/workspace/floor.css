@@ -98,8 +98,9 @@
   font-weight: var(--tm-weight-heading);
   font-size: var(--tm-text-section);
 }
-.tw-floor-lane-note {
-  color: var(--bp-typography-color-muted);
+/* A folded lane's issue that needs the person: its bell in the attention colour, as on its card. */
+.tw-floor-inline-needs .bp6-icon {
+  color: var(--tm-attention);
 }
 /* A folded row lists its issues on its one line. */
 .tw-floor-inline {

@@ -15,7 +15,10 @@ const meta = {
       },
       {
         round: 2, by: "reviewer · Codex", status: "inProgress",
-        points: [{ text: "sign_in() swallows the keyring error and returns Ok(()).", resolved: false }],
+        points: [
+          { text: "sign_in() swallows the keyring error and returns Ok(()).", resolved: false },
+          { text: "The retry loop has no upper bound.", reply: "Stops after three tries.", resolved: true },
+        ],
       },
     ],
   },

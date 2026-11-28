@@ -3,7 +3,7 @@
 // agents from the machine bar onto cards (both through ./work), resizes columns and rows, and folds
 // rows. The board's own layout is kept in localStorage under "tw-floor"; the work is in WorkProvider.
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { Cross, Edit, Maximize, Minimize, Minus, Plus, Reset } from "@blueprintjs/icons";
+import { Cross, Edit, Maximize, Minimize, Minus, Notifications, Plus, Reset } from "@blueprintjs/icons";
 import {
   AttentionText, Button, Heading, motion, PropertyList, STAGES, STAGE_NAMES, StageTag, StatusTag, Tooltip, type StageName,
 } from "@temet-ai/design";
@@ -196,13 +196,13 @@ export function Floor({ switcher }: { switcher?: ReactNode } = {}) {
     bare.has(s) ? "var(--tw-floor-strip)" : layout.widths[s] ? `${layout.widths[s]}px` : `minmax(${MIN_COL}px, 1fr)`,
   ).join(" ");
 
-  const waiting = w.issues.filter((i) => i.needsYou).length;
   const moved = JSON.stringify(layout) !== JSON.stringify(empty);
 
   return (
     <div className={paneOpen ? "tw-floor tw-floor-with-pane" : "tw-floor"}>
       <header className="tw-floor-bar">
-        <Heading size="page" note={waiting ? `${waiting} need you` : undefined}>temet</Heading>
+        {/* What needs the person is said once, on its own issue: the card's bell, or its key's in a folded lane. */}
+        <Heading size="page">temet</Heading>
         {switcher}
         <Button variant="minimal" size="small" icon={<Reset />} text="Reset layout" disabled={!moved} onClick={() => setLayout(keep(empty))} />
       </header>
@@ -242,17 +242,24 @@ export function Floor({ switcher }: { switcher?: ReactNode } = {}) {
         {projects.map((p) => {
           const shut = isShut(p.id);
           const mine = w.issues.filter((i) => i.project === p.id);
-          const needs = mine.filter((i) => i.needsYou).length;
           const h = layout.heights[p.id];
           return (
             <section key={p.id} className="tw-floor-lane" aria-label={p.name}>
               <div className="tw-floor-lane-head">
                 <Button variant="minimal" size="small" icon={shut ? <Plus /> : <Minus />} text={p.name} aria-expanded={!shut} onClick={() => fold(p.id)} />
-                {needs > 0 && <AttentionText className="tw-floor-lane-note">{needs} {needs === 1 ? "needs" : "need"} you</AttentionText>}
                 {shut && (
                   <span className="tw-floor-inline">
                     {mine.map((i) => (
-                      <Button key={i.key} variant="minimal" size="small" className="tw-floor-inline-card" text={`${i.key} · ${i.stage}`} onClick={() => w.select(i.key)} />
+                      <Button
+                        key={i.key}
+                        variant="minimal"
+                        size="small"
+                        className={i.needsYou ? "tw-floor-inline-card tw-floor-inline-needs" : "tw-floor-inline-card"}
+                        icon={i.needsYou ? <Notifications /> : undefined}
+                        aria-label={i.needsYou ? `${i.key} · ${i.stage} · needs you` : undefined}
+                        text={`${i.key} · ${i.stage}`}
+                        onClick={() => w.select(i.key)}
+                      />
                     ))}
                   </span>
                 )}
