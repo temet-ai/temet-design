@@ -89,13 +89,16 @@ const oneDeadline = (ds: IssueDecision[]) => {
   const open = ds.filter((d) => !d.overturned);
   return open.length > 1 && open.every((d) => d.overturnBefore === open[0].overturnBefore) ? open[0].overturnBefore : undefined;
 };
-/** "11 decisions: 2 medium, 9 low undo cost · overturn before merge". */
+/** The open decisions, as Needs you counts them, then the overturned ones: "10 decisions: 2 medium, 8 low undo cost · overturn before merge · 1 overturned". */
 const decisionCount = (ds: IssueDecision[]) => {
-  const byCost = costs.map((c) => [c, ds.filter((d) => d.cost === c).length] as const).filter(([, n]) => n);
+  const open = ds.filter((d) => !d.overturned);
+  const done = ds.length - open.length;
+  const byCost = costs.map((c) => [c, open.filter((d) => d.cost === c).length] as const).filter(([, n]) => n);
   const deadline = oneDeadline(ds);
   return [
-    `${ds.length === 1 ? "1 decision" : `${ds.length} decisions`}${byCost.length ? `: ${byCost.map(([c, n]) => `${n} ${c}`).join(", ")} undo cost` : ""}`,
+    open.length > 0 && `${open.length === 1 ? "1 decision" : `${open.length} decisions`}${byCost.length ? `: ${byCost.map(([c, n]) => `${n} ${c}`).join(", ")} undo cost` : ""}`,
     deadline && `overturn before ${deadline}`,
+    done > 0 && `${done} overturned`,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -163,7 +166,7 @@ export function IssuePane({
     decisions && {
       id: "decisions" as const,
       title: "Decisions",
-      count: decisions.length,
+      count: decisions.filter((d) => !d.overturned).length,
       panel: (
         <div>
           {decisions.length > 0 && <div className="tm-pane-count">{decisionCount(decisions)}</div>}

@@ -281,6 +281,21 @@
     z-index: 2;
   }
 }
+/* Below 700 px, such as a window tiled to a third of the screen, the left column steps aside and
+   the main column takes the window. */
+@media (max-width: 699px) {
+  .tm-shell,
+  .tm-shell.tm-shell-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tm-shell-nav {
+    display: none;
+  }
+  .tm-shell-side > .tm-shell-main,
+  .tm-shell-side > .tm-shell-pane {
+    grid-column: 1;
+  }
+}
 
 /* ===== NeedsYou and DecisionRow ===== */
 .tm-needs-head {
