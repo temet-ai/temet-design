@@ -7,12 +7,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GitBranch, GitRepo, Link } from "@blueprintjs/icons";
 import {
-  AppShell, Classes, GroupList, HoldControl, IssueActions, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, RefineDialog, SegmentedControl, SideNav,
+  AppShell, Classes, GroupList, HoldControl, IssueActions, ProblemList, SendToSession, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, RefineDialog, SegmentedControl, SideNav,
   StageBoard, StageCounts, StatusTag,
   type BoardIssue, type BoardLane, type GroupListAgent, type IssueActionsAgent, type IssueDecision, type IssueSummary, type IssueTab, type NeedsYouIssue,
-  type OverturnChoice, type PropertyItem, type RefineCheck, type StageName,
+  type OverturnChoice, type PropertyItem, type RefineCheck, type SendSession, type SendTarget, type StageName,
 } from "@temet-ai/design";
-import { decisions as allDecisions, doneCount, endedAgents, group, issues as baseIssues, milestones, project, runningAgents, type Agent, type Decision, type Issue } from "./data";
+import { decisions as allDecisions, doneCount, endedAgents, group, issues as baseIssues, milestones, ownSessions, problems, project, runningAgents, type Agent, type Decision, type Issue } from "./data";
 
 type View = "list" | "board";
 type GroupBy = "milestone" | "stage" | "group";
@@ -37,7 +37,22 @@ export interface RadarProps {
   overturn?: { decision: number; option?: string; reason?: string; state: OverturnState };
   /** The key of an issue whose Refine dialog is open at first. */
   refine?: string;
+  /** A Send to session dialog open at first, on clacks#212 or its first problem: what is sent, and where the send stands. */
+  send?: { item: "issue" | "decision" | "check" | "point" | "problem"; state?: "sending" | "sent" | "failed" };
 }
+
+/** What a Send to session dialog sends: its title, the item's text, what goes with it, the issue it belongs to. */
+type Sending = { item: string; preview: string; context: string[]; issue?: string; from?: "card" | "pane" };
+
+/** What goes with anything about an issue: the issue, its plan, review, decisions and pull request. */
+const contextOf = (i: Issue, decisionCount: number) =>
+  [
+    `issue ${i.key}`,
+    i.checks.length ? `plan, ${i.checks.length} checks` : "",
+    i.reviews.length ? `review, ${i.reviews.length === 1 ? "1 round" : `${i.reviews.length} rounds`}` : "",
+    decisionCount ? `${decisionCount} decisions` : "",
+    i.pull ? `pull request #${i.pull.number}` : "",
+  ].filter(Boolean);
 
 const costRank = { high: 0, medium: 1, low: 2 } as const;
 const byCost = (a: Decision, b: Decision) => costRank[a.cost] - costRank[b.cost] || a.id - b.id;
@@ -97,6 +112,8 @@ type Actions = {
   unassign: (agent: string) => void;
   /** Opens Refine; `from` is where its menu was, so the focus can go back there. */
   refine: (key: string, from: "card" | "pane") => void;
+  /** Opens Send to session for an item. */
+  send: (s: Sending) => void;
   open: (key: string) => void;
 };
 
@@ -108,6 +125,7 @@ function actionsMenu(i: Issue, agents: Agent[], a: Actions, withOpen: boolean) {
       stage={i.stage}
       onOpen={withOpen ? () => a.open(i.key) : undefined}
       onRefine={() => a.refine(i.key, withOpen ? "card" : "pane")}
+      onSend={() => a.send({ item: i.key, preview: i.title, context: contextOf(i, allDecisions.filter((d) => d.issue === i.key).length), issue: i.key, from: withOpen ? "card" : "pane" })}
       onMove={(s) => a.move(i.key, s)}
       assignable={agents.filter((x) => x.issue !== i.key).map(label)}
       onAssign={(id) => a.assign(id, i.key)}
@@ -229,6 +247,15 @@ function Middle({
           </>
         }
       />
+      {agents.length > 0 && (
+        <ProblemList
+          problems={problems}
+          onSend={(p) => {
+            const on = issues.find((i) => p.name.endsWith(i.key));
+            actions.send({ item: p.name, preview: p.text, context: on ? contextOf(on, 0) : ["the daemon's problem"], issue: on?.key });
+          }}
+        />
+      )}
       <NeedsYou buildUp issues={needs} selected={selected ?? undefined} onSelect={(key) => actions.open(key)} />
       {view === "board" ? (
         <StageBoard
@@ -337,6 +364,9 @@ function Side({
         tab={tab}
         onTabChange={onTab}
         onOverturn={(d, _row, choice) => onOverturn(own.find((x) => String(x.id) === d.id)!, choice)}
+        onSendDecision={(d) => actions.send({ item: `decision ${d.id} on ${i.key}`, preview: d.question ?? d.took, context: ["its options and why", ...contextOf(i, own.length)], issue: i.key })}
+        onSendCheck={(c, n) => actions.send({ item: `check ${n + 1} on ${i.key}`, preview: c.doneWhen, context: [`proven by ${c.provenBy.split(" ").slice(0, 4).join(" ")}…`, ...contextOf(i, own.length)], issue: i.key })}
+        onSendPoint={(r, p) => actions.send({ item: `a round ${r.round} point on ${i.key}`, preview: p.text, context: [p.reply ? "the author's reply" : "no reply yet", ...contextOf(i, own.length)], issue: i.key })}
         onClose={onClose}
       />
     </div>
@@ -345,7 +375,7 @@ function Side({
 
 /** temet-work's screen for one project: the project, its stages and its agents on the left, Needs you and the issues as a board or a list in the middle, the selected issue on the right. */
 export function Radar({
-  daemon = "stopped", hold: firstHold, view: firstView = "list", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn, refine: firstRefine,
+  daemon = "stopped", hold: firstHold, send: firstSend, view: firstView = "list", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn, refine: firstRefine,
 }: RadarProps) {
   const running = daemon !== "stopped";
   // The hold, from the view's held and held_since.
@@ -385,6 +415,26 @@ export function Radar({
   const [tab, setTab] = useState<IssueTab | undefined>(firstTab ?? (allDecisions.some((d) => d.issue === firstSelected) ? "decisions" : "plan"));
   const [overturns, setOverturns] = useState<Record<number, Overturn>>(overturn ? { [overturn.decision]: overturn } : {});
   const [refining, setRefining] = useState<string | null>(firstRefine ?? null);
+  // Send to session: the item open in the dialog, kept while it closes, and where the send stands.
+  const [sending, setSending] = useState<Sending | null>(() => {
+    if (!firstSend) return null;
+    const i = baseIssues.find((x) => x.key === "clacks#212")!;
+    const d = allDecisions.find((x) => x.id === 2)!;
+    const ctx = contextOf(i, allDecisions.filter((x) => x.issue === i.key).length);
+    return {
+      issue: { item: i.key, preview: i.title, context: ctx, issue: i.key },
+      decision: { item: `decision 2 on ${i.key}`, preview: d.question, context: ["its options and why", ...ctx], issue: i.key },
+      check: { item: `check 1 on ${i.key}`, preview: i.checks[0].doneWhen, context: ["proven by cargo nextest run -p…", ...ctx], issue: i.key },
+      point: { item: `a round 1 point on ${i.key}`, preview: i.reviews[0].points[0].text, context: ["the author's reply", ...ctx], issue: i.key },
+      problem: { item: problems[1].name, preview: problems[1].text, context: contextOf(baseIssues.find((x) => x.key === "clacks#203")!, 1), issue: "clacks#203" },
+    }[firstSend.item];
+  });
+  const [sendOpen, setSendOpen] = useState(!!firstSend);
+  const [sendState, setSendState] = useState<{ state?: "sending" | "sent" | "failed"; sentTo?: string; error?: string }>(() => ({
+    state: firstSend?.state,
+    sentTo: firstSend?.state === "sent" ? "author-71" : undefined,
+    error: firstSend?.state === "failed" ? noDaemon.replace(" Start the daemon, then press Overturn again.", "") : undefined,
+  }));
   // The issue the dialog shows, kept while it closes, and the menu that opened it.
   const [shownRefine, setShownRefine] = useState<string | null>(firstRefine ?? null);
   const refineFrom = useRef<"card" | "pane">("pane");
@@ -414,6 +464,11 @@ export function Radar({
     move: (key, stage) => update(key, { stage }),
     assign: (agent, key) => setAgents((list) => list.map((a) => (a.id === agent ? { ...a, issue: key, state: "working" } : a))),
     unassign: (agent) => setAgents((list) => list.map((a) => (a.id === agent ? { ...a, issue: undefined as unknown as string, state: "idle" } : a))),
+    send: (s) => {
+      setSending(s);
+      setSendState({});
+      setSendOpen(true);
+    },
     refine: (key, from) => {
       refineFrom.current = from;
       setRefining(key);
@@ -437,6 +492,27 @@ export function Radar({
     const free = sendOn && agents.find((a) => a.role === "refiner" && !a.issue);
     if (free) actions.assign(free.id, key);
     setRefining(null);
+  };
+
+  // The sessions an item can go to: agents on its issue first, then the other running agents,
+  // then the person's own sessions.
+  const sessions: SendSession[] = [
+    ...agents.filter((a) => a.issue && a.issue === sending?.issue).map((a) => ({ id: a.id, name: a.id, detail: `${a.role} · ${a.model}`, group: `On ${a.issue}` })),
+    ...agents.filter((a) => a.issue !== sending?.issue).map((a) => ({ id: a.id, name: a.id, detail: `${a.role} · ${a.issue ?? "free"} · ${a.model}`, group: "Running" })),
+    ...ownSessions.map((s) => ({ ...s, group: "Yours" })),
+  ];
+  // The app sends the item and its context (temet-work #256); with no daemon nothing answers.
+  const sendNow = (to: SendTarget) => {
+    setSendState({ state: "sending" });
+    window.setTimeout(
+      () =>
+        setSendState(
+          running
+            ? { state: "sent", sentTo: "session" in to ? sessions.find((s) => s.id === to.session)?.name : `a new session in ${to.folder}` }
+            : { state: "failed", error: noDaemon.replace(" Start the daemon, then press Overturn again.", "") },
+        ),
+      1100,
+    );
   };
 
   const issue = selected ? issues.find((i) => i.key === selected) : undefined;
@@ -479,6 +555,28 @@ export function Radar({
           actions={actions}
         />
       </AppShell>
+      {sending && (
+        <SendToSession
+          isOpen={sendOpen}
+          item={sending.item}
+          preview={sending.preview}
+          context={sending.context}
+          sessions={sessions}
+          defaultFolder="~/work/clacks"
+          state={sendState.state}
+          sentTo={sendState.sentTo}
+          error={sendState.error}
+          onSend={sendNow}
+          onClose={() => setSendOpen(false)}
+          onClosed={() => {
+            // From a menu the item that opened it is gone: back to that menu's Actions button.
+            const from = sending.from;
+            setSending(null);
+            if (from === "card") document.querySelector<HTMLElement>(`[aria-label="Actions for ${sending.issue}"]`)?.focus();
+            if (from === "pane") document.querySelector<HTMLElement>(".tm-shell-pane [aria-label=Actions]")?.focus();
+          }}
+        />
+      )}
       {refineIssue && (
         <RefineDialog
           isOpen={refining != null}

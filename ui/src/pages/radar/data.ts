@@ -397,3 +397,17 @@ export const runningAgents: Agent[] = [
   { id: "refiner-82", role: "refiner", issue: "clacks#224", machine: "local", model: "opus", state: "working", doing: "", started: "4 min ago" },
   { id: "refiner-83", role: "refiner", issue: "clacks#226", machine: "local", model: "sonnet", state: "blocked", doing: "the issue names no tower", started: "2 min ago" },
 ];
+
+// ---------- Problems and a person's own sessions ----------
+
+/** What the daemon reports wrong while it runs: what it is about, and why. */
+export const problems = [
+  { name: "tracker", text: "GitHub answered 502 three times; the next read is in 2 min" },
+  { name: "start reviewer on clacks#203", text: "the runner could not open a terminal: no free slot on local; it tries again when one frees" },
+];
+
+/** The person's own sessions, which can be sent items too. */
+export const ownSessions = [
+  { id: "own-notes", name: "clacks-notes", detail: "your session · ~/work/clacks" },
+  { id: "own-hub", name: "hub-debug", detail: "your session · ~/work/hub" },
+];

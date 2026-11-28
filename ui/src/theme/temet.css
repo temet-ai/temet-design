@@ -756,6 +756,63 @@ div.tm-issue-quiet {
   color: var(--bp-typography-color-muted);
 }
 
+/* ===== SendToSession, SendButton and ProblemList ===== */
+.tm-send {
+  width: min(var(--tm-dialog-wide), calc(100vw - 2 * var(--tm-space-6)));
+}
+/* The item's text in three lines at most: the dialog is about where it goes. */
+.tm-send-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.tm-send-group {
+  margin-top: var(--tm-space-3);
+  font-size: var(--tm-text-small);
+  color: var(--bp-typography-color-muted);
+}
+.tm-send-group:first-child {
+  margin-top: 0;
+}
+.tm-send-option {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tm-space-1) var(--tm-space-3);
+}
+.tm-send-detail {
+  font-size: var(--tm-text-small);
+  color: var(--bp-typography-color-muted);
+}
+/* New session stands apart from the running ones above it. */
+.tm-send-new {
+  margin-top: var(--tm-space-4);
+}
+.tm-send-folder {
+  margin-top: var(--tm-space-2);
+}
+.tm-send-error {
+  margin-top: var(--tm-space-4);
+}
+/* Overturn keeps the right end; the send button sits just left of it. */
+.tm-decision-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tm-space-2);
+}
+.tm-problems-head {
+  padding: var(--tm-space-4) var(--tm-space-5) 0;
+}
+.tm-problems-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tm-space-3);
+}
+.tm-problems-title > svg {
+  fill: var(--bp-intent-danger-rest);
+}
+
 /* ===== HoldControl ===== */
 .tm-hold-held {
   display: inline-flex;

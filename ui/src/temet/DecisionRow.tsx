@@ -5,6 +5,7 @@ import { grow } from "../motion/motion";
 import { AttentionButton } from "./Attention";
 import { ListRow } from "./ListRow";
 import { PropertyList } from "./PropertyList";
+import { SendButton } from "./SendButton";
 import { Tag } from "./Tag";
 
 /** How costly a decision is to undo. */
@@ -67,6 +68,8 @@ export interface DecisionRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   error?: ReactNode;
   /** Pads the sides to line up with a padded panel's content. */
   inset?: boolean;
+  /** Sends the decision with its context to a session: a SendButton beside Overturn. */
+  onSend?: () => void;
 }
 
 /**
@@ -80,7 +83,7 @@ export interface DecisionRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "
  * if the send fails, set `error` and the confirm keeps what was typed.
  */
 export function DecisionRow({
-  question, took, by, issue, at, cost, weighed, why, options, overturnBefore, overturned, overturnedTo, overturnReason, onOverturn, defaultDraft, pending, error, ...rest
+  question, took, by, issue, at, cost, weighed, why, options, overturnBefore, overturned, overturnedTo, overturnReason, onOverturn, defaultDraft, pending, error, onSend, ...rest
 }: DecisionRowProps) {
   const detailed = question != null || !!weighed?.length || why != null;
   const can = !overturned && !!onOverturn && !!options?.length;
@@ -231,7 +234,12 @@ export function DecisionRow({
           {!detailed && deadline}
         </>
       }
-      end={!detailed && action}
+      end={!detailed && (action || onSend) && (
+        <>
+          {onSend && <SendButton item="the decision" onClick={onSend} />}
+          {action}
+        </>
+      )}
     >
       {detailed ? (
         <>
@@ -249,10 +257,13 @@ export function DecisionRow({
               ...(overturned && overturnReason ? [{ label: "Reason", value: overturnReason }] : []),
             ]}
           />
-          {(deadline || action) && (
+          {(deadline || action || onSend) && (
             <div className="tm-decision-act">
               {deadline}
-              {action}
+              <span className="tm-decision-buttons">
+                {onSend && <SendButton item="the decision" onClick={onSend} />}
+                {action}
+              </span>
             </div>
           )}
           {confirm}

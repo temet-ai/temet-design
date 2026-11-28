@@ -8,7 +8,7 @@ import { DecisionRow, type Decision, type DecisionRowProps, type OverturnChoice 
 import { Heading } from "./Heading";
 import { ListRow } from "./ListRow";
 import { PropertyList, type PropertyItem } from "./PropertyList";
-import { ReviewRounds, type ReviewRound } from "./ReviewRounds";
+import { ReviewRounds, type ReviewPoint, type ReviewRound } from "./ReviewRounds";
 import type { StageName } from "./stages";
 import { StageTag } from "./StageTag";
 import type { StatusName } from "./status";
@@ -78,6 +78,12 @@ export interface IssuePaneProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
   onTabChange?: (tab: IssueTab) => void;
   /** Called when a decision's overturn is confirmed, with the decision, the row's element and the chosen option and reason. */
   onOverturn?: (decision: IssueDecision, row: HTMLElement, choice: OverturnChoice) => void;
+  /** Sends a decision with its context to a session, from a SendButton beside its Overturn. */
+  onSendDecision?: (decision: IssueDecision) => void;
+  /** Sends a plan check with its context to a session. */
+  onSendCheck?: (check: PlanCheck, index: number) => void;
+  /** Sends a review point with its context to a session. */
+  onSendPoint?: (round: ReviewRound, point: ReviewPoint) => void;
   /** Closes the pane. With it the pane has a close button at the top right, and q closes it unless the focus is in a field. */
   onClose?: () => void;
   /** The issue's actions menu, such as IssueActions, behind a button beside the close button. */
@@ -118,7 +124,7 @@ const decisionCount = (ds: IssueDecision[]) => {
  * own area. It goes in AppShell's `side`.
  */
 export function IssuePane({
-  issueKey, title, stage, round, facts, plan, pull, rounds, decisions, tab, defaultTab, onTabChange, onOverturn, onClose, actions, here, className, children, ...rest
+  issueKey, title, stage, round, facts, plan, pull, rounds, decisions, tab, defaultTab, onTabChange, onOverturn, onSendDecision, onSendCheck, onSendPoint, onClose, actions, here, className, children, ...rest
 }: IssuePaneProps) {
   const id = useId();
   const [own, setOwn] = useState(defaultTab);
@@ -149,7 +155,7 @@ export function IssuePane({
               ]}
             />
           )}
-          <CheckList checks={plan.checks} />
+          <CheckList checks={plan.checks} onSend={onSendCheck} />
         </div>
       ),
     },
@@ -169,7 +175,7 @@ export function IssuePane({
         />
       ),
     },
-    rounds && { id: "review" as const, title: "Review", count: rounds.length, panel: <ReviewRounds rounds={rounds} /> },
+    rounds && { id: "review" as const, title: "Review", count: rounds.length, panel: <ReviewRounds rounds={rounds} onSend={onSendPoint} /> },
     decisions && {
       id: "decisions" as const,
       title: "Decisions",
@@ -182,7 +188,15 @@ export function IssuePane({
             const { id: decisionId, ...row } = decision;
             // A deadline every decision shares is said once, in the count line.
             const deadline = oneDeadline(decisions) ? undefined : row.overturnBefore;
-            return <DecisionRow {...row} overturnBefore={deadline} key={decisionId} onOverturn={onOverturn && ((el, choice) => onOverturn(decision, el, choice))} />;
+            return (
+              <DecisionRow
+                {...row}
+                overturnBefore={deadline}
+                key={decisionId}
+                onOverturn={onOverturn && ((el, choice) => onOverturn(decision, el, choice))}
+                onSend={onSendDecision && (() => onSendDecision(decision))}
+              />
+            );
           })}
         </div>
       ),

@@ -99,9 +99,12 @@ const SPECS: Spec[] = [
       ["StageCounts", ["temet-stagecounts--default"]],
       ["IssueCard", ["temet-issuecard--default", "temet-issuecard--selected", "temet-issuecard--quiet"]],
       ["StageBoard", ["temet-stageboard--default"]],
+      ["ProblemList", ["temet-problemlist--default"]],
       ["HoldControl", ["temet-holdcontrol--running", "temet-holdcontrol--held", "temet-holdcontrol--failed", "temet-holdcontrol--not-answering"]],
     ] as [string, string[]][]
   ).map(([component, stories]): Spec => ({ component, stories, selector: "#storybook-root [class*='tm-']", states: ["rest", "hover"], variant: /^(tm-[\w-]+|intent-\w+|minimal)$/, root: "[class*='tm-']" })),
+  // SendToSession renders in a portal, outside the story's root.
+  { component: "SendToSession", stories: ["temet-sendtosession--default", "temet-sendtosession--sent", "temet-sendtosession--failed"], selector: ".tm-send, .tm-send [class*='tm-']", states: ["rest"], variant: /^(tm-[\w-]+)$/, root: "[class*='tm-']" },
   // RefineDialog renders in a portal, outside the story's root.
   { component: "RefineDialog", stories: ["temet-refinedialog--default"], selector: ".tm-refine, .tm-refine [class*='tm-']", states: ["rest"], variant: /^(tm-[\w-]+)$/, root: "[class*='tm-']" },
 ];

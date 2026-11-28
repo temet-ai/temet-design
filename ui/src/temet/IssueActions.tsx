@@ -1,5 +1,5 @@
 import { Menu, MenuDivider, MenuItem } from "@blueprintjs/core";
-import { ArrowRight, Cross, Edit, Maximize, Person } from "@blueprintjs/icons";
+import { ArrowRight, Cross, Edit, Maximize, Person, SendMessage } from "@blueprintjs/icons";
 import { STAGE_NAMES, STAGES, type StageName } from "./stages";
 
 /** An agent in the Assign or Unassign list. */
@@ -19,6 +19,8 @@ export interface IssueActionsProps {
   onOpen?: () => void;
   /** Opens the issue's title and plan for editing, as RefineDialog. */
   onRefine?: () => void;
+  /** Sends the issue with its context to a session, as SendToSession. */
+  onSend?: () => void;
   /** Moves the issue to another stage. */
   onMove?: (stage: StageName) => void;
   /** The stages Move to offers. Defaults to every stage but the current one and done. */
@@ -34,12 +36,12 @@ export interface IssueActionsProps {
 }
 
 /**
- * What a person can do to an issue, as one menu: Open, Refine, Move to a stage, Assign an agent
- * and Unassign one. The same menu sits behind an IssueCard's actions button and an IssuePane's, so
+ * What a person can do to an issue, as one menu: Open, Refine, Send to session, Move to a stage,
+ * Assign an agent and Unassign one. The same menu sits behind an IssueCard's actions button and an IssuePane's, so
  * every drag on the board also has a way by menu and keyboard. An item shows only when its handler
  * is given; Assign and Unassign show only with agents to list.
  */
-export function IssueActions({ stage, onOpen, onRefine, onMove, moveTo, assignable, onAssign, assigned, onUnassign }: IssueActionsProps) {
+export function IssueActions({ stage, onOpen, onRefine, onSend, onMove, moveTo, assignable, onAssign, assigned, onUnassign }: IssueActionsProps) {
   const stages = moveTo ?? STAGE_NAMES.filter((s) => s !== stage && s !== "done");
   const canAssign = !!onAssign && !!assignable?.length;
   const canUnassign = !!onUnassign && !!assigned?.length;
@@ -47,7 +49,8 @@ export function IssueActions({ stage, onOpen, onRefine, onMove, moveTo, assignab
     <Menu>
       {onOpen && <MenuItem icon={<Maximize />} text="Open" onClick={onOpen} />}
       {onRefine && <MenuItem icon={<Edit />} text="Refine" onClick={onRefine} />}
-      {(onOpen || onRefine) && (onMove || canAssign || canUnassign) && <MenuDivider />}
+      {onSend && <MenuItem icon={<SendMessage />} text="Send to session" onClick={onSend} />}
+      {(onOpen || onRefine || onSend) && (onMove || canAssign || canUnassign) && <MenuDivider />}
       {onMove && (
         <MenuItem icon={<ArrowRight />} text="Move to">
           {stages.map((s) => {

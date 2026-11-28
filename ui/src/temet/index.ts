@@ -34,3 +34,6 @@ export { StageBoard, type StageBoardProps, type BoardLane, type BoardIssue } fro
 export { RefineDialog, type RefineDialogProps, type RefineCheck } from "./RefineDialog";
 export { AGENT_DRAG, ISSUE_DRAG } from "./drag";
 export { HoldControl, type HoldControlProps } from "./HoldControl";
+export { SendToSession, type SendToSessionProps, type SendSession, type SendTarget } from "./SendToSession";
+export { SendButton, type SendButtonProps } from "./SendButton";
+export { ProblemList, type ProblemListProps, type Problem } from "./ProblemList";

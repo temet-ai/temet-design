@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from "react";
 import { ListRow } from "./ListRow";
+import { SendButton } from "./SendButton";
 import type { StatusName } from "./status";
 import { StatusTag } from "./StatusTag";
 
@@ -28,13 +29,15 @@ export interface ReviewRound {
 export interface ReviewRoundsProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** The rounds, oldest first. */
   rounds: ReviewRound[];
+  /** Sends a point with its context to a session, from the SendButton at the end of its row. */
+  onSend?: (round: ReviewRound, point: ReviewPoint) => void;
 }
 
 /**
  * An issue's review rounds: for each round its reviewer and status, then every point with the
  * author's reply and whether it is open or resolved. With no rounds it says "Not reviewed yet".
  */
-export function ReviewRounds({ rounds, className, ...rest }: ReviewRoundsProps) {
+export function ReviewRounds({ rounds, onSend, className, ...rest }: ReviewRoundsProps) {
   return (
     <div {...rest} className={["tm-rounds", className].filter(Boolean).join(" ")}>
       {rounds.length === 0 && <ListRow data-row title="Not reviewed yet" />}
@@ -47,7 +50,12 @@ export function ReviewRounds({ rounds, className, ...rest }: ReviewRoundsProps) 
               key={p.text}
               title={p.text}
               meta={p.reply ? `Author: ${p.reply}` : "No reply yet"}
-              end={<StatusTag status={p.resolved ? "resolved" : "open"} />}
+              end={
+                <>
+                  <StatusTag status={p.resolved ? "resolved" : "open"} />
+                  {onSend && <SendButton item="the point" onClick={() => onSend(r, p)} />}
+                </>
+              }
             />
           ))}
         </div>

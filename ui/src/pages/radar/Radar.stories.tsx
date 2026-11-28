@@ -52,6 +52,30 @@ export const Resuming: Story = { args: { daemon: "held", hold: "resuming", view:
 /** Not held: the daemon stopped before it answered. Its reply shows under the row, with Hold to send again. A refusal that the daemon is already held is no failure: the row shows Held since then, with no note. */
 export const HoldFailed: Story = { args: { daemon: "running", hold: "failed", view: "board", selected: "clacks#219" } };
 
+/** Send to session on a decision: the decision with its context, the sessions to pick from (agents on clacks#212 first, then the other running agents, then your own sessions, then New session with a folder), and an optional note. */
+export const SendDecision: Story = { args: { daemon: "running", send: { item: "decision" } } };
+
+/** Send to session on an issue, from its card's menu or the pane's Actions. */
+export const SendIssue: Story = { args: { daemon: "running", view: "board", send: { item: "issue" } } };
+
+/** Send to session on a plan check. */
+export const SendCheck: Story = { args: { daemon: "running", tab: "plan", send: { item: "check" } } };
+
+/** Send to session on a review point. */
+export const SendReviewPoint: Story = { args: { daemon: "running", tab: "review", send: { item: "point" } } };
+
+/** Send to session on a problem line: the daemon's problems show above Needs you while it runs. */
+export const SendProblem: Story = { args: { daemon: "running", send: { item: "problem" } } };
+
+/** Sending: the Send button is busy. */
+export const SendSending: Story = { args: { daemon: "running", send: { item: "decision", state: "sending" } } };
+
+/** Sent: where it went, and Close. */
+export const SendSent: Story = { args: { daemon: "running", send: { item: "decision", state: "sent" } } };
+
+/** Not sent: no daemon answers. The choice and the note are kept, so Send sends again. */
+export const SendFailed: Story = { args: { send: { item: "decision", state: "failed" } } };
+
 /** Group by Stage: the furthest stage first, so the issues being worked come before the 22 ready and 27 new ones. */
 export const GroupedByStage: Story = { args: { groupBy: "stage" } };
 

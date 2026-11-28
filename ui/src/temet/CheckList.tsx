@@ -2,6 +2,7 @@ import { Fragment, useLayoutEffect, useRef, useState, type HTMLAttributes } from
 import { Button } from "@blueprintjs/core";
 import { Minus, Plus } from "@blueprintjs/icons";
 import { ListRow } from "./ListRow";
+import { SendButton } from "./SendButton";
 import { STATUS, type StatusName } from "./status";
 import { StatusTag } from "./StatusTag";
 
@@ -20,9 +21,11 @@ export interface PlanCheck {
 export interface CheckListProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** The checks, in the plan's order. */
   checks: PlanCheck[];
+  /** Sends a check with its context to a session, from the SendButton at the end of its row. */
+  onSend?: (check: PlanCheck, index: number) => void;
 }
 
-function CheckRow({ check }: { check: PlanCheck }) {
+function CheckRow({ check, onSend }: { check: PlanCheck; onSend?: () => void }) {
   const body = useRef<HTMLDivElement>(null);
   const [long, setLong] = useState(false);
   const [open, setOpen] = useState(false);
@@ -77,6 +80,7 @@ function CheckRow({ check }: { check: PlanCheck }) {
             // Holds the button's place, so status tags line up whether a row opens or not.
             <Button className="tm-check-toggle-none" size="small" variant="minimal" icon={<Plus />} disabled tabIndex={-1} aria-hidden />
           )}
+          {onSend && <SendButton item="the check" onClick={onSend} />}
         </>
       }
     />
@@ -90,7 +94,7 @@ function CheckRow({ check }: { check: PlanCheck }) {
  * it says "No checks yet". A command wraps between words, never at a hyphen; only a word wider
  * than the list breaks inside.
  */
-export function CheckList({ checks, className, ...rest }: CheckListProps) {
+export function CheckList({ checks, onSend, className, ...rest }: CheckListProps) {
   const counts = new Map<string, number>();
   for (const c of checks) {
     const word = c.status ? STATUS[c.status].word.toLowerCase() : "not run yet";
@@ -105,7 +109,7 @@ export function CheckList({ checks, className, ...rest }: CheckListProps) {
       )}
       {checks.length === 0 && <ListRow data-row title="No checks yet" />}
       {checks.map((c, i) => (
-        <CheckRow key={i} check={c} />
+        <CheckRow key={i} check={c} onSend={onSend && (() => onSend(c, i))} />
       ))}
     </div>
   );
