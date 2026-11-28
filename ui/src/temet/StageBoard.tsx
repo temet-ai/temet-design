@@ -131,19 +131,22 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
         const decisionCount = withDecisions.reduce((n, i) => n + (i.decisions ?? 0), 0);
         return [
           <div key={`${lane.id}:head`} className="tm-board-lane">
-            <Button
-              className="tm-disclosure-head"
-              variant="minimal"
-              size="small"
-              icon={open ? <Minus /> : <Plus />}
-              aria-expanded={open}
-              text={lane.title}
-              onClick={() => setClosed((c) => toggle(c, lane.id))}
-            />
-            <span className="tm-board-lane-note">
-              {lane.issues.length === 1 ? "1 issue" : `${lane.issues.length} issues`}
-              {!open && decisionCount > 0 && <> · {decisionCount === 1 ? "1 decision" : `${decisionCount} decisions on ${withDecisions.length}`}</>}
-              {lane.note != null && <> · {lane.note}</>}
+            {/* Kept at the left edge while the board scrolls sideways, so a row never loses its name. */}
+            <span className="tm-board-lane-label">
+              <Button
+                className="tm-disclosure-head"
+                variant="minimal"
+                size="small"
+                icon={open ? <Minus /> : <Plus />}
+                aria-expanded={open}
+                text={lane.title}
+                onClick={() => setClosed((c) => toggle(c, lane.id))}
+              />
+              <span className="tm-board-lane-note">
+                {lane.issues.length === 1 ? "1 issue" : `${lane.issues.length} issues`}
+                {!open && decisionCount > 0 && <> · {decisionCount === 1 ? "1 decision" : `${decisionCount} decisions on ${withDecisions.length}`}</>}
+                {lane.note != null && <> · {lane.note}</>}
+              </span>
             </span>
           </div>,
           ...stages.map((s) => {

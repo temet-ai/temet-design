@@ -247,6 +247,22 @@ function Middle({
       })),
   }));
   const byKey = (b: BoardIssue) => issues.find((i) => i.key === b.key)!;
+  // The pane lies over the board's right: a card it would cover is scrolled into view beside it.
+  useEffect(() => {
+    if (view !== "board" || !selected) return;
+    const frame = requestAnimationFrame(() => {
+      const card = document.querySelector<HTMLElement>(".tm-board .tm-card-selected");
+      const pane = document.querySelector<HTMLElement>(".tm-shell-pane");
+      const main = card?.closest<HTMLElement>(".tm-shell-main");
+      if (!card || !pane || !main) return;
+      const c = card.getBoundingClientRect();
+      const edge = pane.getBoundingClientRect().left;
+      const left = main.getBoundingClientRect().left;
+      if (c.right > edge) main.scrollBy({ left: c.right - edge + c.width / 4 });
+      else if (c.left < left) main.scrollBy({ left: c.left - left - c.width / 4 });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [view, selected]);
   return (
     <>
       <PageHeader

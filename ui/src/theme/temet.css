@@ -752,7 +752,14 @@ div.tm-issue-quiet {
   padding: var(--tm-space-2) 0;
   border-bottom: var(--bp-surface-border-width) solid var(--tm-edge-quiet);
 }
-.tm-board-lane > .tm-disclosure-head {
+.tm-board-lane-label {
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-3);
+}
+.tm-board-lane-label > .tm-disclosure-head {
   flex: none;
 }
 .tm-board-lane-note {
