@@ -5,19 +5,25 @@ import {
   BuildUpDemo,
   ChangeDemo,
   CollapseDemo,
+  CollapseRowDemo,
   DialogDemo,
   DrawerDemo,
   EdgeDemo,
   ExpandDemo,
   GrowDemo,
+  JoinDemo,
+  LeaveDemo,
   MotionTokens,
   MovementTable,
+  PaneColumnDemo,
   PaneDemo,
   PopoverDemo,
   StreamDemo,
   SwapDemo,
   TickFillDemo,
+  TickWordDemo,
   ToastDemo,
+  TravelDemo,
   UnfoldDemo,
 } from "./MotionDemos";
 
@@ -46,6 +52,9 @@ size or value happens at once, and the demos wait for Play.
 
 ## Temet's parts
 
+A movement started while another is under way on the same element starts from where the element
+is drawn, so a second click takes effect at once and nothing jumps.
+
 <BuildUpDemo />
 <ArriveDemo />
 <StreamDemo />
@@ -53,10 +62,33 @@ size or value happens at once, and the demos wait for Play.
 <ExpandDemo />
 <UnfoldDemo />
 <PaneDemo />
+
+In the list the pane takes its own column. `pane` with `frame` opens that column with it.
+
+<PaneColumnDemo />
 <EdgeDemo />
 <CollapseDemo />
+
+`collapse` takes table rows too: the box around the table closes over the row's space, and the
+rows and content after the row move up with it.
+
+<CollapseRowDemo />
+
+`travel` moves items that changed place from where they were drawn to where they are now. The
+item the person moved goes over the others; one inside another moves with it.
+
+<TravelDemo />
+
+`leave` closes items before the layout changes; `travel` then moves what is left into the room.
+
+<LeaveDemo />
+<JoinDemo />
 <SwapDemo />
 <TickFillDemo />
+
+`tick` takes short words as well as numbers. The box is as wide as the longest value it can hold.
+
+<TickWordDemo />
 <ChangeDemo />
 
 ## Blueprint's overlays

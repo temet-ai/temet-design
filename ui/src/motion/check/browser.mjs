@@ -126,7 +126,10 @@ const save = (dir, frames, strip) => {
 };
 const distinct = (frames) => new Set(frames.map((f) => f.toString("base64"))).size;
 
-const DEMOS = ["Build up", "Arrive", "Stream", "Grow", "Expand", "Unfold", "Pane", "Edge", "Collapse: an", "Swap", "Tick", "Change", "Popover", "Dialog", "Drawer", "Toast", "Collapse: a review"];
+const DEMOS = [
+  "Build up", "Arrive", "Stream", "Grow", "Expand", "Unfold", "Pane:", "Pane taking", "Edge", "Collapse: an", "Collapse in a table", "Travel", "Leave", "Join",
+  "Swap", "Tick and", "Tick a word", "Change", "Popover", "Dialog", "Drawer", "Toast", "Collapse: a review",
+];
 const STORIES = [
   ["popover", "blueprint-popover--default", ".bp6-popover"],
   ["dialog", "blueprint-dialog--opened-by-button", ".bp6-dialog"],
@@ -134,7 +137,7 @@ const STORIES = [
   ["toast", "blueprint-toast--opened-by-button", ".bp6-toast"],
   ["collapse", "blueprint-collapse--with-toggle", ".bp6-collapse-body > *"],
 ];
-const slug = (s) => s.split(":")[0].toLowerCase().replace(/\s+/g, "-") + (s.includes("review") ? "-blueprint" : "");
+const slug = (s) => s.split(":")[0].trim().toLowerCase().replace(/\s+/g, "-") + (s.includes("review") ? "-blueprint" : "");
 
 for (const [mode, theme, reduced] of [["dark", "dark", false], ["light", "light", false], ["reduced", "dark", true]]) {
   const p = await page(reduced);
@@ -197,12 +200,12 @@ for (const [mode, theme, reduced] of [["dark", "dark", false], ["light", "light"
   // 3. 99 to 100: the number's box and the text beside it stay where they are.
   if (!reduced) {
     await p.go(docs, `document.querySelectorAll('.tm-docs-demo').length > 10`);
-    await p.ev(`[...document.querySelectorAll('.tm-docs-demo')].find((d) => d.textContent.startsWith('Tick')).scrollIntoView({ block: 'center' })`);
+    await p.ev(`[...document.querySelectorAll('.tm-docs-demo')].find((d) => d.textContent.startsWith('Tick and')).scrollIntoView({ block: 'center' })`);
     const seen = new Set();
     const values = new Set();
     for (let s = 0; s < 40; s++) {
       const r = await p.ev(`(() => {
-        const demo = [...document.querySelectorAll('.tm-docs-demo')].find((d) => d.textContent.startsWith('Tick'));
+        const demo = [...document.querySelectorAll('.tm-docs-demo')].find((d) => d.textContent.startsWith('Tick and'));
         const box = demo.querySelector('.tm-docs-count');
         const walk = document.createTreeWalker(box.parentElement, NodeFilter.SHOW_TEXT);
         let t, text;

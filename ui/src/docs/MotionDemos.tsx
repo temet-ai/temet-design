@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Button, DialogBody, DialogFooter, DrawerSize, HTMLTable, Menu, MenuItem, OverlayToaster, Spinner } from "@blueprintjs/core";
-import { Archive, DocumentOpen, Duplicate, Edit, GitMerge, Person, Refresh, TickCircle, Undo } from "@blueprintjs/icons";
+import { Archive, DocumentOpen, Duplicate, Edit, GitMerge, Minus, Person, Plus, Refresh, TickCircle, Undo } from "@blueprintjs/icons";
 import {
   MOVEMENTS,
   arrive,
@@ -20,6 +20,7 @@ import {
   fill,
   fold,
   grow,
+  join,
   pane,
   still,
   stream,
@@ -31,9 +32,14 @@ import {
   type Movement,
   type Step,
 } from "../motion/motion";
+import { Tick, stay, useStay, useStayOne, useTravel } from "../motion/react";
 import { Collapse, Dialog, Drawer, Popover } from "../blueprint-wrapped";
+import { AppShell } from "../temet/AppShell";
 import { CutPanel } from "../temet/CutPanel";
+import { IssueCard, type IssueCardAgent } from "../temet/IssueCard";
 import { Meter } from "../temet/Meter";
+import { PropertyList, type PropertyItem } from "../temet/PropertyList";
+import { StageBoard, type BoardIssue } from "../temet/StageBoard";
 import { StatusTag } from "../temet/StatusTag";
 import { StageTag } from "../temet/StageTag";
 import type { StageName } from "../temet/stages";
@@ -70,6 +76,10 @@ function Demo({ title, height, reset, run, stretchTokens = true, children }: Dem
   const state = useRef({ paused, slow, visible: false, timer: 0, playing: false });
   state.current.paused = paused;
   state.current.slow = slow;
+  // The latest run and reset, so a demo that re-renders after its run has returned, such as one
+  // whose rows are dropped once they have left, does not restart its loop mid-movement.
+  const play = useRef({ run, reset });
+  play.current = { run, reset };
 
   useEffect(() => {
     const el = stage.current!;
@@ -80,10 +90,10 @@ function Demo({ title, height, reset, run, stretchTokens = true, children }: Dem
       s.playing = true;
       // Cancel the demo's own movements, not CSS animations such as a spinner's turn.
       el.getAnimations({ subtree: true }).forEach((a) => a instanceof CSSAnimation || a instanceof CSSTransition || a.cancel());
-      reset?.(el);
+      play.current.reset?.(el);
       const k = s.slow ? 4 : 1;
       flushSync(() => setRunK(k));
-      const t = await run(el, k);
+      const t = await play.current.run(el, k);
       s.playing = false;
       s.timer = window.setTimeout(loop, t + hold(k));
     };
@@ -98,7 +108,7 @@ function Demo({ title, height, reset, run, stretchTokens = true, children }: Dem
       seen.disconnect();
       window.clearTimeout(s.timer);
     };
-  }, [reset, run]);
+  }, []);
 
   const replay = () => (stage.current as (HTMLElement & { replay?: () => void }) | null)?.replay?.();
   useEffect(() => {
@@ -446,24 +456,298 @@ export function TickFillDemo() {
   );
 }
 
-/** A region's content changes in place: the old fades out, the new rows arrive from the top. */
+const picked: { key: string; title: string; props: PropertyItem[] }[] = [
+  {
+    key: "radar#44",
+    title: "Signing in from radar stores a user token that outlives a restart",
+    props: [
+      { label: "Stage", value: <StageTag stage="in review" /> },
+      { label: "Round", value: "2 of 3" },
+    ],
+  },
+  {
+    key: "radar#51",
+    title: "Slack channel list pages past 1,000 channels",
+    props: [
+      { label: "Stage", value: <StageTag stage="with arbiter" /> },
+      { label: "Arbiter", value: "arbiter-3" },
+      { label: "Round", value: "3 of 3" },
+      { label: "Waiting", value: "38 min" },
+    ],
+  },
+];
+
+/** The pane shows another issue: its old content fades out, the new rows arrive from the top, and the
+ *  panel's lower edge eases to the new content's height instead of jumping. */
 export function ChangeDemo() {
   const [n, setN] = useState(0);
   const run: Run = async (root, k) => {
     const region = root.querySelector<HTMLElement>(".tm-docs-region")!;
-    const t = change(region, () => flushSync(() => setN(1)), () => [...region.children], { k });
+    const frame = root.querySelector<HTMLElement>(".tm-cut")!;
+    const rows = () => [...region.children];
+    const t = change(region, () => flushSync(() => setN(1)), rows, { k, frame });
     await pause(t + hold(k));
-    return change(region, () => flushSync(() => setN(0)), () => [...region.children], { k });
+    return change(region, () => flushSync(() => setN(0)), rows, { k, frame });
   };
-  const [key, title, stage] = issues[n];
+  const { key, title, props } = picked[n];
   return (
-    <Demo title="Change: the issue pane shows another issue" height={90} run={run}>
-      <div className="tm-docs-region">
-        <strong>{key}</strong>
-        <span>{title}</span>
+    <Demo title="Change: the issue pane shows another issue and its edge follows" height={190} run={run}>
+      <CutPanel padded style={{ width: 440 }}>
+        <div className="tm-docs-region">
+          <strong>{key}</strong>
+          <span>{title}</span>
+          <PropertyList items={props} labelWidth="narrow" />
+        </div>
+      </CutPanel>
+    </Demo>
+  );
+}
+
+const card = (el: Element) => (el.classList.contains("tm-card") ? el.getAttribute("aria-label")!.split(":")[0] : `head:${[...el.parentElement!.children].indexOf(el)}`);
+const author = (label: string, status: IssueCardAgent["status"] = "running"): IssueCardAgent => ({ id: label, label, status });
+const flow: BoardIssue[] = [
+  { key: "clacks#212", title: "Retry the webhook when GitHub answers 502", stage: "refining", agents: [author("refiner-12")] },
+  { key: "clacks#215", title: "Group the activity feed by day", stage: "refining", updated: "1 h ago" },
+  { key: "clacks#220", title: "Keep the draft when the editor reloads", stage: "ready", updated: "6 min ago" },
+  { key: "clacks#218", title: "Show who reviews on the pull request row", stage: "working", agents: [author("author-71")] },
+  { key: "clacks#209", title: "Name the failing check in the merge notice", stage: "in review", agents: [author("reviewer-4", "waiting")] },
+];
+const moved = flow.map((i) => (i.key === "clacks#220" ? { ...i, stage: "working" as const, agents: [author("author-72")] } : i));
+
+/** An issue moves from ready to working: the card goes over the others to its new cell, the card
+ *  already there moves down, and the ready column, now empty, narrows while every card and head to
+ *  its right moves left. Then it goes back. */
+export function TravelDemo() {
+  const [there, setThere] = useState(false);
+  const k = useRef(1);
+  const board = useRef<HTMLDivElement>(null);
+  // A cell shows its cards in list order, so clacks#220 lands above clacks#218.
+  const issues = there ? moved : flow;
+  useTravel(board, there, { select: ".tm-card, .tm-board-head", key: card, lead: ["clacks#220"], k: k.current });
+  const run: Run = async (_root, slow) => {
+    k.current = slow;
+    await pause(hold(slow, 0.5));
+    flushSync(() => setThere(true));
+    await pause(d("--tm-d-panel", slow) + hold(slow));
+    flushSync(() => setThere(false));
+    return d("--tm-d-panel", slow);
+  };
+  return (
+    <Demo title="Travel: an issue moves from ready to working" height={272} run={run}>
+      <div ref={board}>
+        <StageBoard stages={["refining", "ready", "working", "in review"]} lanes={[{ id: "m3", title: "Milestone 3 · webhooks", issues }]} />
+      </div>
+    </Demo>
+  );
+}
+
+const inReview: BoardIssue[] = [
+  { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review", agents: [author("reviewer-4", "waiting")] },
+  { key: "radar#47", title: "Show unread counts per channel in the side bar", stage: "in review", updated: "12 min ago" },
+  { key: "radar#52", title: "Mute a channel from its context menu", stage: "in review", updated: "40 min ago" },
+  { key: "radar#53", title: "Keep the scroll place when a thread opens", stage: "in review", agents: [author("reviewer-5", "running")] },
+  { key: "radar#55", title: "Read the workspace name from the token", stage: "in review", updated: "2 h ago" },
+];
+
+/** A cell shows two cards. Show 3 more: the button moves down and the three cards arrive in turn.
+ *  Show fewer: the three close upward to their top edges together, then the button moves up. */
+export function LeaveDemo() {
+  const [all, setAll] = useState(false);
+  const k = useRef(1);
+  const cell = useRef<HTMLDivElement>(null);
+  const rows = useStay(all ? inReview : inReview.slice(0, 2), (i) => i.key, stay.leave({ k: k.current }));
+  useTravel(cell, rows.map((r) => r.key).join(), { k: k.current });
+  const run: Run = async (_root, slow) => {
+    k.current = slow;
+    await pause(hold(slow, 0.5));
+    flushSync(() => setAll(true));
+    await pause(d("--tm-d-small", slow) * 2 + d("--tm-d-stagger", slow) * 2 + hold(slow));
+    flushSync(() => setAll(false));
+    return d("--tm-d-small", slow) * 2;
+  };
+  return (
+    <Demo title="Leave: Show fewer closes the cards it showed" height={470} run={run}>
+      <div ref={cell} style={{ display: "grid", gap: "var(--tm-space-3)", width: 400 }}>
+        {rows.map(({ key, item, ref }) => (
+          <div key={key} ref={ref} data-key={key}>
+            <IssueCard issueKey={item.key} title={item.title} agents={item.agents} updated={item.updated} />
+          </div>
+        ))}
+        <div data-key="more">
+          <Button size="small" variant="minimal" icon={all ? <Minus /> : <Plus />} text={all ? "Show fewer" : "Show 3 more"} />
+        </div>
+      </div>
+    </Demo>
+  );
+}
+
+/** An agent is dropped on a card: its tag draws in from its left edge into the card's foot. A person
+ *  stops it: the tag leaves back to its left edge and Stopped by you draws in where it was. */
+export function JoinDemo() {
+  const [agents, setAgents] = useState<IssueCardAgent[]>([]);
+  const [stopped, setStopped] = useState<string>();
+  const run: Run = async (root, k) => {
+    const first = () => root.querySelector(".tm-card-agents > *")!;
+    const out = (then: () => void) => new Promise<number>((done) => join(first(), false, { k, then: () => (flushSync(then), done(0)) }));
+    await pause(hold(k, 0.5));
+    flushSync(() => setAgents([author("author-71")]));
+    await pause(join(first(), true, { k }) + hold(k));
+    await out(() => {
+      setAgents([]);
+      setStopped("author-71");
+    });
+    await pause(join(first(), true, { k }) + hold(k));
+    return out(() => setStopped(undefined));
+  };
+  return (
+    <Demo title="Join: an agent takes the issue, then a person stops it" height={110} run={run}>
+      <div style={{ width: 300 }}>
+        <IssueCard issueKey="clacks#212" title="Retry the webhook when GitHub answers 502" agents={agents} stopped={stopped} updated="4 min ago" />
+      </div>
+    </Demo>
+  );
+}
+
+const waiting = [
+  { key: "radar#51", took: "Page the channel list 200 at a time instead of loading all", age: "38 min" },
+  { key: "guild#209", took: "Skip the flaky checkout end-to-end test for this pull request", age: "12 min" },
+  { key: "radar#44", took: "Refuse to store the token when the keyring is locked", age: "4 min" },
+];
+
+/** A decision is overturned: its row in Needs you closes upward, then the table closes over its
+ *  space and the rows and the button below move up. It comes back the other way. */
+export function CollapseRowDemo() {
+  const [gone, setGone] = useState(false);
+  const k = useRef(1);
+  const box = useRef<HTMLDivElement>(null);
+  const rows = useStay(gone ? waiting.filter((w) => w.key !== "guild#209") : waiting, (w) => w.key, stay.collapse({ k: k.current, box: () => box.current ?? undefined }));
+  const run: Run = async (_root, slow) => {
+    k.current = slow;
+    await pause(hold(slow, 0.5));
+    flushSync(() => setGone(true));
+    await pause(d("--tm-d-small", slow) * 1.5 + hold(slow));
+    flushSync(() => setGone(false));
+    return d("--tm-d-small", slow) * 1.5;
+  };
+  return (
+    <Demo title="Collapse in a table: an overturned decision leaves Needs you" height={190} run={run}>
+      <div ref={box}>
+        <HTMLTable compact style={{ width: "100%" }}>
+          <thead>
+            <tr>
+              <th>Issue</th>
+              <th>Decision</th>
+              <th>Waiting</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ key, item, ref }) => (
+              <tr key={key} ref={ref}>
+                <td>{item.key}</td>
+                <td>{item.took}</td>
+                <td>{item.age}</td>
+              </tr>
+            ))}
+          </tbody>
+        </HTMLTable>
+        <Button size="small" variant="minimal" icon={<Plus />} text="Show 2 more" />
+      </div>
+    </Demo>
+  );
+}
+
+const listed: [string, string, StageName][] = [
+  ["clacks#212", "Retry the webhook on a 502", "refining"],
+  ["clacks#218", "Name the reviewer on a pull request", "working"],
+  ["clacks#209", "Name the failing check", "in review"],
+];
+// The docs column is narrower than a window, so the demo's shell takes narrower side columns.
+const narrowShell = { height: "100%", "--tm-col-left": "120px", "--tm-col-right": "250px" } as CSSProperties;
+
+/** In the list the pane takes a column: as it slides in, its column opens and the main column's
+ *  right edge stays on the pane's left edge, the table narrowing with it. It leaves the same way. */
+export function PaneColumnDemo() {
+  const [open, setOpen] = useState(false);
+  const k = useRef(1);
+  const wrap = useRef<HTMLDivElement>(null);
+  const shell = () => wrap.current!.firstElementChild as HTMLElement;
+  const side = useStayOne(open ? listed[0] : null, {
+    arrive: (el) => void pane(el.closest("aside")!, true, { k: k.current, frame: shell(), parts: [...el.children] }),
+    leave: (el, drop) => void pane(el.closest("aside")!, false, { k: k.current, frame: shell(), then: drop }),
+  });
+  const run: Run = async (_root, slow) => {
+    k.current = slow;
+    await pause(hold(slow, 0.5));
+    flushSync(() => setOpen(true));
+    await pause(d("--tm-d-panel", slow) + d("--tm-d-small", slow) + hold(slow));
+    flushSync(() => setOpen(false));
+    return d("--tm-d-small", slow);
+  };
+  return (
+    <Demo title="Pane taking a column: the main column gives way as the issue slides in" height={240} run={run}>
+      <div ref={wrap} style={{ height: "100%" }}>
+        <AppShell
+          style={narrowShell}
+          nav={
+            <>
+              <strong>clacks</strong>
+              <span className="bp6-text-muted">Milestone 3</span>
+            </>
+          }
+          side={
+            side && (
+              <div ref={side.ref} className="tm-docs-region">
+                <strong>{side.item[0]}</strong>
+                <span>{side.item[1]}</span>
+                <PropertyList labelWidth="narrow" items={[{ label: "Stage", value: <StageTag stage={side.item[2]} /> }, { label: "Agent", value: "refiner-12" }]} />
+              </div>
+            )
+          }
+        >
+          <HTMLTable compact style={{ width: "100%" }}>
+            <tbody>
+              {listed.map(([key, title, stage]) => (
+                <tr key={key}>
+                  <td>{key}</td>
+                  <td>{title}</td>
+                  <td>
+                    <StageTag stage={stage} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </HTMLTable>
+        </AppShell>
+      </div>
+    </Demo>
+  );
+}
+
+/** A group is held: its status word and its count of working agents tick in boxes as wide as their
+ *  longest values, so nothing beside them moves. Then it resumes. */
+export function TickWordDemo() {
+  const [held, setHeld] = useState(false);
+  const k = useRef(1);
+  const run: Run = async (_root, slow) => {
+    k.current = slow;
+    await pause(hold(slow, 0.5));
+    flushSync(() => setHeld(true));
+    await pause(d("--tm-d-small", slow) + hold(slow));
+    flushSync(() => setHeld(false));
+    return d("--tm-d-small", slow);
+  };
+  return (
+    <Demo title="Tick a word: Running becomes Held" height={40} run={run}>
+      <div className="tm-docs-row">
         <span>
-          <StageTag stage={stage} />
+          <strong>clacks</strong> <span className="bp6-text-muted">Milestone 3 · webhooks</span>
         </span>
+        <span>
+          <Tick value={held ? 0 : 3} chars={1} k={k.current} /> agents working
+        </span>
+        <StatusTag status={held ? "waiting" : "running"}>
+          <Tick value={held ? "Held" : "Running"} values={["Running", "Held"]} k={k.current} />
+        </StatusTag>
       </div>
     </Demo>
   );
@@ -669,8 +953,8 @@ const delayText = (s: Step) => (s.delay ?? []).map((p) => (p.times === 1 ? p.tok
 export function MovementTable() {
   const rows = Object.entries(MOVEMENTS as Record<string, Movement>).flatMap(([name, m]) =>
     (["open", "close"] as const).flatMap((way) =>
-      (m[way] ?? []).map((s, i) => ({ key: `${name}-${way}-${i}`, name: i === 0 && way === "open" ? name : "", way: i === 0 ? way : "", s, m, first: i === 0 && way === "open" })),
-    ),
+      (m[way] ?? []).map((s, i) => ({ key: `${name}-${way}-${i}`, way: i === 0 ? way : "", s, m })),
+    ).map((r, i) => ({ ...r, name: i === 0 ? name : "", first: i === 0 })),
   );
   return (
     <HTMLTable compact>
