@@ -41,6 +41,8 @@ type Dock = {
   openProject: (id: string) => void;
   /** Selects an issue and opens its project. */
   openIssue: (key: string) => void;
+  /** Whether the Needs you panel is open; when it is not, cards carry what needs the person. */
+  needsOpen: boolean;
   overturned: Set<string>;
   overturn: (key: string, row: HTMLElement | null) => void;
 };
@@ -183,7 +185,7 @@ function BoardPanel() {
                   <span className="tw-dock-muted">{list.length}</span>
                 </div>
                 {list.map((i) => (
-                  <IssueCard key={i.key} issueKey={i.key} />
+                  <IssueCard key={i.key} issueKey={i.key} needs={!d.needsOpen} />
                 ))}
               </StageDrop>
             );
@@ -442,7 +444,7 @@ export function Docked({ project: projectProp, onProject, switcher }: DockedProp
     if (row) motion.collapse(row, false).finished.then(done, done);
     else done();
   }, []);
-  const dock = useMemo<Dock>(() => ({ project, openProject, openIssue, overturned, overturn }), [project, openProject, openIssue, overturned, overturn]);
+  const dock = useMemo<Dock>(() => ({ project, openProject, openIssue, needsOpen: open.includes("needs"), overturned, overturn }), [project, openProject, openIssue, open, overturned, overturn]);
 
   const onReady = (e: DockviewReadyEvent) => {
     const a = e.api;

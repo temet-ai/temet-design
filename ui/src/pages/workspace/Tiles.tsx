@@ -64,7 +64,7 @@ function Tile({ title, extra, onRemove, attention, children }: { title: ReactNod
 }
 
 /** The project's stages as columns that take dropped cards. Columns with nothing in them stay, narrow. */
-function StageStrip({ project, wide }: { project: Project; wide: boolean }) {
+function StageStrip({ project, wide, needs }: { project: Project; wide: boolean; needs: boolean }) {
   const w = useWork();
   const mine = ofProject(w.issues, project.id);
   return (
@@ -80,7 +80,7 @@ function StageStrip({ project, wide }: { project: Project; wide: boolean }) {
               <span className="tw-col-count">{here.length || ""}</span>
             </div>
             {here.map((i) => (
-              <IssueCard key={i.key} issueKey={i.key} compact={!wide} />
+              <IssueCard key={i.key} issueKey={i.key} compact={!wide} needs={needs} />
             ))}
           </StageDrop>
         );
@@ -161,7 +161,7 @@ function ProjectTile({ project, item, onOpen }: { project: Project; item?: Layou
       }
       extra={<Button size="small" variant="minimal" text="Open" onClick={onOpen} />}
     >
-      {board ? <StageStrip project={project} wide /> : <Summary project={project} />}
+      {board ? <StageStrip project={project} wide needs /> : <Summary project={project} />}
     </Tile>
   );
 }
@@ -418,7 +418,7 @@ export function Tiles(props: {
             return (
               <div key={part}>
                 <Tile title={<span className="tw-tile-title">{PARTS[part]}</span>} onRemove={() => hide(part)} attention={part === "needs" && ofProject(w.issues, project.id).some((i) => i.needsYou)}>
-                  {part === "stages" && <StageStrip project={project} wide={l.w >= 7} />}
+                  {part === "stages" && <StageStrip project={project} wide={l.w >= 7} needs={!pLayout.some((x) => x.i === "needs")} />}
                   {part === "needs" && <NeedsList project={project} />}
                   {part === "agents" && <AgentsBy />}
                   {part === "milestones" && <Milestones project={project} />}
