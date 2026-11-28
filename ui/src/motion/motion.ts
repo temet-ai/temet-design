@@ -647,8 +647,8 @@ export function leave(items: readonly Element[], { k = 1, then }: Speed & { then
   return t;
 }
 
-/** A small item joins a line of items, such as an agent's tag arriving on an issue card or "Stopped
- *  by you" in its place: it draws in from its left edge into the place it takes. With `open` false it
+/** A small item joins a line of items, such as an agent's tag arriving on an issue card: it draws in
+ *  from its left edge into the place it takes. With `open` false it
  *  leaves the same way, back to its left edge; `then` runs once it has, to remove it at once
  *  (flushSync), and without it the item stays hidden. A second call during one goes on from where it
  *  is drawn. Under reduced motion it fades. Returns the time in ms. */

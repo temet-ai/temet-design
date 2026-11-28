@@ -12,7 +12,7 @@
 // arrive instead.
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { collapse, join, leave, pane, places, tick, travel, type Places, type Speed } from "./motion";
+import { arrive, collapse, join, leave, pane, places, tick, travel, type Places, type Speed } from "./motion";
 
 // ===== Tick =====
 
@@ -262,10 +262,11 @@ export const stay = {
     arrive: (el) => void join(el, true, { k }),
     leave: (el, drop) => void join(el, false, { k, then: drop }),
   }),
-  /** An item closes upward before the layout changes (leave). It has no arrival of its own: pair it
-   *  with useTravel, which moves what is left once a row is dropped and brings new rows in once the
-   *  others have made room. */
+  /** An item closes upward before the layout changes (leave), and one added or coming back while
+   *  it leaves arrives (arrive). Pair it with useTravel, called after useStay, which moves what is
+   *  left once a row is dropped and staggers new rows in once the others have made room. */
   leave: ({ k }: Speed = {}): StayMotion => ({
+    arrive: (el) => void arrive([el], { k }),
     leave: (el, drop) => void leave([el], { k, then: drop }),
   }),
   /** A side pane slides in and out (pane). With `column` its grid column, the parent's last, opens

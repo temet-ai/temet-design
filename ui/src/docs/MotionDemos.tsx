@@ -581,28 +581,31 @@ export function LeaveDemo() {
   );
 }
 
-/** An agent is dropped on a card: its tag draws in from its left edge into the card's foot. A person
- *  stops it: the tag leaves back to its left edge and Stopped by you draws in where it was. */
+/** Agents are dropped on a card: each tag draws in from its left edge into the card's foot, after
+ *  the ones already there. When an agent leaves the issue its tag goes back to its left edge. */
 export function JoinDemo() {
   const [agents, setAgents] = useState<IssueCardAgent[]>([]);
-  const [stopped, setStopped] = useState<string>();
   const run: Run = async (root, k) => {
-    const first = () => root.querySelector(".tm-card-agents > *")!;
-    const out = (then: () => void) => new Promise<number>((done) => join(first(), false, { k, then: () => (flushSync(then), done(0)) }));
+    const last = () => root.querySelector(".tm-card-agents > :last-child")!;
+    const add = async (a: IssueCardAgent, list: IssueCardAgent[]) => {
+      flushSync(() => setAgents(list));
+      await pause(join(last(), true, { k }) + hold(k));
+      return a;
+    };
+    const drop = (list: IssueCardAgent[]) => new Promise<number>((done) => join(last(), false, { k, then: () => (flushSync(() => setAgents(list)), done(0)) }));
+    const a = author("author-71");
+    const r = author("reviewer-4", "waiting");
     await pause(hold(k, 0.5));
-    flushSync(() => setAgents([author("author-71")]));
-    await pause(join(first(), true, { k }) + hold(k));
-    await out(() => {
-      setAgents([]);
-      setStopped("author-71");
-    });
-    await pause(join(first(), true, { k }) + hold(k));
-    return out(() => setStopped(undefined));
+    await add(a, [a]);
+    await add(r, [a, r]);
+    await drop([a]);
+    await pause(hold(k, 0.5));
+    return drop([]);
   };
   return (
-    <Demo title="Join: an agent takes the issue, then a person stops it" height={110} run={run}>
+    <Demo title="Join: agents take the issue, then leave it" height={110} run={run}>
       <div style={{ width: 300 }}>
-        <IssueCard issueKey="clacks#212" title="Retry the webhook when GitHub answers 502" agents={agents} stopped={stopped} updated="4 min ago" />
+        <IssueCard issueKey="clacks#212" title="Retry the webhook when GitHub answers 502" agents={agents} updated="4 min ago" />
       </div>
     </Demo>
   );

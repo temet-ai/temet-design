@@ -238,7 +238,7 @@ export const MOVEMENTS = {
     reduced: FADE,
   },
   join: {
-    for: "A small item joins a line of items, such as an agent's tag arriving on an issue card or Stopped by you taking its place: it draws in from its left edge into the place it takes. It leaves the same way, back to its left edge, and is removed.",
+    for: "A small item joins a line of items, such as an agent's tag arriving on an issue card: it draws in from its left edge into the place it takes. It leaves the same way, back to its left edge, and is removed.",
     open: [{ what: "item", from: { clip: "right" }, to: { clip: "none" }, duration: "--tm-d-small", curve: "--tm-ease-out" }],
     close: [{ what: "item", from: { clip: "none" }, to: { clip: "right" }, duration: "--tm-d-small", curve: "--tm-ease-in" }],
     reduced: FADE,
