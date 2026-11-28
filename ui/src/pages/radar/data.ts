@@ -130,7 +130,7 @@ export const issue: {
     },
     {
       id: "d2", by: "arbiter · Claude", at: "10:52",
-      took: "Refuse to store when the keyring is locked, rather than fall back to a file",
+      took: "Refuse to store the token when the keyring is locked rather than fall back to a file",
       weighed: ["Refuse and ask", "Fall back to a file"],
       why: "A plain-text fallback is the thing round 1 blocked.",
       overturnBefore: "round 2 closes",
@@ -163,6 +163,6 @@ export const sameDecision: Record<string, string> = { n3: "d2" };
 export const needsYou: NeedsYouDecision[] = [
   { id: "n1", issue: "radar#51", by: "arbiter · Claude", took: "Page the channel list 200 at a time instead of loading all", overturnBefore: "merge, in about 20 min", cost: "high" },
   { id: "n2", issue: "guild#209", by: "reviewer · Claude", took: "Skip the flaky checkout end-to-end test for this pull request", overturnBefore: "deploy to staging", cost: "high" },
-  { id: "n3", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked", overturnBefore: "round 2 closes", cost: "medium" },
+  { id: "n3", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked rather than fall back to a file", overturnBefore: "round 2 closes", cost: "medium" },
   { id: "n4", issue: "mike#318", by: "author · Claude", took: "Keep the old /sessions route as a redirect for one release", overturnBefore: "the next release", cost: "low" },
 ];
