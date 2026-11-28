@@ -405,6 +405,18 @@
 .tm-reveal:has(.bp6-popover-open) {
   opacity: 1;
 }
+/* An issue's open decisions under its title in a table, quiet like its age. */
+.tm-issue-decisions {
+  font-size: var(--tm-text-small);
+  color: var(--bp-typography-color-muted);
+}
+/* The state most of a plan's checks are in, and the deadline an issue's open decisions share: each said once over its list. */
+.tm-decisions-deadline,
+.tm-checks-usual {
+  padding-bottom: var(--tm-space-3);
+  font-size: var(--tm-text-small);
+  color: var(--bp-typography-color-muted);
+}
 /* A plan check whose text is cut opens and closes with a click anywhere on its row. */
 .tm-check-openable {
   cursor: pointer;

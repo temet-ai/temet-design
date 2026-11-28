@@ -25,6 +25,8 @@ export interface IssueCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
   agents?: IssueCardAgent[];
   /** How long ago it changed, such as "6 min ago". */
   updated?: string;
+  /** How many decisions the agents took on it that are still open to overturn: plain text in the foot ("11 decisions"), read in the issue's pane. */
+  decisions?: number;
   /** Draws the card as the one open in the pane: the selected wash with a line above and below. */
   selected?: boolean;
   /** Called on a click, or Enter or Space, to open the issue in the pane. */
@@ -41,12 +43,13 @@ export interface IssueCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
  * An issue as a card on a StageBoard: its key, its title and how long ago it changed. A click
  * opens it in the pane; the button at the top right opens its actions menu. A movable card is
  * dragged to another stage, and an agent from the left column is dropped on it to assign it; the
- * menu does both too. What the issue's agents are doing, its decisions and its stage counts each
- * have their one place elsewhere on the screen (GroupList, NeedsYou, StageCounts), so the card
- * repeats none of them. `agents` is for a board shown without the left column.
+ * menu does both too. With `decisions`, its foot says how many decisions the agents took on it
+ * are still open, in the same quiet text as its age; they are read and overturned in its pane.
+ * What its agents are doing and the stage counts have their one place elsewhere (GroupList,
+ * StageCounts), so the card repeats neither. `agents` is for a board shown without the left column.
  */
 export function IssueCard({
-  issueKey, title, agents = [], updated, selected, onOpen, menu, movable, onAgentDrop, onDragStart, onDragEnd, className, ...rest
+  issueKey, title, agents = [], updated, decisions = 0, selected, onOpen, menu, movable, onAgentDrop, onDragStart, onDragEnd, className, ...rest
 }: IssueCardProps) {
   const [over, setOver] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -106,7 +109,7 @@ export function IssueCard({
         )}
       </div>
       <div className="tm-card-title">{title}</div>
-      {(agents.length > 0 || over || updated) && (
+      {(agents.length > 0 || over || updated || decisions > 0) && (
         <div className="tm-card-foot">
           <div className="tm-card-agents">
             {agents.map((a) => (
@@ -114,7 +117,11 @@ export function IssueCard({
                 {a.label}
               </StatusTag>
             ))}
-            {over && <span className="tm-card-muted">Drop to assign</span>}
+            {over ? (
+              <span className="tm-card-muted">Drop to assign</span>
+            ) : (
+              decisions > 0 && <span className="tm-card-muted">{decisions === 1 ? "1 decision" : `${decisions} decisions`}</span>
+            )}
           </div>
           {updated && <span className="tm-card-muted tm-card-updated">{updated}</span>}
         </div>

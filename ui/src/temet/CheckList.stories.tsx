@@ -28,6 +28,22 @@ export const FailedAndTimed: Story = {
   },
 };
 
+/** Most checks in one state: a line over the list says it once, and only the check in another state has a tag. */
+export const MostlyWaiting: Story = {
+  args: {
+    checks: [
+      { doneWhen: "Signing in stores a user token in the system keyring", provenBy: "cargo nextest run -p radar-slack sign_in", status: "passed" },
+      { doneWhen: "The token is read back after radar restarts", provenBy: "restart radar, open #general", status: "waiting" },
+      { doneWhen: "A revoked token sends the user back to sign-in", provenBy: "cargo nextest run -p radar-slack revoked", status: "waiting" },
+      { doneWhen: "A locked keyring stops sign-in with a message", provenBy: "cargo nextest run -p radar-slack locked", status: "waiting" },
+      { doneWhen: "Two workspaces keep two tokens", provenBy: "cargo nextest run -p radar-slack two_workspaces", status: "waiting" },
+      { doneWhen: "Signing out removes the token", provenBy: "cargo nextest run -p radar-slack sign_out", status: "waiting" },
+      { doneWhen: "No token is written to the config file", provenBy: "grep for token in ~/.config/radar", status: "waiting" },
+      { doneWhen: "The keyring prompt names radar", provenBy: "sign in on a fresh account and read the prompt", status: "waiting" },
+    ],
+  },
+};
+
 export const NoChecks: Story = {
   args: { checks: [] },
 };

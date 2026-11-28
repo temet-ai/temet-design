@@ -15,8 +15,8 @@ type Story = StoryObj<typeof meta>;
 /**
  * One project in the shape of temet-work's own view on 28 Nov, with the daemon stopped: no areas,
  * 53 open issues of which 43 are in Backlog, which no group takes, 33 open decisions on 7 issues,
- * no agent running. Needs you lists the 7 issues, five at first; a row opens that issue's
- * decisions in the pane. q or the close button closes the pane.
+ * no agent running. Each issue with open decisions says how many on its row; they are read and
+ * overturned in its pane. q or the close button closes the pane.
  */
 export const Radar: Story = {};
 
@@ -64,7 +64,7 @@ export const SendCheck: Story = { args: { daemon: "running", tab: "plan", send: 
 /** Send to session on a review point. */
 export const SendReviewPoint: Story = { args: { daemon: "running", tab: "review", send: { item: "point" } } };
 
-/** Send to session on a problem line: the daemon's problems show above Needs you while it runs. */
+/** Send to session on a problem line: the daemon's problems show over the issues while it runs. */
 export const SendProblem: Story = { args: { daemon: "running", send: { item: "problem" } } };
 
 /** Sending: the Send button is busy. */
@@ -91,7 +91,7 @@ export const GroupedByStage: Story = { args: { groupBy: "stage" } };
 /** Group by Group: grand-trunk's 26 issues, then the 27 no group has taken. */
 export const GroupedByGroup: Story = { args: { groupBy: "group" } };
 
-/** The pane closed: the issues take the width. A Needs-you row or an issue opens it again. */
+/** The pane closed: the issues take the width. An issue opens it again. */
 export const PaneClosed: Story = { args: { selected: null } };
 
 /** An issue's plan: twelve checks, a summary of where they stand, long ones cut to their first lines with plus to open them. */
@@ -110,7 +110,7 @@ export const OverturnSending: Story = {
   args: { daemon: "running", overturn: { decision: 2, option: "3", reason: "The Überwald line has twelve towers from next month, so the test should cover it.", state: "sending" } },
 };
 
-/** Step 4: sent. The decision shows what it was switched to and why, and Needs you counts one decision fewer. */
+/** Step 4: sent. The decision shows what it was switched to and why, and the issue's card and row count one decision fewer. */
 export const OverturnSent: Story = {
   args: { daemon: "running", overturn: { decision: 2, option: "3", reason: "The Überwald line has twelve towers from next month, so the test should cover it.", state: "sent" } },
 };

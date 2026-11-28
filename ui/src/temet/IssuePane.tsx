@@ -84,8 +84,6 @@ export interface IssuePaneProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
   onSendCheck?: (check: PlanCheck, index: number) => void;
   /** Sends a review point with its context to a session. */
   onSendPoint?: (round: ReviewRound, point: ReviewPoint) => void;
-  /** A deadline the screen already states for every open decision, such as Needs you's "overturn before merge": decisions with it leave it out, and only one whose deadline differs shows its own. */
-  sharedDeadline?: string;
   /** Closes the pane. With it the pane has a close button at the top right, and q closes it unless the focus is in a field. */
   onClose?: () => void;
   /** The issue's actions menu, such as IssueActions, behind a button beside the close button. */
@@ -98,17 +96,18 @@ export interface IssuePaneProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
 
 const oneDeadline = (ds: IssueDecision[]) => {
   const open = ds.filter((d) => !d.overturned);
-  return open.length > 1 && open.every((d) => d.overturnBefore === open[0].overturnBefore) ? open[0].overturnBefore : undefined;
+  return open.length > 0 && open.every((d) => d.overturnBefore === open[0].overturnBefore) ? open[0].overturnBefore : undefined;
 };
 /**
  * temet-work's right column: the selected issue's title, key and stage, then its plan, pull
- * request, review rounds and decisions as tabs, each with its count; with only one of those it
+ * request, review rounds and decisions as tabs, Plan and Review with their counts (the issue's
+ * card counts its decisions), and a deadline all its open decisions share said once over them; with only one of those it
  * shows it with no tab row. For an issue with none of them yet, pass `facts`. With `onClose` it
  * has a close button and closes on q. The head stays put and the rest scrolls under it, in its
  * own area. It goes in AppShell's `side`.
  */
 export function IssuePane({
-  issueKey, title, stage, round, facts, plan, pull, rounds, decisions, tab, defaultTab, onTabChange, onOverturn, sharedDeadline, onSendDecision, onSendCheck, onSendPoint, onClose, actions, here, className, children, ...rest
+  issueKey, title, stage, round, facts, plan, pull, rounds, decisions, tab, defaultTab, onTabChange, onOverturn, onSendDecision, onSendCheck, onSendPoint, onClose, actions, here, className, children, ...rest
 }: IssuePaneProps) {
   const id = useId();
   const [own, setOwn] = useState(defaultTab);
@@ -163,14 +162,16 @@ export function IssuePane({
     decisions && {
       id: "decisions" as const,
       title: "Decisions",
-      count: decisions.filter((d) => !d.overturned).length,
+      // The card says how many; the tab does not say it again.
+      count: undefined,
       panel: (
         <div>
+          {/* A deadline every open decision shares is said once, over them. */}
+          {oneDeadline(decisions) && <div className="tm-decisions-deadline">Overturn before {oneDeadline(decisions)}</div>}
           {decisions.length === 0 && <ListRow data-row title="No decisions yet" />}
           {decisions.map((decision) => {
             const { id: decisionId, ...row } = decision;
-            // A deadline every decision shares is said once, in the count line.
-            const deadline = row.overturnBefore === sharedDeadline || oneDeadline(decisions) ? undefined : row.overturnBefore;
+            const deadline = oneDeadline(decisions) ? undefined : row.overturnBefore;
             return (
               <DecisionRow
                 {...row}

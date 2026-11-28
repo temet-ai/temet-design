@@ -7,9 +7,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GitBranch, GitRepo, Link } from "@blueprintjs/icons";
 import {
-  AppShell, Classes, GroupList, HoldControl, IssueActions, ProblemList, SendToSession, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, RefineDialog, SegmentedControl, SideNav,
+  AppShell, Classes, GroupList, HoldControl, IssueActions, ProblemList, SendToSession, IssuePane, IssueTable, MilestonePanel, motion, PageHeader, RefineDialog, SegmentedControl, SideNav,
   StageBoard, StageCounts, StatusTag,
-  type BoardIssue, type BoardLane, type GroupListAgent, type IssueActionsAgent, type IssueDecision, type IssueSummary, type IssueTab, type NeedsYouIssue,
+  type BoardIssue, type BoardLane, type GroupListAgent, type IssueActionsAgent, type IssueDecision, type IssueSummary, type IssueTab,
   type OverturnChoice, type PropertyItem, type RefineCheck, type SendSession, type SendTarget, type StageName,
 } from "@temet-ai/design";
 import { decisions as allDecisions, doneCount, endedAgents, group, issues as baseIssues, milestones, ownSessions, problems, project, runningAgents, type Agent, type Decision, type Issue } from "./data";
@@ -78,7 +78,7 @@ const scopeNote = (milestone: string, issues: Issue[]) => {
   return held ? `no group takes it · ${held} held by ${group.name}, out of scope` : "no group takes it";
 };
 
-const summary = (i: Issue, agents: Agent[]): IssueSummary => {
+const summary = (i: Issue, agents: Agent[], decisions = 0): IssueSummary => {
   const on = agents.filter((a) => a.issue === i.key);
   return {
     key: i.key,
@@ -88,6 +88,7 @@ const summary = (i: Issue, agents: Agent[]): IssueSummary => {
     milestone: i.milestone,
     agent: on.length ? on.map((a) => a.id).join(", ") : undefined,
     updated: i.updated,
+    decisions,
   };
 };
 
@@ -186,7 +187,7 @@ function Nav({
   const counts: Partial<Record<StageName, number>> = { done: doneCount };
   for (const i of issues) counts[i.stage] = (counts[i.stage] ?? 0) + 1;
   return (
-    // The project on screen has no waiting count beside it: Needs you is where its decisions are counted.
+    // The project on screen has no waiting count beside it: each issue's card counts its own decisions.
     <SideNav projects={[{ id: project.id, name: project.name, icon: <GitRepo /> }]} selected={project.id}>
       <HoldControl
         answering={hold.answering}
@@ -209,7 +210,7 @@ function Nav({
 }
 
 function Middle({
-  issues, agents, view, onView, groupBy, onGroupBy, needs, selected, actions,
+  issues, agents, view, onView, groupBy, onGroupBy, decisionsOn, selected, actions,
 }: {
   issues: Issue[];
   agents: Agent[];
@@ -217,7 +218,8 @@ function Middle({
   onView: (v: View) => void;
   groupBy: GroupBy;
   onGroupBy: (by: GroupBy) => void;
-  needs: NeedsYouIssue[];
+  /** How many decisions on an issue are still open, said on its card and its row. */
+  decisionsOn: (key: string) => number;
   selected: string | null;
   actions: Actions;
 }) {
@@ -237,6 +239,7 @@ function Middle({
         title: i.title,
         stage: i.stage,
         updated: i.updated,
+        decisions: decisionsOn(i.key),
       })),
   }));
   const byKey = (b: BoardIssue) => issues.find((i) => i.key === b.key)!;
@@ -292,7 +295,6 @@ function Middle({
           }}
         />
       )}
-      <NeedsYou buildUp issues={needs} selected={selected ?? undefined} onSelect={(key) => actions.open(key)} />
       {view === "board" ? (
         <StageBoard
           lanes={lanes}
@@ -305,12 +307,12 @@ function Middle({
       ) : groupBy === "milestone" ? (
         open.map((m) => (
           <MilestonePanel key={m.id} buildUp name={m.id} done={m.done} total={m.total} note={scopeNote(m.id, issues)}>
-            <IssueTable issues={issues.filter((i) => i.milestone === m.id).map((i) => summary(i, agents))} selected={selected ?? undefined} onSelect={actions.open} showAgent={showAgent} />
+            <IssueTable issues={issues.filter((i) => i.milestone === m.id).map((i) => summary(i, agents, decisionsOn(i.key)))} selected={selected ?? undefined} onSelect={actions.open} showAgent={showAgent} />
           </MilestonePanel>
         ))
       ) : (
         <MilestonePanel key={groupBy} buildUp name="All issues" summary={`${issues.length} open in ${open.map((m) => m.id).join(", ")}`}>
-          <IssueTable issues={issues.map((i) => summary(i, agents))} groupBy={groupBy} showMilestone selected={selected ?? undefined} onSelect={actions.open} showAgent={showAgent} />
+          <IssueTable issues={issues.map((i) => summary(i, agents, decisionsOn(i.key)))} groupBy={groupBy} showMilestone selected={selected ?? undefined} onSelect={actions.open} showAgent={showAgent} />
         </MilestonePanel>
       )}
     </>
@@ -318,9 +320,8 @@ function Middle({
 }
 
 function Side({
-  issues, selected, agents, decisions, overturns, tab, onTab, onOverturn, onClose, actions, sharedDeadline,
+  issues, selected, agents, decisions, overturns, tab, onTab, onOverturn, onClose, actions,
 }: {
-  sharedDeadline?: string;
   issues: Issue[];
   selected: string;
   agents: Agent[];
@@ -384,8 +385,6 @@ function Side({
       <IssuePane
         key={i.key}
         here
-        // Needs you's heading states the deadline every open decision shares.
-        sharedDeadline={sharedDeadline}
         issueKey={i.key}
         title={i.title}
         stage={i.stage}
@@ -407,7 +406,7 @@ function Side({
   );
 }
 
-/** temet-work's screen for one project: the project, its stages and its agents on the left, Needs you and the issues as a board or a list in the middle, the selected issue on the right. */
+/** temet-work's screen for one project: the project, its stages and its agents on the left, the issues as a board or a list in the middle, each saying how many of its decisions are open, the selected issue on the right. */
 export function Radar({
   daemon = "stopped", hold: firstHold, stop: stopFirst, send: firstSend, view: firstView = "list", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn, refine: firstRefine,
 }: RadarProps) {
@@ -474,14 +473,6 @@ export function Radar({
   const refineFrom = useRef<"card" | "pane">("pane");
 
   const open = allDecisions.filter((d) => overturns[d.id]?.state !== "sent");
-  // One Needs-you row per issue with open decisions: the costliest first, then the most decisions.
-  const needs: NeedsYouIssue[] = [...new Set(open.map((d) => d.issue))]
-    .map((key) => {
-      const own = open.filter((d) => d.issue === key).sort(byCost);
-      return { key, title: issues.find((i) => i.key === key)!.title, costs: own.map((d) => d.cost), overturnBefore: own[0].point };
-    })
-    .sort((a, b) => costRank[a.costs[0]] - costRank[b.costs[0]] || b.costs.filter((c) => c === b.costs[0]).length - a.costs.filter((c) => c === a.costs[0]).length || b.costs.length - a.costs.length);
-
   const send = (d: Decision, choice: OverturnChoice) => {
     setOverturns((m) => ({ ...m, [d.id]: { state: "sending", ...choice } }));
     // The app sends `temet-work overturn DECISION OPTION REASON` over the daemon's socket.
@@ -616,7 +607,6 @@ export function Radar({
               onOverturn={send}
               onClose={() => setSelected(null)}
               actions={actions}
-              sharedDeadline={new Set(needs.map((n) => n.overturnBefore)).size === 1 ? needs[0]?.overturnBefore : undefined}
             />
           )
         }
@@ -628,7 +618,7 @@ export function Radar({
           onView={setView}
           groupBy={groupBy}
           onGroupBy={setGroupBy}
-          needs={needs}
+          decisionsOn={(key) => open.filter((d) => d.issue === key).length}
           selected={selected}
           actions={actions}
         />

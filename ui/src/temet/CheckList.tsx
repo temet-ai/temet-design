@@ -3,7 +3,7 @@ import { Button } from "@blueprintjs/core";
 import { Minus, Plus } from "@blueprintjs/icons";
 import { ListRow } from "./ListRow";
 import { SendButton } from "./SendButton";
-import type { StatusName } from "./status";
+import { STATUS, type StatusName } from "./status";
 import { StatusTag } from "./StatusTag";
 
 /** One check in an issue's plan. */
@@ -25,7 +25,7 @@ export interface CheckListProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   onSend?: (check: PlanCheck, index: number) => void;
 }
 
-function CheckRow({ check, onSend }: { check: PlanCheck; onSend?: () => void }) {
+function CheckRow({ check, quiet, onSend }: { check: PlanCheck; quiet?: boolean; onSend?: () => void }) {
   const body = useRef<HTMLDivElement>(null);
   const [long, setLong] = useState(false);
   const [open, setOpen] = useState(false);
@@ -77,7 +77,7 @@ function CheckRow({ check, onSend }: { check: PlanCheck; onSend?: () => void }) 
       }
       end={
         <>
-          {check.status && <StatusTag status={check.status}>{check.statusText}</StatusTag>}
+          {check.status && !quiet && <StatusTag status={check.status}>{check.statusText}</StatusTag>}
           {openable ? (
             // For the keyboard; the pointer opens the row anywhere. The ellipsis shows the text is cut.
             <span className={["tm-reveal", open && "tm-reveal-shown"].filter(Boolean).join(" ")}>
@@ -107,17 +107,31 @@ function CheckRow({ check, onSend }: { check: PlanCheck; onSend?: () => void }) 
 }
 
 /**
- * The checks of an issue's plan: for each, what done means, what proves it and its status. A long done-when or proven-by shows its first lines, with plus to
+ * The checks of an issue's plan: for each, what done means, what proves it and its status. When
+ * more than half share a status, a line over the list says so ("7 of 8 waiting") and only the
+ * others show their tag, so the rows do not all say the same word. A long done-when or proven-by shows its first lines, with plus to
  * open it whole and minus to close it. A check that has not run has no status tag. With no checks
  * it says "No checks yet". A command wraps between words, never at a hyphen; only a word wider
  * than the list breaks inside.
  */
+/** The status more than half the checks share, if one does. */
+function usualStatus(checks: PlanCheck[]): StatusName | undefined {
+  const counts = new Map<StatusName, number>();
+  for (const c of checks) if (c.status) counts.set(c.status, (counts.get(c.status) ?? 0) + 1);
+  return [...counts].find(([, n]) => n * 2 > checks.length)?.[0];
+}
+
 export function CheckList({ checks, onSend, className, ...rest }: CheckListProps) {
+  // The state most checks are in is said once, over the list; only a check in another state has a tag.
+  const usual = checks.length > 2 ? usualStatus(checks) : undefined;
+  const usualCount = usual ? checks.filter((c) => c.status === usual).length : 0;
+  const word = usual && STATUS[usual].word.toLowerCase();
   return (
     <div {...rest} className={["tm-checks", className].filter(Boolean).join(" ")}>
       {checks.length === 0 && <ListRow data-row title="No checks yet" />}
+      {usual && <div className="tm-checks-usual">{usualCount === checks.length ? `All ${usualCount} ${word}` : `${usualCount} of ${checks.length} ${word}`}</div>}
       {checks.map((c, i) => (
-        <CheckRow key={i} check={c} onSend={onSend && (() => onSend(c, i))} />
+        <CheckRow key={i} check={c} quiet={c.status === usual && !c.statusText} onSend={onSend && (() => onSend(c, i))} />
       ))}
     </div>
   );

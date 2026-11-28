@@ -20,6 +20,8 @@ export interface IssueSummary {
   agent?: string;
   /** How long ago it changed, such as "4 min ago". */
   updated: string;
+  /** How many decisions the agents took on it are still open to overturn, said under its title ("11 decisions"). */
+  decisions?: number;
 }
 
 export interface IssueTableProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "onSelect"> {
@@ -141,6 +143,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, sho
                 </td>
                 <td title={i.title}>
                   <div className="tm-issue-title">{i.title}</div>
+                  {!!i.decisions && <div className="tm-issue-decisions">{i.decisions === 1 ? "1 decision" : `${i.decisions} decisions`}</div>}
                 </td>
                 {showStage && (
                   <td>
