@@ -29,18 +29,20 @@ export interface IssueTableProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
   selected?: string;
   /** Called with an issue's key when its row is clicked, or Enter or Space is pressed on it. Without it rows cannot be selected. */
   onSelect?: (key: string) => void;
-  /** Whether the Agent column shows. Left out, it shows when the table is wide enough to leave the title its room. */
+  /** Whether the Agent column shows. Left out, it shows unless the title would lose its room even without the Updated column. */
   showAgent?: boolean;
 }
 
 /**
  * temet-work's issues as a table of key, title, stage, agent and last change. Every table takes the
  * theme's column widths, so columns line up from panel to panel. A narrow table leaves out the
- * Agent column. With no issues it draws no table and no head row, only "No issues".
+ * Updated column, and a narrower one the Agent column too. With no issues it draws no table and no
+ * head row, only "No issues".
  */
 export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, className, ...rest }: IssueTableProps) {
   const self = useRef<HTMLDivElement>(null);
-  const [fits, setFits] = useState(true);
+  // Which of the two optional columns there is room for: both, Agent alone, or neither.
+  const [room, setRoom] = useState<"both" | "agent" | "neither">("both");
   const showStage = groupBy !== "stage";
 
   useLayoutEffect(() => {
@@ -49,8 +51,10 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
     const measure = () => {
       const style = getComputedStyle(el);
       const px = (name: string) => parseFloat(style.getPropertyValue(`--tm-issue-col-${name}`)) || 0;
-      const needs = px("key") + (showStage ? px("stage") : 0) + px("agent") + px("updated") + px("title-min");
-      setFits(el.clientWidth >= needs);
+      const fixed = px("key") + (showStage ? px("stage") : 0) + px("agent");
+      setRoom(
+        el.clientWidth >= fixed + px("updated") + px("title-min") ? "both" : el.clientWidth >= fixed + px("title-narrow") ? "agent" : "neither",
+      );
     };
     measure();
     const watch = new ResizeObserver(measure);
@@ -58,8 +62,10 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
     return () => watch.disconnect();
   }, [showStage]);
 
-  const agent = showAgent ?? fits;
-  const columns = 3 + Number(showStage) + Number(agent);
+  const agent = showAgent ?? room !== "neither";
+  // Without the Agent column by request, Updated has its room.
+  const updated = showAgent === false || room === "both";
+  const columns = 2 + Number(showStage) + Number(agent) + Number(updated);
 
   const groups: { id: string; stage?: StageName; issues: IssueSummary[] }[] =
     groupBy === "stage"
@@ -90,7 +96,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
           <col />
           {showStage && <col className="tm-issue-col-stage" />}
           {agent && <col className="tm-issue-col-agent" />}
-          <col className="tm-issue-col-updated" />
+          {updated && <col className="tm-issue-col-updated" />}
         </colgroup>
         <thead>
           <tr>
@@ -98,7 +104,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
             <th>Title</th>
             {showStage && <th>Stage</th>}
             {agent && <th>Agent</th>}
-            <th>Updated</th>
+            {updated && <th>Updated</th>}
           </tr>
         </thead>
         {groups.map((g) => (
@@ -133,7 +139,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
                   </td>
                 )}
                 {agent && <td className="tm-issue-quiet">{i.agent ?? "None"}</td>}
-                <td className="tm-issue-quiet">{i.updated}</td>
+                {updated && <td className="tm-issue-quiet">{i.updated}</td>}
               </TableRow>
             ))}
           </tbody>

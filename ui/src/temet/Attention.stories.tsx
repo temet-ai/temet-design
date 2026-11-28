@@ -13,7 +13,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** DecisionRow draws both: the deadline in AttentionText and the AttentionButton, in an attention panel as in temet-work's Needs you. Switch the attention colour on the toolbar. */
+/** DecisionRow draws the AttentionButton, here in an attention panel as in temet-work's Needs you; its deadline is muted text. Switch the attention colour on the toolbar. */
 export const InADecision: Story = {
   render: () => (
     <CutPanel attention>

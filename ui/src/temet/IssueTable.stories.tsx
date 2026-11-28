@@ -48,9 +48,14 @@ export const ByGroup: Story = {
   args: { groupBy: "group" },
 };
 
-/** A narrow table leaves out the Agent column. */
+/** A narrow table leaves out the Updated column and keeps Agent. */
 export const Narrow: Story = {
-  decorators: [(Story) => <div style={{ maxWidth: "var(--tm-col-right-wide)" }}><Story /></div>],
+  decorators: [(Story) => <div style={{ maxWidth: "calc(var(--tm-col-right-wide) + var(--tm-space-6))" }}><Story /></div>],
+};
+
+/** Narrower still, it leaves out the Agent column too. */
+export const Narrowest: Story = {
+  decorators: [(Story) => <div style={{ maxWidth: "var(--tm-col-right-narrow)" }}><Story /></div>],
 };
 
 /** With no issues there is no table and no head row. */

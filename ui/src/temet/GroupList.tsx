@@ -9,7 +9,7 @@ export interface GroupListAgent {
   id: string;
   /** The agent's role in its group, such as author or reviewer. */
   role: ReactNode;
-  /** Where it runs, such as "omit · opus". Moves under the role when it does not fit beside it, and is cut with an ellipsis only when longer than the line. */
+  /** Where it runs, such as "omit · opus". It stays on the role's line and is cut with an ellipsis when it does not fit; hover shows `detail`. */
   where?: string;
   /** The full text shown on hover over `where`, such as "Claude · omit · opus". Defaults to `where`. */
   detail?: string;

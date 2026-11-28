@@ -41,7 +41,7 @@ export const Default: Story = {
   ),
 };
 
-/** A long place moves under the role; a group name or place longer than the line is cut short. The status keeps its whole word. */
+/** Each agent keeps to one line: a place or group name that does not fit is cut short, and hover shows the place whole. The status keeps its whole word. */
 export const LongNames: Story = {
   render: (args) => (
     <GroupList

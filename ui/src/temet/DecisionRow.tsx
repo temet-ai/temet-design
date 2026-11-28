@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type HTMLAttributes, type MouseEven
 import { Button, FormGroup, Radio, RadioGroup, TextArea } from "@blueprintjs/core";
 import { InfoSign, WarningSign } from "@blueprintjs/icons";
 import { grow } from "../motion/motion";
-import { AttentionButton, AttentionText } from "./Attention";
+import { AttentionButton } from "./Attention";
 import { ListRow } from "./ListRow";
 import { PropertyList } from "./PropertyList";
 import { Tag } from "./Tag";
@@ -99,7 +99,7 @@ export function DecisionRow({ took, by, issue, at, cost, weighed, why, options, 
   const option = options?.find((o) => o.id === draft?.option)?.id;
   const reason = draft?.reason?.trim();
   const name = `Overturn the decision by ${by}${issue ? ` on ${issue}` : ""}`;
-  const deadline = !overturned && overturnBefore ? <AttentionText>Overturn before {overturnBefore}</AttentionText> : null;
+  const deadline = !overturned && overturnBefore ? <span className="tm-decision-deadline">Overturn before {overturnBefore}</span> : null;
   const action = overturned ? (
     <span className="tm-decision-done">{overturned}</span>
   ) : can && !open ? (
