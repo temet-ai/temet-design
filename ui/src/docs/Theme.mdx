@@ -43,6 +43,36 @@ modes, so a new theme builds on one of them: put `bp6-dark` beside its class for
 
 ## Accent and attention
 
+The accent is a setting. Each theme sets `--tm-accent-1` to `-6`, a deep violet, and the blue ramp
+reads them. A class on `<html>` chooses another accent: `tm-accent-magenta` sets the magenta values
+in `theme.css`, the same in both themes. In Storybook the accent menu in the toolbar does this, and
+a link takes `&globals=accent:magenta`. temet-work reads the accent tokens, like `--tm-attention`,
+from the `settings` list in `dist/tokens.json`.
+
+The two accents stand differently against the danger red and the success blue for a reader with
+red-green colour blindness. The table gives the distance between each pair as simulated for
+protanopia and deuteranopia, in OKLab units times 100; below about 5, two colours are hard to tell
+apart. Fill is the `blue-3` step and the success and danger fills; text is the accent text step
+against success and danger text on each ground.
+
+| Accent | Pair | Normal | Protanopia | Deuteranopia |
+| --- | --- | --- | --- | --- |
+| violet | fill, success | 17.7 | 14.3 | 10.8 |
+| violet | fill, danger | 31.1 | 23.1 | 30.7 |
+| violet | text on dark, success | 19.4 | 19.5 | 15.2 |
+| violet | text on dark, danger | 25.4 | 23.3 | 27.5 |
+| violet | text on light, success | 15.0 | 12.2 | 9.1 |
+| violet | text on light, danger | 26.8 | 20.0 | 26.6 |
+| magenta | fill, success | 30.2 | 16.7 | 20.1 |
+| magenta | fill, danger | 8.5 | 8.7 | 5.8 |
+| magenta | text on dark, success | 21.1 | 13.8 | 11.1 |
+| magenta | text on dark, danger | 8.4 | 8.4 | 6.6 |
+| magenta | text on light, success | 27.1 | 14.4 | 18.5 |
+| magenta | text on light, danger | 7.4 | 7.5 | 5.3 |
+
+Violet stays furthest from the danger red and closest to the success blue; magenta is the
+reverse. Success and danger always carry their own icon and word as well.
+
 <Swatches
   columns={4}
   colours={[
@@ -87,7 +117,7 @@ theme sets the ramps. The ramps keep Blueprint's names:
 
 | Ramp | Holds | Used for |
 | --- | --- | --- |
-| `--bp-palette-blue-1` to `-6` | magenta | the accent |
+| `--bp-palette-blue-1` to `-6` | `--tm-accent-1` to `-6`: violet, or the accent chosen | the accent |
 | `--bp-palette-green-1` to `-6` | blue | success |
 | `--bp-palette-orange-1` to `-6` | yellow | warning |
 | `--bp-palette-red-1` to `-6` | red, unchanged | danger |

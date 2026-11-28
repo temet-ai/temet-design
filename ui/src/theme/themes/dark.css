@@ -13,14 +13,21 @@
 [data-bp-color-scheme="dark"] {
   /* ----- Blueprint's palette ramps ----- */
 
-  /* Accent: magenta. blue-3 fills (primary buttons, progress, selection); blue-5 is the accent as
-     text and as the focus ring. */
-  --bp-palette-blue-1: #8f1049;
-  --bp-palette-blue-2: #b5155c;
-  --bp-palette-blue-3: #d41b6f;
-  --bp-palette-blue-4: #e24a8e;
-  --bp-palette-blue-5: #f77cb3;
-  --bp-palette-blue-6: #f99bc5;
+  /* Accent: a deep violet by default; a person may choose another (the accent choices in
+     theme.css). The blue ramp reads it. blue-3 fills (primary buttons, progress, selection);
+     blue-5 is the accent as text and as the focus ring. */
+  --tm-accent-1: #3b1578;
+  --tm-accent-2: #4c1d95;
+  --tm-accent-3: #5b21b6;
+  --tm-accent-4: #7c3aed;
+  --tm-accent-5: #a66bff;
+  --tm-accent-6: #c29bff;
+  --bp-palette-blue-1: var(--tm-accent-1);
+  --bp-palette-blue-2: var(--tm-accent-2);
+  --bp-palette-blue-3: var(--tm-accent-3);
+  --bp-palette-blue-4: var(--tm-accent-4);
+  --bp-palette-blue-5: var(--tm-accent-5);
+  --bp-palette-blue-6: var(--tm-accent-6);
 
   /* Success: blue (Blueprint's own blue ramp). */
   --bp-palette-green-1: #184a90;
@@ -154,6 +161,11 @@
   --tm-issue-col-updated: 88px;
   --tm-issue-col-title-min: 272px;
   --tm-meter-inline-width: 140px;
+
+  /* ----- Timing ----- */
+
+  /* How long a toast stays before it closes itself. */
+  --tm-d-toast: 5000ms;
 }
 
 /* Media queries cannot read custom properties: 1299px is --tm-screen-medium less 1, 1600px is

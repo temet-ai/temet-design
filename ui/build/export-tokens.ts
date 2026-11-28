@@ -36,7 +36,7 @@ const DIST = join(UI, "dist");
 /** Palette ramps the theme documents (Theme.mdx, "Ramp names"). Blueprint's other hues are left out. */
 const DOCUMENTED_RAMPS = /^--bp-palette-(blue|green|orange|red|gray|dark-gray|light-gray)-\d$|^--bp-palette-(black|white)$/;
 /** Tokens a person may override in temet-work's settings. */
-export const SETTINGS = ["--tm-attention"];
+export const SETTINGS = ["--tm-attention", "--tm-accent-1", "--tm-accent-2", "--tm-accent-3", "--tm-accent-4", "--tm-accent-5", "--tm-accent-6"];
 /** Width of the probe page: between --tm-screen-medium and --tm-screen-wide, so the column widths
  *  read their medium values. */
 const PROBE_WIDTH = 1440;

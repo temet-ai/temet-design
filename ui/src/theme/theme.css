@@ -16,7 +16,7 @@
  * Blueprint's intents read the palette ramps, and some components read the ramps directly
  * (menu items, the tree, toasts, the dark theme's text colours), so the ramps are remapped
  * rather than the intents alone. That makes the ramp names lie:
- *   blue   holds magenta: Blueprint's primary hue is temet's accent.
+ *   blue   holds the accent (--tm-accent-1 to -6): Blueprint's primary hue is temet's accent.
  *   green  holds blue: success is blue, so red never stands against green.
  *   orange holds yellow: warning.
  *   red    stays Blueprint's red: danger.
@@ -27,6 +27,23 @@
 
 @import "./themes/dark.css";
 @import "./themes/light.css";
+
+/* ===== Accent choices =====
+ * The accent is a setting: each theme defaults it to violet, and a class on <html> picks another.
+ * The class reaches every element a theme selector matches inside the page (a portal with
+ * bp6-dark, a frame with data-bp-color-scheme), so the choice holds there too.
+ *   tm-accent-violet   the theme's own --tm-accent-* values
+ *   tm-accent-magenta  the values below, the same in every theme
+ */
+:root.tm-accent-magenta,
+.tm-accent-magenta :is(.bp6-dark, .tm-theme-light, [data-bp-color-scheme]) {
+  --tm-accent-1: #8f1049;
+  --tm-accent-2: #b5155c;
+  --tm-accent-3: #d41b6f;
+  --tm-accent-4: #e24a8e;
+  --tm-accent-5: #f77cb3;
+  --tm-accent-6: #f99bc5;
+}
 
 /* ===== Motion, the same in every theme ===== */
 :root {

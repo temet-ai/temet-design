@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { FocusStyleManager } from "@blueprintjs/core";
 import "../src/theme";
 import "../src/theme/fonts.css";
-import { defaultThemeName, storybookThemes } from "./temet-theme";
+import { defaultAccentName, defaultThemeName, storybookTheme } from "./temet-theme";
 import { DocsPage } from "./DocsPage";
 
 // The themes in the toolbar, by name, and the classes each puts on <html>. Blueprint's dark theme
@@ -31,8 +31,24 @@ function applyTheme(name: unknown) {
   html.classList.add(...themes[currentTheme].split(" "));
   themeListeners.forEach((listen) => listen(currentTheme));
 }
-const urlTheme = new URLSearchParams(window.location.search).get("globals")?.match(/(?:^|;)theme:([^;]+)/)?.[1];
-applyTheme(urlTheme ? decodeURIComponent(urlTheme) : defaultThemeName);
+const urlGlobals = new URLSearchParams(window.location.search).get("globals") ?? "";
+const fromUrl = (key: string) => decodeURIComponent(urlGlobals.match(new RegExp(`(?:^|;)${key}:([^;]+)`))?.[1] ?? "");
+applyTheme(fromUrl("theme") || defaultThemeName);
+
+// The accent choices in the toolbar, by name, and the class each puts on <html>; the choices'
+// values are in ui/src/theme/theme.css. A link takes &globals=accent:magenta.
+const accents: Record<string, string> = { violet: "tm-accent-violet", magenta: "tm-accent-magenta" };
+let currentAccent = defaultAccentName;
+function applyAccent(name: unknown) {
+  const next = typeof name === "string" && name in accents ? name : defaultAccentName;
+  const html = document.documentElement;
+  if (next === currentAccent && html.classList.contains(accents[next])) return;
+  currentAccent = next;
+  html.classList.remove(...Object.values(accents));
+  html.classList.add(accents[currentAccent]);
+  themeListeners.forEach((listen) => listen(currentTheme));
+}
+applyAccent(fromUrl("accent") || defaultAccentName);
 
 // A story that a docs page shows in its own frame (overlays do) loads without the globals; it
 // takes the theme of the docs page around it, and follows it when the toolbar changes it.
@@ -46,7 +62,10 @@ function parentPreviewHtml(): HTMLElement | null {
 }
 const parentHtml = parentPreviewHtml();
 if (parentHtml) {
-  const follow = () => applyTheme(Object.keys(themes).find((n) => parentHtml.classList.contains(themes[n].split(" ")[0])));
+  const follow = () => {
+    applyTheme(Object.keys(themes).find((n) => parentHtml.classList.contains(themes[n].split(" ")[0])));
+    applyAccent(Object.keys(accents).find((n) => parentHtml.classList.contains(accents[n])));
+  };
   follow();
   new MutationObserver(follow).observe(parentHtml, { attributes: true, attributeFilter: ["class"] });
 }
@@ -55,22 +74,25 @@ if (parentHtml) {
 // when it loads is not the one the toolbar talks to.
 type GlobalsEvent = { globals?: Record<string, unknown> };
 function ThemedDocsContainer(props: DocsContainerProps) {
-  const [name, setName] = useState(currentTheme);
+  const [look, setLook] = useState(`${currentTheme} ${currentAccent}`);
   useEffect(() => {
-    themeListeners.add(setName);
+    const listen = () => setLook(`${currentTheme} ${currentAccent}`);
+    themeListeners.add(listen);
     // Only the toolbar's own request: on a component's docs page the preview later emits
     // setGlobals and globalsUpdated carrying the page's starting theme, not the one chosen.
     const onUpdate = ({ globals }: GlobalsEvent) => {
       if (globals && "theme" in globals) applyTheme(globals.theme);
+      if (globals && "accent" in globals) applyAccent(globals.accent);
     };
     const channel = props.context.channel;
     channel.on(UPDATE_GLOBALS, onUpdate);
     return () => {
-      themeListeners.delete(setName);
+      themeListeners.delete(listen);
       channel.off(UPDATE_GLOBALS, onUpdate);
     };
   }, [props.context.channel]);
-  return <DocsContainer {...props} theme={storybookThemes[name]} />;
+  const [themeName, accentName] = look.split(" ");
+  return <DocsContainer {...props} theme={storybookTheme(themeName, accentName)} />;
 }
 
 // Focus rings for the keyboard only, not after a mouse click.
@@ -107,8 +129,25 @@ const preview: Preview = {
   argTypesEnhancers: [controlsByType],
   // On a docs page ThemedDocsContainer sets the class; the decorator there re-applies the globals
   // its stories rendered with, which lag a toolbar change.
-  decorators: [(Story, context) => (context.viewMode === "docs" || parentHtml ? Story() : themeDecorator(Story, context))],
-  initialGlobals: { theme: defaultThemeName },
+  decorators: [
+    (Story, context) => {
+      if (context.viewMode === "docs" || parentHtml) return Story();
+      applyAccent(context.globals.accent);
+      return themeDecorator(Story, context);
+    },
+  ],
+  initialGlobals: { theme: defaultThemeName, accent: defaultAccentName },
+  globalTypes: {
+    accent: {
+      description: "Accent colour",
+      toolbar: {
+        title: "Accent",
+        icon: "paintbrush",
+        items: Object.keys(accents).map((value) => ({ value, title: value[0].toUpperCase() + value.slice(1) })),
+        dynamicTitle: true,
+      },
+    },
+  },
   tags: ["autodocs"],
   parameters: {
     layout: "padded",
