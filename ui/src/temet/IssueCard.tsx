@@ -1,7 +1,8 @@
-import { useState, type DragEvent, type HTMLAttributes, type JSX, type KeyboardEvent } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState, type DragEvent, type HTMLAttributes, type JSX, type KeyboardEvent, type Ref } from "react";
 import { Button } from "@blueprintjs/core";
 import { More } from "@blueprintjs/icons";
 import { Popover } from "../blueprint-wrapped";
+import { stay, useStay, type StayMotion } from "../motion/react";
 import { AGENT_DRAG, ISSUE_DRAG } from "./drag";
 import type { StatusName } from "./status";
 import { StatusTag } from "./StatusTag";
@@ -37,7 +38,13 @@ export interface IssueCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
   movable?: boolean;
   /** Called with an agent's id when an agent from GroupList (an AGENT_DRAG) is dropped on the card. */
   onAgentDrop?: (agentId: string) => void;
+  /** The card's outer element, for a board that moves its cards. */
+  ref?: Ref<HTMLDivElement>;
 }
+
+/** How a card tells the board around it that it is about to change height and has changed, so the
+ *  cards below travel instead of jumping: StageBoard provides it. Not exported from the package. */
+export const CardResize = createContext<{ before: () => void; after: () => void } | null>(null);
 
 /**
  * An issue as a card on a StageBoard: its key, its title and how long ago it changed. A click
@@ -47,11 +54,30 @@ export interface IssueCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
  * are still open, in the same quiet text as its age; they are read and overturned in its pane.
  * What its agents are doing and the stage counts have their one place elsewhere (GroupList,
  * StageCounts), so the card repeats neither. `agents` is for a board shown without the left column.
+ *
+ * An agent added to `agents` draws its tag into the foot from its left edge, and one taken off
+ * leaves back to its left edge before the foot closes up (join).
  */
 export function IssueCard({
   issueKey, title, agents = [], updated, decisions = 0, selected, onOpen, menu, movable, onAgentDrop, onDragStart, onDragEnd, className, ...rest
 }: IssueCardProps) {
   const [over, setOver] = useState(false);
+  const resize = useContext(CardResize);
+  const board = useRef(resize);
+  board.current = resize;
+  const join = useRef<StayMotion>(null);
+  if (!join.current) {
+    const j = stay.join();
+    // The card may shrink once a tag has left: the board measures first, so what is below travels up.
+    join.current = { arrive: j.arrive, leave: (el, drop) => j.leave(el, () => (board.current?.before(), drop())) };
+  }
+  const tags = useStay(agents, (a) => a.id, join.current);
+  const tagSig = tags.map((t) => t.key).join();
+  const firstTags = useRef(true);
+  useLayoutEffect(() => {
+    if (firstTags.current) firstTags.current = false;
+    else resize?.after();
+  }, [tagSig, resize]);
   const [dragging, setDragging] = useState(false);
   const carriesAgent = (e: DragEvent) => !!onAgentDrop && e.dataTransfer.types.includes(AGENT_DRAG);
   const press = (e: KeyboardEvent) => {
@@ -109,12 +135,12 @@ export function IssueCard({
         )}
       </div>
       <div className="tm-card-title">{title}</div>
-      {(agents.length > 0 || over || updated || decisions > 0) && (
+      {(tags.length > 0 || over || updated || decisions > 0) && (
         <div className="tm-card-foot">
           <div className="tm-card-agents">
-            {agents.map((a) => (
-              <StatusTag key={a.id} status={a.status}>
-                {a.label}
+            {tags.map(({ key, item, ref }) => (
+              <StatusTag key={key} ref={ref} status={item.status}>
+                {item.label}
               </StatusTag>
             ))}
             {over ? (

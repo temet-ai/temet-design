@@ -5,6 +5,7 @@
 // or as a stage board; on the board a card moves to another stage by drag, an agent is assigned by
 // dragging it from the left column onto a card, and the same actions are in each issue's menu.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { GitBranch, GitRepo, Link } from "@blueprintjs/icons";
 import {
   AppShell, Classes, GroupList, HoldControl, IssueActions, ProblemList, SendToSession, IssuePane, IssueTable, MilestonePanel, motion, PageHeader, RefineDialog, SegmentedControl, SideNav,
@@ -263,6 +264,12 @@ function Middle({
     });
     return () => cancelAnimationFrame(frame);
   }, [view, selected]);
+  // The screen opening: the panels below the problems build up top to bottom, each a stagger after
+  // the one above; a panel mounted later, by Board/List or Group by, builds up as it comes.
+  const opening = useRef(true);
+  useEffect(() => void (opening.current = false), []);
+  const above = agents.length > 0 ? 1 : 0;
+  const lead = (n: number) => (opening.current ? (above + n) * motion.d("--tm-d-stagger") : true);
   return (
     <>
       <PageHeader
@@ -272,39 +279,39 @@ function Middle({
           { icon: <GitBranch />, label: "Code", value: project.codeHost },
         ]}
         actionsLabel="View"
-        actions={
-          <>
+        actions={[
+          <SegmentedControl
+            key="view"
+            size="small"
+            intent="primary"
+            value={view}
+            onValueChange={(v) => onView(v as View)}
+            options={[
+              { label: "Board", value: "board" },
+              { label: "List", value: "list" },
+            ]}
+          />,
+          view === "list" && (
+            <span key="group-by-label" className={Classes.TEXT_MUTED} id="radar-group-by">
+              Group by
+            </span>
+          ),
+          view === "list" && (
             <SegmentedControl
+              key="group-by"
+              aria-labelledby="radar-group-by"
               size="small"
               intent="primary"
-              value={view}
-              onValueChange={(v) => onView(v as View)}
+              value={groupBy}
+              onValueChange={(v) => onGroupBy(v as GroupBy)}
               options={[
-                { label: "Board", value: "board" },
-                { label: "List", value: "list" },
+                { label: "Milestone", value: "milestone" },
+                { label: "Stage", value: "stage" },
+                { label: "Group", value: "group" },
               ]}
             />
-            {view === "list" && (
-              <>
-                <span className={Classes.TEXT_MUTED} id="radar-group-by">
-                  Group by
-                </span>
-                <SegmentedControl
-                  aria-labelledby="radar-group-by"
-                  size="small"
-                  intent="primary"
-                  value={groupBy}
-                  onValueChange={(v) => onGroupBy(v as GroupBy)}
-                  options={[
-                    { label: "Milestone", value: "milestone" },
-                    { label: "Stage", value: "stage" },
-                    { label: "Group", value: "group" },
-                  ]}
-                />
-              </>
-            )}
-          </>
-        }
+          ),
+        ]}
       />
       {agents.length > 0 && (
         <ProblemList
@@ -317,6 +324,7 @@ function Middle({
       )}
       {view === "board" ? (
         <StageBoard
+          buildUp={lead(0)}
           lanes={lanes}
           selected={selected ?? undefined}
           onOpen={actions.open}
@@ -325,13 +333,14 @@ function Middle({
           menu={(b) => actionsMenu(byKey(b), agents, actions, true)}
         />
       ) : groupBy === "milestone" ? (
-        open.map((m) => (
-          <MilestonePanel key={m.id} buildUp name={m.id} done={m.done} total={m.total} note={scopeNote(m.id, issues)}>
+        open.map((m, n) => (
+          <MilestonePanel key={m.id} buildUp={lead(n)} name={m.id} done={m.done} total={m.total} note={scopeNote(m.id, issues)}>
             <IssueTable issues={issues.filter((i) => i.milestone === m.id).map((i) => summary(i, agents, decisionsOn(i.key)))} selected={selected ?? undefined} onSelect={actions.open} showAgent={showAgent} />
           </MilestonePanel>
         ))
       ) : (
-        <MilestonePanel key={groupBy} buildUp name="All issues" summary={`${issues.length} open in ${open.map((m) => m.id).join(", ")}`}>
+        // Stage and Group show the same panel: its rows move to their new groups.
+        <MilestonePanel key="all" buildUp={lead(0)} name="All issues" summary={`${issues.length} open in ${open.map((m) => m.id).join(", ")}`}>
           <IssueTable issues={issues.map((i) => summary(i, agents, decisionsOn(i.key)))} groupBy={groupBy} showMilestone selected={selected ?? undefined} onSelect={actions.open} showAgent={showAgent} />
         </MilestonePanel>
       )}
@@ -356,7 +365,8 @@ function Side({
   const region = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(selected);
   const first = useRef(true);
-  // Picking another issue changes what the open pane holds; the pane itself stays where it is.
+  // Picking another issue changes what the open pane holds; the pane itself stays where it is and
+  // its bottom edge eases to the new content's height.
   useLayoutEffect(() => {
     if (first.current) {
       first.current = false;
@@ -364,7 +374,9 @@ function Side({
     }
     if (selected === shown || !region.current) return;
     const el = region.current;
-    motion.change(el, () => setShown(selected), () => [...(el.firstElementChild?.children ?? [])]);
+    motion.change(el, () => flushSync(() => setShown(selected)), () => [...(el.firstElementChild?.children ?? [])], {
+      frame: el.closest<HTMLElement>(".tm-shell-pane") ?? undefined,
+    });
   }, [selected, shown]);
 
   // A decision whose overturn is under way when the screen opens is scrolled into view.

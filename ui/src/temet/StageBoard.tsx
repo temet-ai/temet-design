@@ -1,9 +1,11 @@
-import { useRef, useState, type CSSProperties, type DragEvent, type HTMLAttributes, type JSX, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type HTMLAttributes, type JSX, type ReactNode } from "react";
 import { Button } from "@blueprintjs/core";
 import { Minus, Plus } from "@blueprintjs/icons";
 import { Tooltip } from "../blueprint-wrapped";
+import { arrive, places, travel, type Places } from "../motion/motion";
+import { stay, useStay, useTravel } from "../motion/react";
 import { ISSUE_DRAG } from "./drag";
-import { IssueCard, type IssueCardAgent } from "./IssueCard";
+import { CardResize, IssueCard, type IssueCardAgent } from "./IssueCard";
 import { STAGE_NAMES, STAGES, type StageName } from "./stages";
 import { StageTag } from "./StageTag";
 
@@ -52,9 +54,18 @@ export interface StageBoardProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
   onAssign?: (agentId: string, key: string) => void;
   /** The actions menu for a card, such as IssueActions. */
   menu?: (issue: BoardIssue) => JSX.Element;
-  /** How many cards a cell shows before "Show N more". Defaults to 4. */
+  /** How many cards a cell shows before "Show N more". Defaults to 4. A card moved into a cell stays in view past it. */
   limit?: number;
+  /** Builds the board up when it mounts: the column heads, then each lane with its cards, one lane after another. A number starts it that many ms late, for a board that builds up after the panels above it. */
+  buildUp?: boolean | number;
 }
+
+/** A card, or a cell's "Show N more" button, as the board shows it. */
+type Slot =
+  | { kind: "card"; key: string; lane: string; stage: StageName; issue: BoardIssue }
+  | { kind: "more"; key: string; lane: string; stage: StageName; hidden: number; all: boolean };
+/** A closed lane's count for one stage. */
+type Count = { key: string; lane: string; stage: StageName; n: number };
 
 /**
  * temet-work's issues as a board: a column per stage, a lane per milestone (or any grouping), a
@@ -64,10 +75,21 @@ export interface StageBoardProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
  * "Show N more". Stages with no issue anywhere shrink to their icon, so the columns in use keep
  * their width. The column heads name the stage only: how many issues each stage holds is
  * StageCounts' to say, in the left column. The column heads stay at the top while the board scrolls.
+ *
+ * How it moves: a card moved to another stage travels there over the others, from where it was let
+ * go when it was dropped, while the cards it leaves and joins make room and a column that gains its
+ * first card or loses its last eases to its width (travel). A closing lane's cards, and the cards
+ * "Show fewer" hides, close upward before what is below moves up (leave); an opening lane's cards
+ * and the cards "Show N more" adds arrive once what is below has moved down. With `buildUp` it
+ * builds up lane by lane (arrive).
  */
-export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "done"), selected, onOpen, onMove, onAssign, menu, limit = 4, className, style, ...rest }: StageBoardProps) {
+export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "done"), selected, onOpen, onMove, onAssign, menu, limit = 4, buildUp, className, style, ...rest }: StageBoardProps) {
+  const board = useRef<HTMLDivElement>(null);
   const [closed, setClosed] = useState(() => new Set(lanes.filter((l) => l.defaultOpen === false).map((l) => l.id)));
   const [more, setMore] = useState<Set<string>>(new Set());
+  // Where each card was drop-grabbed, and where the last one was let go: a dropped card settles from there.
+  const grab = useRef<{ dx: number; dy: number; w: number; h: number } | null>(null);
+  const dropped = useRef<{ key: string; rect: DOMRect } | null>(null);
   // The card being dragged: in a ref for the drop handlers, which can run before a re-render, and
   // in state for the cells' look.
   const dragRef = useRef<{ key: string; lane: string; stage: StageName } | null>(null);
@@ -81,6 +103,86 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
   const used = new Set(lanes.flatMap((l) => l.issues.map((i) => i.stage)));
   const columns = stages.map((s) => (used.has(s) ? "minmax(var(--tm-board-col-min), 1fr)" : "var(--tm-board-col-empty)")).join(" ");
   const grid: CSSProperties = { ...style, gridTemplateColumns: columns };
+  // Cards that changed cell since the last commit lead the movement, and a card moved into a cell
+  // stays in view past `limit` until that cell is shown in full or fewer, or its lane closes.
+  const cellOf = new Map(lanes.flatMap((l) => l.issues.map((i) => [i.key, `${l.id}\u0000${i.stage}`] as const)));
+  const lastCells = useRef<Map<string, string> | null>(null);
+  const kept = useRef(new Set<string>());
+  const was = lastCells.current;
+  const moved = was ? [...cellOf].filter(([k, c]) => was.has(k) && was.get(k) !== c).map(([k]) => k) : [];
+  moved.forEach((k) => kept.current.add(k));
+  const forget = (lane: string, stage?: StageName) =>
+    lanes.find((l) => l.id === lane)?.issues.forEach((i) => (stage == null || i.stage === stage) && kept.current.delete(i.key));
+
+  const slots: Slot[] = [];
+  for (const lane of lanes) {
+    if (closed.has(lane.id)) continue;
+    for (const s of stages) {
+      const id = `${lane.id}:${s}`;
+      const here = lane.issues.filter((i) => i.stage === s);
+      const all = more.has(id);
+      const shown = all ? here : here.filter((i, n) => n < limit || kept.current.has(i.key));
+      for (const i of shown) slots.push({ kind: "card", key: i.key, lane: lane.id, stage: s, issue: i });
+      const hidden = here.length - shown.length;
+      if (all ? here.length > limit : hidden > 0) slots.push({ kind: "more", key: `${id}:more`, lane: lane.id, stage: s, hidden, all });
+    }
+  }
+  // Cards and buttons stay while they leave; a closed lane's counts show once its cards have left.
+  const staying = useStay(slots, (x) => x.key, stay.leave());
+  const counts: Count[] = [];
+  for (const lane of lanes) {
+    if (!closed.has(lane.id)) continue;
+    for (const s of stages) {
+      const n = lane.issues.filter((i) => i.stage === s).length;
+      if (n && !staying.some((x) => x.item.lane === lane.id && x.item.stage === s)) counts.push({ key: `${lane.id}:${s}:count`, lane: lane.id, stage: s, n });
+    }
+  }
+  const countsStaying = useStay(counts, (c) => c.key, stay.leave());
+  // What changes the layout: a card or button added, dropped or changed, a count shown or dropped,
+  // a column narrowed or widened. A card that starts leaving, or comes back while it leaves, keeps
+  // its room, so nothing travels then.
+  const layout = [
+    stages.map((s) => (used.has(s) ? s : "-")).join(),
+    staying
+      .map(({ key, item }) =>
+        [key, item.lane, item.stage, item.kind === "card" ? [item.issue.title, item.issue.updated, item.issue.agents?.map((a) => a.id).join("+")].join("/") : `${item.hidden}/${item.all}`].join(":"),
+      )
+      .join("|"),
+    countsStaying.map((c) => `${c.key}:${c.item.n}`).join("|"),
+  ].join("\n");
+  useTravel(board, layout, {
+    // What is leaving closes where it is: travel would take its leave over and open it again.
+    select: "[data-key]:not([data-leaving])",
+    columns: true,
+    lead: moved,
+    from: (key) => (dropped.current?.key === key ? dropped.current.rect : undefined),
+  });
+  useLayoutEffect(() => {
+    lastCells.current = cellOf;
+    dropped.current = null;
+  });
+  // A card whose foot closes up after an agent's tag has left: what is below travels up.
+  const resize = useMemo(() => {
+    let snap: Places | null = null;
+    const items = () => [...(board.current?.querySelectorAll("[data-key]:not([data-leaving])") ?? [])];
+    return {
+      before: () => void (board.current && (snap = places(board.current, items()))),
+      after: () => {
+        if (board.current && snap) travel(board.current, items(), snap);
+        snap = null;
+      },
+    };
+  }, []);
+  // The first build: the column heads, then each lane's head and cells together, lane by lane.
+  useLayoutEffect(() => {
+    const root = board.current;
+    if (buildUp == null || buildUp === false || !root) return;
+    const heads = [...root.querySelectorAll(":scope > .tm-board-head")];
+    const rows = lanes.map((l) => [...root.querySelectorAll(`:scope > [data-lane="${CSS.escape(l.id)}"]`)]);
+    arrive([heads, ...rows], { start: typeof buildUp === "number" ? buildUp : 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const toggle = (set: Set<string>, id: string) => {
     const next = new Set(set);
     if (next.has(id)) next.delete(id);
@@ -102,12 +204,15 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
       e.preventDefault();
       setOver(null);
       setDrag(null);
+      const g = grab.current;
+      dropped.current = g ? { key: drag.key, rect: new DOMRect(e.clientX - g.dx, e.clientY - g.dy, g.w, g.h) } : null;
       onMove?.(drag.key, stage);
     },
   });
 
   return (
-    <div {...rest} className={["tm-board", drag && "tm-board-dragging", className].filter(Boolean).join(" ")} style={grid}>
+    <CardResize.Provider value={resize}>
+    <div {...rest} ref={board} className={["tm-board", drag && "tm-board-dragging", className].filter(Boolean).join(" ")} style={grid}>
       {stages.map((s) => {
         const Icon = STAGES[s];
         return used.has(s) ? (
@@ -130,7 +235,7 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
         const withDecisions = lane.issues.filter((i) => (i.decisions ?? 0) > 0);
         const decisionCount = withDecisions.reduce((n, i) => n + (i.decisions ?? 0), 0);
         return [
-          <div key={`${lane.id}:head`} className="tm-board-lane">
+          <div key={`${lane.id}:head`} className="tm-board-lane" data-key={`lane:${lane.id}`} data-lane={lane.id}>
             {/* Kept at the left edge while the board scrolls sideways, so a row never loses its name. */}
             <span className="tm-board-lane-label">
               <Button
@@ -140,7 +245,10 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
                 icon={open ? <Minus /> : <Plus />}
                 aria-expanded={open}
                 text={lane.title}
-                onClick={() => setClosed((c) => toggle(c, lane.id))}
+                onClick={() => {
+                  if (open) forget(lane.id);
+                  setClosed((c) => toggle(c, lane.id));
+                }}
               />
               <span className="tm-board-lane-note">
                 {lane.issues.length === 1 ? "1 issue" : `${lane.issues.length} issues`}
@@ -151,44 +259,64 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
           </div>,
           ...stages.map((s) => {
             const id = `${lane.id}:${s}`;
-            const here = lane.issues.filter((i) => i.stage === s);
-            const all = more.has(id);
-            const shown = open ? (all ? here : here.slice(0, limit)) : [];
+            const here = staying.filter((x) => x.item.lane === lane.id && x.item.stage === s);
+            const count = countsStaying.find((c) => c.item.lane === lane.id && c.item.stage === s);
             const cls = ["tm-board-cell", !used.has(s) && "tm-board-cell-empty", drag?.lane === lane.id && drag.stage !== s && "tm-board-cell-ready", over === id && "tm-board-cell-over"]
               .filter(Boolean)
               .join(" ");
             return (
-              <div key={id} className={cls} {...target(lane.id, s)}>
-                {!open && here.length > 0 && <span className="tm-board-count">{here.length}</span>}
-                {shown.map((i) => (
-                  <IssueCard
-                    key={i.key}
-                    issueKey={i.key}
-                    title={i.title}
-                    agents={i.agents}
-                    updated={i.updated}
-                    decisions={i.decisions}
-                    selected={i.key === selected}
-                    onOpen={onOpen && (() => onOpen(i.key))}
-                    menu={menu?.(i)}
-                    movable={!!onMove}
-                    onAgentDrop={onAssign && ((agent) => onAssign(agent, i.key))}
-                    onDragStart={() => setDrag({ key: i.key, lane: lane.id, stage: s })}
-                    onDragEnd={() => {
-                      setDrag(null);
-                      setOver(null);
-                    }}
-                  />
-                ))}
-                {open && here.length > limit && (
-                  <Button
-                    size="small"
-                    variant="minimal"
-                    icon={all ? <Minus /> : <Plus />}
-                    text={all ? "Show fewer" : `Show ${here.length - limit} more`}
-                    aria-expanded={all}
-                    onClick={() => setMore((m) => toggle(m, id))}
-                  />
+              <div key={id} className={cls} data-lane={lane.id} {...target(lane.id, s)}>
+                {count && (
+                  <span ref={count.ref} data-key={count.key} data-leaving={count.leaving || undefined} className={["tm-board-count", count.leaving && "tm-board-count-leaving"].filter(Boolean).join(" ")}>
+                    {count.item.n}
+                  </span>
+                )}
+                {here.map(({ key, item, ref, leaving }) =>
+                  item.kind === "card" ? (
+                    <IssueCard
+                      key={key}
+                      ref={ref}
+                      data-key={key}
+                      data-leaving={leaving || undefined}
+                      inert={leaving || undefined}
+                      issueKey={item.issue.key}
+                      title={item.issue.title}
+                      agents={item.issue.agents}
+                      updated={item.issue.updated}
+                      decisions={item.issue.decisions}
+                      selected={key === selected}
+                      onOpen={onOpen && (() => onOpen(key))}
+                      menu={menu?.(item.issue)}
+                      movable={!!onMove}
+                      onAgentDrop={onAssign && ((agent) => onAssign(agent, key))}
+                      onDragStart={(e) => {
+                        const r = e.currentTarget.getBoundingClientRect();
+                        grab.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height };
+                        setDrag({ key, lane: lane.id, stage: s });
+                      }}
+                      onDragEnd={() => {
+                        setDrag(null);
+                        setOver(null);
+                      }}
+                    />
+                  ) : (
+                    <Button
+                      key={key}
+                      ref={ref as (el: HTMLButtonElement | null) => void}
+                      data-key={key}
+                      data-leaving={leaving || undefined}
+                      inert={leaving || undefined}
+                      size="small"
+                      variant="minimal"
+                      icon={item.all ? <Minus /> : <Plus />}
+                      text={item.all ? "Show fewer" : `Show ${item.hidden} more`}
+                      aria-expanded={item.all}
+                      onClick={() => {
+                        forget(lane.id, s);
+                        setMore((m) => toggle(m, id));
+                      }}
+                    />
+                  ),
                 )}
               </div>
             );
@@ -196,5 +324,6 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
         ];
       })}
     </div>
+    </CardResize.Provider>
   );
 }

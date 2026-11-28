@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { StageBoard, type BoardLane, type StageName } from "@temet-ai/design";
+import { IssueActions, StageBoard, type BoardIssue, type BoardLane, type IssueCardAgent, type StageName } from "@temet-ai/design";
 
 const lanes: BoardLane[] = [
   {
@@ -50,11 +50,49 @@ type Story = StoryObj<typeof meta>;
 /** Three milestones as lanes, Backlog closed with its counts. Empty stages are narrow columns with their icon. 0.5's ready cell has five cards, four shown. */
 export const Default: Story = {};
 
-/** Cards move: drag one to another stage of its own lane, and it goes there. */
+/** Cards move: drag one to another stage of its own lane, or use its menu, and it travels there; an agent assigned or unassigned by the menu joins or leaves the card's foot. */
 export const Moving: Story = {
   render: function Moving(args) {
     const [state, setState] = useState(args.lanes);
-    const move = (key: string, stage: StageName) => setState((ls) => ls.map((l) => ({ ...l, issues: l.issues.map((i) => (i.key === key ? { ...i, stage, updated: "just now" } : i)) })));
-    return <StageBoard {...args} lanes={state} onMove={move} />;
+    const agents: IssueCardAgent[] = [
+      { id: "author-71", label: "author-71", status: "running" },
+      { id: "author-69", label: "author-69", status: "running" },
+      { id: "reviewer-74", label: "reviewer-74", status: "running" },
+      { id: "refiner-83", label: "refiner-83", status: "idle" },
+    ];
+    const change = (key: string, to: (i: BoardIssue) => BoardIssue) => setState((ls) => ls.map((l) => ({ ...l, issues: l.issues.map((i) => (i.key === key ? to(i) : i)) })));
+    const move = (key: string, stage: StageName) => change(key, (i) => ({ ...i, stage, updated: "just now" }));
+    const assign = (id: string, key: string) => {
+      const agent = agents.find((a) => a.id === id)!;
+      setState((ls) =>
+        ls.map((l) => ({
+          ...l,
+          issues: l.issues.map((i) => ({ ...i, agents: i.key === key ? [...(i.agents ?? []).filter((a) => a.id !== id), agent] : i.agents?.filter((a) => a.id !== id) })),
+        })),
+      );
+    };
+    const unassign = (id: string) => setState((ls) => ls.map((l) => ({ ...l, issues: l.issues.map((i) => ({ ...i, agents: i.agents?.filter((a) => a.id !== id) })) })));
+    const label = (a: IssueCardAgent) => ({ id: a.id, label: a.label });
+    return (
+      <StageBoard
+        {...args}
+        lanes={state}
+        onMove={move}
+        onAssign={assign}
+        menu={(i) => (
+          <IssueActions
+            stage={i.stage}
+            onMove={(s) => move(i.key, s)}
+            assignable={agents.filter((a) => !i.agents?.some((x) => x.id === a.id)).map(label)}
+            onAssign={(id) => assign(id, i.key)}
+            assigned={(i.agents ?? []).map(label)}
+            onUnassign={unassign}
+          />
+        )}
+      />
+    );
   },
 };
+
+/** The board as it mounts with `buildUp`: the column heads, then each lane with its cards, one lane after another. */
+export const BuildUp: Story = { args: { buildUp: true } };

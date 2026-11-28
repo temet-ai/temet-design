@@ -953,3 +953,21 @@ div.tm-issue-quiet {
   gap: var(--tm-space-4);
   white-space: nowrap;
 }
+
+/* ===== StageBoard and PageHeader while they move (board wiring, motion session) ===== */
+/* A closed lane's count that leaves as the lane opens takes no room, so the cards arriving in its
+   cell start at the cell's top. */
+.tm-board-count-leaving {
+  position: absolute;
+}
+/* Each of PageHeader's controls in a box of its own, so one can join or leave the line and the
+   others move along. */
+.tm-pagehead-action {
+  display: inline-flex;
+  align-items: center;
+}
+/* The head never gives up height to a main column whose content overflows, also while its height
+   eases with grow, which clips it. */
+.tm-pagehead {
+  flex-shrink: 0;
+}

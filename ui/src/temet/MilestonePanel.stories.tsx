@@ -55,3 +55,6 @@ export const ByStage: Story = {
 export const NotTaken: Story = {
   args: { name: "Backlog", done: 1, total: 44, due: undefined, note: "no group takes it" },
 };
+
+/** As it mounts with `buildUp`: the area opens, the border draws along the cut, then the rows arrive. A number in place of true starts it that many ms late. */
+export const BuildUp: Story = { args: { buildUp: true } };

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
 import { HTMLTable, SectionCard } from "@blueprintjs/core";
+import { useTravel } from "../motion/react";
 import { STAGE_NAMES, type StageName } from "./stages";
 import { StageTag } from "./StageTag";
 import { TableRow } from "./TableRow";
@@ -44,6 +45,9 @@ export interface IssueTableProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
  * theme's column widths, so columns line up from panel to panel. A narrow table leaves out the
  * Updated column, and a narrower one the Agent column too. With no issues it draws no table and no
  * head row, only "No issues".
+ *
+ * When the grouping or the order changes, each row moves from where it was to its place under its
+ * new group, and the new group rows arrive once the others have made room (travel).
  */
 export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, showMilestone, className, ...rest }: IssueTableProps) {
   const self = useRef<HTMLDivElement>(null);
@@ -79,6 +83,8 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, sho
       : groupBy === "group"
         ? [...new Set(issues.map((i) => i.group ?? "No group"))].map((g) => ({ id: g, issues: issues.filter((i) => (i.group ?? "No group") === g) }))
         : [{ id: "all", issues }];
+
+  useTravel(self, `${columns}\n${groups.map((g) => `${g.id}:${g.issues.map((i) => i.key).join(",")}`).join("|")}`, { select: "tr[data-key]" });
 
   const press = (key: string) => (e: KeyboardEvent) => {
     if (e.key !== "Enter" && e.key !== " ") return;
@@ -120,7 +126,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, sho
         {groups.map((g) => (
           <tbody key={g.id}>
             {groupBy && (
-              <tr>
+              <tr data-key={`group:${groupBy}:${g.id}`}>
                 <th colSpan={columns} scope="colgroup">
                   <span className="tm-issue-group">
                     {g.stage ? <StageTag stage={g.stage} /> : g.id}
@@ -133,6 +139,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, sho
             {g.issues.map((i) => (
               <TableRow
                 key={i.key}
+                data-key={i.key}
                 selected={onSelect || selected ? i.key === selected : undefined}
                 tabIndex={onSelect ? 0 : undefined}
                 onClick={onSelect && (() => onSelect(i.key))}
