@@ -104,7 +104,9 @@ const decisionCount = (ds: IssueDecision[]) => {
     deadline && `overturn before ${deadline}`,
     done > 0 && `${done} overturned`,
   ]
-    .filter(Boolean)
+    .filter((part): part is string => !!part)
+    // The line wraps between its parts, never inside one.
+    .map((part) => part.replace(/ /g, "\u00a0"))
     .join(" · ");
 };
 
@@ -112,7 +114,8 @@ const decisionCount = (ds: IssueDecision[]) => {
  * temet-work's right column: the selected issue's title, key and stage, then its plan, pull
  * request, review rounds and decisions as tabs, each with its count; with only one of those it
  * shows it with no tab row. For an issue with none of them yet, pass `facts`. With `onClose` it
- * has a close button and closes on q. It goes in AppShell's `side`.
+ * has a close button and closes on q. The head stays put and the rest scrolls under it, in its
+ * own area. It goes in AppShell's `side`.
  */
 export function IssuePane({
   issueKey, title, stage, round, facts, plan, pull, rounds, decisions, tab, defaultTab, onTabChange, onOverturn, onClose, actions, here, className, children, ...rest
@@ -190,7 +193,7 @@ export function IssuePane({
   const open = tabs.find((t) => t.id === wanted)?.id ?? tabs[0]?.id;
 
   return (
-    <div {...rest} className={["tm-issue-stack", className].filter(Boolean).join(" ")}>
+    <div {...rest} className={["tm-issue-pane", className].filter(Boolean).join(" ")}>
       <div className="tm-issue-head">
         <div>
           <Heading size="pane">{title}</Heading>
@@ -214,28 +217,30 @@ export function IssuePane({
           </div>
         )}
       </div>
-      {facts && (
-        <CutPanel padded here={here}>
-          <PropertyList items={facts} />
-        </CutPanel>
-      )}
-      {tabs.length === 1 && tabs[0].panel}
-      {tabs.length > 1 && (
-        <Tabs
-          id={id}
-          selectedTabId={open}
-          renderActiveTabPanelOnly
-          onChange={(next) => {
-            setOwn(next as IssueTab);
-            onTabChange?.(next as IssueTab);
-          }}
-        >
-          {tabs.map((t) => (
-            <Tab key={t.id} id={t.id} title={t.title} tagContent={t.count || undefined} panel={t.panel} />
-          ))}
-        </Tabs>
-      )}
-      {children}
+      <div className="tm-issue-scroll tm-issue-stack">
+        {facts && (
+          <CutPanel padded here={here}>
+            <PropertyList items={facts} />
+          </CutPanel>
+        )}
+        {tabs.length === 1 && tabs[0].panel}
+        {tabs.length > 1 && (
+          <Tabs
+            id={id}
+            selectedTabId={open}
+            renderActiveTabPanelOnly
+            onChange={(next) => {
+              setOwn(next as IssueTab);
+              onTabChange?.(next as IssueTab);
+            }}
+          >
+            {tabs.map((t) => (
+              <Tab key={t.id} id={t.id} title={t.title} tagContent={t.count || undefined} panel={t.panel} />
+            ))}
+          </Tabs>
+        )}
+        {children}
+      </div>
     </div>
   );
 }

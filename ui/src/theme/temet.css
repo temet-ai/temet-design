@@ -486,19 +486,39 @@ div.tm-issue-quiet {
   flex: none;
   gap: var(--tm-space-1);
 }
-/* The title and its key line at the left, the close button at the right. It stays at the top
-   while the pane scrolls, so the close button is always in view. */
+/* In AppShell's pane the head stays put and the rest scrolls in its own area under it, so the
+   close button is always in view and nothing passes under the head. */
+.tm-shell-pane:has(.tm-issue-pane) {
+  overflow: hidden;
+  padding: 0;
+}
+.tm-shell-pane:has(.tm-issue-pane) > * {
+  flex: 1;
+  min-height: 0;
+}
+.tm-issue-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+/* The title and its key line at the left, the actions and close buttons at the right. */
 .tm-issue-head {
-  position: sticky;
-  top: calc(0px - var(--tm-space-5));
-  z-index: 1;
+  flex: none;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--tm-space-4);
-  margin-top: calc(0px - var(--tm-space-5));
-  padding: var(--tm-space-5) 0 var(--tm-space-3);
-  background: var(--tm-surface-panel);
+  padding: var(--tm-space-5) var(--tm-space-5) var(--tm-space-4);
+  border-bottom: var(--bp-surface-border-width) solid var(--tm-edge-quiet);
+}
+.tm-issue-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--tm-space-4) var(--tm-space-5) var(--tm-space-5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--tm-edge) transparent;
 }
 .tm-issue-facts-line {
   display: flex;
