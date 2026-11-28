@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type HTMLAttributes, type MouseEvent } from "react";
-import { Button, FormGroup, Radio, RadioGroup, TextArea } from "@blueprintjs/core";
+import { useEffect, useId, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { Button, Callout, FormGroup, Radio, RadioGroup, TextArea } from "@blueprintjs/core";
 import { InfoSign, WarningSign } from "@blueprintjs/icons";
 import { grow } from "../motion/motion";
 import { AttentionButton } from "./Attention";
@@ -28,7 +28,9 @@ export interface OverturnChoice {
 
 /** A decision an agent has already made and acted on. */
 export interface Decision {
-  /** What was decided, in one sentence. */
+  /** The question the agent answered, in a line. When given it is the row's title, and `took` and the other options show under it, since an option such as "8" means nothing without its question. */
+  question?: string;
+  /** What was decided: the option taken. Without `question` it is the row's title, so give it as a sentence. */
   took: string;
   /** Who decided: role and runtime, such as "arbiter · Claude". */
   by: string;
@@ -48,6 +50,10 @@ export interface Decision {
   overturnBefore?: string;
   /** Set once the decision is overturned, such as "Overturned just now". It replaces the action. */
   overturned?: string;
+  /** The option the person switched to, once overturned. Shown as "Switched to". */
+  overturnedTo?: string;
+  /** Why the person overturned it. Shown as "Reason". */
+  overturnReason?: string;
 }
 
 export interface DecisionRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "children">, Decision {
@@ -55,21 +61,31 @@ export interface DecisionRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   onOverturn?: (row: HTMLElement, choice: OverturnChoice) => void;
   /** Opens the row's overturn confirm at first, with these filled in, such as a draft the app kept. */
   defaultDraft?: Partial<OverturnChoice>;
+  /** Set while the app sends the overturn: the confirm stays open with its controls disabled and the Overturn button busy. */
+  pending?: boolean;
+  /** Why the last send failed, such as the daemon's reply. Shown in the confirm above its buttons, with the option and reason kept, so Overturn sends again. */
+  error?: ReactNode;
   /** Pads the sides to line up with a padded panel's content. */
   inset?: boolean;
 }
 
 /**
  * One decision an agent made, with the deadline for overturning it and the Overturn button. With
- * only the decision, it is a short row with the button at the right, as in NeedsYou. With
- * `weighed` or `why` it also lists them, and the deadline and button sit under the list, as in an
- * issue's pane. Overturn opens a confirm in the row: the other options as radios and a reason,
- * with its own Overturn button disabled until both are given.
+ * only the decision, it is a short row with the button at the right. With `question`, `weighed` or
+ * `why` it lists them, and the deadline and button sit under the list, as in an issue's pane.
+ * Overturn opens a confirm in the row: the other options as radios (the only one already chosen
+ * when there is one), a reason, then Cancel and Overturn side by side. Overturn stays disabled
+ * until both are given; Escape or Cancel closes the confirm. While the app sends it, set `pending`;
+ * if the send fails, set `error` and the confirm keeps what was typed.
  */
-export function DecisionRow({ took, by, issue, at, cost, weighed, why, options, overturnBefore, overturned, onOverturn, defaultDraft, ...rest }: DecisionRowProps) {
-  const detailed = !!weighed?.length || why != null;
+export function DecisionRow({
+  question, took, by, issue, at, cost, weighed, why, options, overturnBefore, overturned, overturnedTo, overturnReason, onOverturn, defaultDraft, pending, error, ...rest
+}: DecisionRowProps) {
+  const detailed = question != null || !!weighed?.length || why != null;
   const can = !overturned && !!onOverturn && !!options?.length;
-  const [draft, setDraft] = useState<Partial<OverturnChoice> | null>(defaultDraft ?? null);
+  // With one other option there is nothing to pick, so it starts chosen.
+  const start = (d: Partial<OverturnChoice>) => (d.option == null && options?.length === 1 ? { ...d, option: options[0].id } : d);
+  const [draft, setDraft] = useState<Partial<OverturnChoice> | null>(defaultDraft ? start(defaultDraft) : null);
   const open = can && draft != null;
   const reasonId = useId();
   const form = useRef<HTMLDivElement>(null);
@@ -110,7 +126,7 @@ export function DecisionRow({ took, by, issue, at, cost, weighed, why, options, 
         aria-label={`${name}: ${took}`}
         onClick={() => {
           clicked.current = "open";
-          setDraft({});
+          setDraft(start({}));
         }}
       />
     </span>
@@ -122,11 +138,12 @@ export function DecisionRow({ took, by, issue, at, cost, weighed, why, options, 
       role="group"
       aria-label={name}
       onKeyDown={(e) => {
-        if (e.key === "Escape") cancel();
+        if (e.key === "Escape" && !pending) cancel();
       }}
     >
       <RadioGroup
         label="Switch to"
+        disabled={pending}
         selectedValue={option ?? ""}
         onChange={(e) => {
           const next = e.currentTarget.value;
@@ -140,6 +157,7 @@ export function DecisionRow({ took, by, issue, at, cost, weighed, why, options, 
           id={reasonId}
           fill
           autoResize
+          disabled={pending}
           value={draft?.reason ?? ""}
           onChange={(e) => {
             const next = e.currentTarget.value;
@@ -147,12 +165,18 @@ export function DecisionRow({ took, by, issue, at, cost, weighed, why, options, 
           }}
         />
       </FormGroup>
+      {error != null && (
+        <Callout className="tm-overturn-error" intent="danger" compact title="Not sent">
+          {error}
+        </Callout>
+      )}
       <div className="tm-overturn-actions">
-        <Button size="small" variant="minimal" text="Cancel" onClick={cancel} />
+        <Button size="small" variant="minimal" text="Cancel" disabled={pending} onClick={cancel} />
         {option && reason ? (
           <AttentionButton
             size="small"
             text="Overturn"
+            loading={pending}
             onClick={(e: MouseEvent<HTMLElement>) => onOverturn?.(e.currentTarget.closest<HTMLElement>(".tm-row")!, { option, reason })}
           />
         ) : (
@@ -169,7 +193,7 @@ export function DecisionRow({ took, by, issue, at, cost, weighed, why, options, 
       data-row
       metaFirst
       strong={detailed}
-      title={took}
+      title={question ?? took}
       meta={
         <>
           {issue && <span className="tm-decision-issue">{issue}</span>}
@@ -187,10 +211,17 @@ export function DecisionRow({ took, by, issue, at, cost, weighed, why, options, 
       {detailed ? (
         <>
           <PropertyList
-            labelWidth="narrow"
+            labelWidth={question != null ? "normal" : "narrow"}
             items={[
-              ...(weighed?.length ? [{ label: "Weighed", value: weighed.map((w) => <Tag minimal multiline key={w}>{w}</Tag>) }] : []),
+              ...(question != null ? [{ label: "Took", value: took }] : []),
+              ...(weighed?.length
+                ? [{ label: "Weighed", value: weighed.map((w) => <Tag minimal multiline key={w}>{w}</Tag>) }]
+                : question != null && options?.length
+                  ? [{ label: "Others", value: options.map((o) => <Tag minimal multiline key={o.id}>{o.label}</Tag>) }]
+                  : []),
               ...(why != null ? [{ label: "Why", value: why }] : []),
+              ...(overturned && overturnedTo != null ? [{ label: "Switched to", value: overturnedTo }] : []),
+              ...(overturned && overturnReason ? [{ label: "Reason", value: overturnReason }] : []),
             ]}
           />
           {(deadline || action) && (

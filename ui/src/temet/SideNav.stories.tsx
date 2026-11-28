@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { Box, Console, Database, Desktop, GitBranch, Help, Layout, Link, Search, User } from "@blueprintjs/icons";
+import { Box, Console, Database, Desktop, GitBranch, GitRepo, Help, Layout, Link, Search, User } from "@blueprintjs/icons";
 import {
   AppShell, Button, CutPanel, GroupList, Heading, ListRow, MeterList, PageHeader, SegmentedControl, SideNav, StageTag, TopBar,
 } from "@temet-ai/design";
@@ -169,4 +169,9 @@ export const InAppShell: Story = {
       </CutPanel>
     </AppShell>
   ),
+};
+
+/** A project in no area sits at the top level, as in a setup with one project and no areas. */
+export const NoAreas: Story = {
+  args: { projects: [{ id: "clacks", name: "clacks", icon: <GitRepo />, waiting: 33 }], selected: "clacks" },
 };

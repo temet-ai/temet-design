@@ -65,3 +65,10 @@ export const LongNames: Story = {
 export const NoAgents: Story = {
   render: (args) => <GroupList {...args} groups={[{ id: "base", name: "guild base", note: "guild Q1", agents: [] }]} />,
 };
+
+/** With the daemon stopped: the line says so and counts the agents in the record. */
+export const NoAgentsRunning: Story = {
+  render: (args) => (
+    <GroupList {...args} groups={[{ id: "grand-trunk", name: "grand-trunk", note: "takes 0.4, 0.5 · refines 2 at once", agents: [], empty: "No agents running · 324 ended" }]} />
+  ),
+};

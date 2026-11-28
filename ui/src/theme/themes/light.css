@@ -164,6 +164,11 @@
   --tm-issue-col-stage: 120px;
   --tm-issue-col-agent: 124px;
   --tm-issue-col-updated: 88px;
+  --tm-issue-col-milestone: 88px;
+  /* NeedsYou's columns after the title: the count of decisions, the costly ones, the deadline. */
+  --tm-needs-col-count: 96px;
+  --tm-needs-col-cost: 148px;
+  --tm-needs-col-deadline: 128px;
   --tm-issue-col-title-min: 272px;
   --tm-issue-col-title-narrow: 180px;
   --tm-meter-inline-width: 140px;

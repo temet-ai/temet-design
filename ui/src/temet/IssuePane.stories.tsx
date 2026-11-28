@@ -11,6 +11,7 @@ const meta = {
     stage: "in review",
     defaultTab: "decisions",
     onOverturn: fn(),
+    onClose: fn(),
     plan: {
       folder: "omit:~/work/radar-2",
       merge: "squash after CI and one approval",
@@ -112,11 +113,11 @@ export const InTheShell: Story = {
       }
     >
       <NeedsYou
-        note="2, costliest to undo first"
-        onOverturn={() => {}}
-        decisions={[
-          { id: "1", issue: "radar#51", by: "arbiter · Claude", took: "Page the channel list 200 at a time instead of loading all", cost: "high", overturnBefore: "merge, in about 20 min", options: [{ id: "all", label: "Load every channel at once" }] },
-          { id: "2", issue: "radar#44", by: "arbiter · Claude", took: "Refuse to store the token when the keyring is locked", cost: "medium", overturnBefore: "round 2 closes", options: [{ id: "file", label: "Fall back to a file" }] },
+        selected="radar#44"
+        onSelect={() => {}}
+        issues={[
+          { key: "radar#51", title: "Slack channel list pages past 1,000 channels", costs: ["high"], overturnBefore: "merge" },
+          { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", costs: ["medium", "low"], overturnBefore: "merge" },
         ]}
       />
       <MilestonePanel name="radar 0.4" done={7} total={12} due="12 Dec">

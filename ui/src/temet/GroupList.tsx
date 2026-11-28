@@ -26,6 +26,8 @@ export interface GroupListGroup {
   note?: ReactNode;
   /** The group's agents, in order. */
   agents: GroupListAgent[];
+  /** The muted line in place of the agent rows when there are none, such as "No agents running · 324 ended". Defaults to "No agents". */
+  empty?: ReactNode;
 }
 
 export interface GroupListProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
@@ -54,7 +56,7 @@ export function GroupList({ title = "Groups", level = 2, groups, ...rest }: Grou
             <span className="tm-groups-name">{group.name}</span>
             {group.note != null && <small className="tm-groups-note">{group.note}</small>}
           </Name>
-          {group.agents.length === 0 && <ListRow className="tm-groups-empty" compact title="" meta="No agents" />}
+          {group.agents.length === 0 && <ListRow className="tm-groups-empty" compact title="" meta={group.empty ?? "No agents"} />}
           {group.agents.map((agent) => (
             <ListRow
               key={agent.id}

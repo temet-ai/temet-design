@@ -93,3 +93,60 @@ export const WithReasonsOverturned: Story = {
   args: { ...WithReasons.args, overturned: "Overturned just now" },
   decorators: WithReasons.decorators,
 };
+
+const question = {
+  issue: undefined,
+  by: "refiner-66",
+  cost: "low" as const,
+  question: "How many towers should the end-to-end test send a message through?",
+  took: "8",
+  why: "Four is the smallest count that shows the bug, but the Ankh-Morpork to Genua line has eight towers and is the longest in use. Eight covers both without making the test slower than the rest of the suite; twelve added forty seconds and covered no line that exists.",
+  options: [
+    { id: "1", label: "4" },
+    { id: "3", label: "12" },
+  ],
+  overturnBefore: "merge",
+};
+const reason = "The Überwald line has twelve towers from next month, so the test should cover it.";
+
+/** With the agent's question: the question is the title, then what it took, the other options and why. An answer such as "8" reads only with its question. */
+export const WithQuestion: Story = {
+  args: question,
+  decorators: [(Story) => <div style={{ maxWidth: "var(--tm-col-right)" }}><Story /></div>],
+};
+
+/** The confirm under a question. Escape or Cancel closes it; Overturn waits for an option and a reason. */
+export const WithQuestionOverturning: Story = { args: { ...question, defaultDraft: {} }, decorators: WithQuestion.decorators };
+
+/** With one other option there is nothing to pick: it starts chosen and only the reason is asked for. */
+export const OneOtherOption: Story = {
+  args: {
+    ...question,
+    question: "Should the fix ship behind a setting so a tower can turn it off?",
+    took: "No setting",
+    cost: "medium",
+    why: "A setting would let one tower drop the overhead again, which is the bug.",
+    options: [{ id: "1", label: "Yes, on by default" }],
+    defaultDraft: {},
+  },
+  decorators: WithQuestion.decorators,
+};
+
+/** While the app sends it: the controls are disabled and the button is busy. */
+export const Sending: Story = { args: { ...question, defaultDraft: { option: "3", reason }, pending: true }, decorators: WithQuestion.decorators };
+
+/** The send failed: the daemon's reply above the buttons, the option and reason kept, so Overturn sends again. */
+export const NotSent: Story = {
+  args: {
+    ...question,
+    defaultDraft: { option: "3", reason },
+    error: "No temet-work daemon answers at ~/.local/state/temet-work/daemon.sock. Start the daemon, then press Overturn again.",
+  },
+  decorators: WithQuestion.decorators,
+};
+
+/** Sent: what it was switched to and why, in place of the deadline and the button. */
+export const Sent: Story = {
+  args: { ...question, overturned: "Overturned just now", overturnedTo: "12", overturnReason: reason },
+  decorators: WithQuestion.decorators,
+};

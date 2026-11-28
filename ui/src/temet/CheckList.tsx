@@ -1,16 +1,18 @@
-import { Fragment, type HTMLAttributes } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type HTMLAttributes } from "react";
+import { Button } from "@blueprintjs/core";
+import { Minus, Plus } from "@blueprintjs/icons";
 import { ListRow } from "./ListRow";
-import type { StatusName } from "./status";
+import { STATUS, type StatusName } from "./status";
 import { StatusTag } from "./StatusTag";
 
 /** One check in an issue's plan. */
 export interface PlanCheck {
-  /** What has to be true for the work to be done. */
+  /** What has to be true for the work to be done. A long one shows its first lines until opened. */
   doneWhen: string;
   /** The command or action that shows it. */
   provenBy: string;
-  /** Where the check stands. */
-  status: StatusName;
+  /** Where the check stands. Leave it out for a check that has not run yet: the row then has no status tag. */
+  status?: StatusName;
   /** Text in place of the status word, such as "Passed in 41 s". */
   statusText?: string;
 }
@@ -20,36 +22,91 @@ export interface CheckListProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   checks: PlanCheck[];
 }
 
-/**
- * The checks of an issue's plan: for each, what done means, what proves it and its status. With no
- * checks it says "No checks yet". A command wraps between words, never at a hyphen; only a word
- * wider than the list breaks inside.
- */
-export function CheckList({ checks, ...rest }: CheckListProps) {
+function CheckRow({ check }: { check: PlanCheck }) {
+  const body = useRef<HTMLDivElement>(null);
+  const [long, setLong] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  // Whether the clamped text is cut, measured again when the column changes width.
+  useLayoutEffect(() => {
+    const el = body.current;
+    if (!el || open) return;
+    const row = el.closest(".tm-row") ?? el;
+    const measure = () => setLong([...row.querySelectorAll<HTMLElement>(".tm-check-clamp")].some((c) => c.scrollHeight > c.clientHeight + 1));
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [open]);
+
+  const clamp = open ? undefined : "tm-check-clamp";
   return (
-    <div {...rest}>
+    <ListRow
+      data-row
+      strong
+      title={
+        <div ref={body}>
+          <div className={clamp}>{check.doneWhen}</div>
+        </div>
+      }
+      meta={
+        <span className={clamp}>
+          Proven by{" "}
+          <span className="tm-mono">
+            {check.provenBy.split(" ").map((word, i) => (
+              <Fragment key={i}>
+                {i > 0 && " "}
+                <span className="tm-check-word">{word}</span>
+              </Fragment>
+            ))}
+          </span>
+        </span>
+      }
+      end={
+        <>
+          {check.status && <StatusTag status={check.status}>{check.statusText}</StatusTag>}
+          {long || open ? (
+            <Button
+              size="small"
+              variant="minimal"
+              icon={open ? <Minus /> : <Plus />}
+              aria-label={open ? "Show less" : "Show all"}
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+            />
+          ) : (
+            // Holds the button's place, so status tags line up whether a row opens or not.
+            <Button className="tm-check-toggle-none" size="small" variant="minimal" icon={<Plus />} disabled tabIndex={-1} aria-hidden />
+          )}
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * The checks of an issue's plan: a line counting where they stand, then for each what done means,
+ * what proves it and its status. A long done-when or proven-by shows its first lines, with plus to
+ * open it whole and minus to close it. A check that has not run has no status tag. With no checks
+ * it says "No checks yet". A command wraps between words, never at a hyphen; only a word wider
+ * than the list breaks inside.
+ */
+export function CheckList({ checks, className, ...rest }: CheckListProps) {
+  const counts = new Map<string, number>();
+  for (const c of checks) {
+    const word = c.status ? STATUS[c.status].word.toLowerCase() : "not run yet";
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+  return (
+    <div {...rest} className={["tm-checks", className].filter(Boolean).join(" ")}>
+      {checks.length > 0 && (
+        <div className="tm-checks-count">
+          {checks.length === 1 ? "1 check" : `${checks.length} checks`}: {[...counts].map(([word, n]) => `${n} ${word}`).join(", ")}
+        </div>
+      )}
       {checks.length === 0 && <ListRow data-row title="No checks yet" />}
-      {checks.map((c) => (
-        <ListRow
-          data-row
-          key={c.doneWhen}
-          strong
-          title={c.doneWhen}
-          meta={
-            <span>
-              Proven by{" "}
-              <span className="tm-mono">
-                {c.provenBy.split(" ").map((word, i) => (
-                  <Fragment key={i}>
-                    {i > 0 && " "}
-                    <span className="tm-check-word">{word}</span>
-                  </Fragment>
-                ))}
-              </span>
-            </span>
-          }
-          end={<StatusTag status={c.status}>{c.statusText}</StatusTag>}
-        />
+      {checks.map((c, i) => (
+        <CheckRow key={i} check={c} />
       ))}
     </div>
   );

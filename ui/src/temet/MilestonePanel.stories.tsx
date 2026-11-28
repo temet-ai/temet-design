@@ -13,7 +13,7 @@ const meta = {
         issues={[
           { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review", agent: "reviewer · Codex", updated: "4 min ago" },
           { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter", agent: "arbiter · Claude", updated: "11 min ago" },
-          { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "checks", agent: "author · Claude", updated: "26 min ago" },
+          { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "in review", agent: "reviewer · Codex", updated: "26 min ago" },
         ]}
       />
     </MilestonePanel>
@@ -44,9 +44,14 @@ export const ByStage: Story = {
         issues={[
           { key: "radar#44", title: "Signing in from radar stores a user token that outlives a restart", stage: "in review", agent: "reviewer · Codex", updated: "4 min ago" },
           { key: "radar#51", title: "Slack channel list pages past 1,000 channels", stage: "with arbiter", agent: "arbiter · Claude", updated: "11 min ago" },
-          { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "checks", agent: "author · Claude", updated: "26 min ago" },
+          { key: "radar#42", title: "Keep the cursor row when a message arrives", stage: "in review", agent: "reviewer · Codex", updated: "26 min ago" },
         ]}
       />
     </MilestonePanel>
   ),
+};
+
+/** A milestone no agent group takes: its issues wait, and the note says why. */
+export const NotTaken: Story = {
+  args: { name: "Backlog", done: 1, total: 44, due: undefined, note: "no group takes it" },
 };

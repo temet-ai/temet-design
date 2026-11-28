@@ -1,49 +1,121 @@
-// temet-work's main screen for one project (radar), composed from the design system's parts only.
-// The sample data is in ./data.ts; radar#44 has a plan, pull request, review and decisions, radar#47 a plan.
-import { useEffect, useLayoutEffect, useRef, useState, type JSX } from "react";
-import { Box, Console, Database, Desktop, GitBranch, Layout, Link, Notifications, Search } from "@blueprintjs/icons";
+// temet-work's main screen for one project, composed from the design system's parts only. The
+// sample data in ./data.ts has the shape of temet-work's own view on 28 Nov: one project and no
+// areas, 53 open issues (43 in a milestone no group takes), 33 open decisions on 7 issues, long
+// plan checks, and either no agent running (the daemon stopped) or seven.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { GitBranch, GitRepo, Link } from "@blueprintjs/icons";
 import {
-  AppShell, GroupList, IssuePane, IssueTable, MeterList, MilestonePanel, motion, NeedsYou, OverlayToaster, PageHeader,
-  SegmentedControl, SideNav, type Decision, type NeedsYouDecision, type OverturnChoice, type Toaster,
+  AppShell, Button, GroupList, IssuePane, IssueTable, MilestonePanel, motion, NeedsYou, PageHeader, SegmentedControl, SideNav, StageCounts, StatusTag,
+  type GroupListAgent, type IssueDecision, type IssueSummary, type IssueTab, type NeedsYouIssue, type OverturnChoice, type PropertyItem, type StageName,
 } from "@temet-ai/design";
-import { areas, groups, issue, limits, machines, needProject, needsYou, plans, project, reviews, sameDecision } from "./data";
-
-const projectIcons: Record<string, JSX.Element> = {
-  terminal: <Console />, database: <Database />, search: <Search />, link: <Link />, layout: <Layout />, server: <Desktop />, box: <Box />,
-};
+import { decisions as allDecisions, doneCount, endedAgents, group, issues as baseIssues, milestones, project, runningAgents, type Agent, type Decision, type Issue } from "./data";
 
 type GroupBy = "milestone" | "stage" | "group";
-/** An overturn the person has confirmed in a decision row: which decision, and the option they switched to. */
-type Ask = { issue: string; switchedTo: string; need?: NeedsYouDecision; row?: HTMLElement; decision?: string };
+/** Where an overturn stands: its confirm open, being sent, sent, or refused by the daemon. */
+type OverturnState = "open" | "sending" | "sent" | "failed";
+type Overturn = { state: OverturnState; option?: string; reason?: string };
 
-/** The label of the option the person chose. */
-const chosen = (d: Decision, c: OverturnChoice) => d.options?.find((o) => o.id === c.option)?.label ?? c.option;
+export interface RadarProps {
+  /** Whether temet-work's daemon answers. Stopped, as in the real view: no agent runs, and an overturn comes back not sent. Running: seven agents work, two new issues are being refined, and an overturn goes through. */
+  daemon?: "stopped" | "running";
+  /** How the issues are grouped at first. */
+  groupBy?: GroupBy;
+  /** The issue open in the pane at first, or null for no pane. */
+  selected?: string | null;
+  /** The pane's tab at first. Left out, it opens on Decisions when the issue has open ones, else on Plan. */
+  tab?: IssueTab;
+  /** An overturn already under way at first, on a decision of the selected issue: the decision's number, the option and reason typed, and where it stands. */
+  overturn?: { decision: number; option?: string; reason?: string; state: OverturnState };
+}
 
-/** How long a toast stays in ms, from the theme's --tm-d-toast. The built CSS can give it in seconds ("5s"). */
-const toastTimeout = () => {
-  const v = getComputedStyle(document.documentElement).getPropertyValue("--tm-d-toast").trim();
-  return (parseFloat(v) || 0) * (/[^m]s$/.test(v) ? 1000 : 1);
+const costRank = { high: 0, medium: 1, low: 2 } as const;
+const byCost = (a: Decision, b: Decision) => costRank[a.cost] - costRank[b.cost] || a.id - b.id;
+const agentStatus = { working: "running", idle: "idle", blocked: "blocked", ended: "idle" } as const;
+/** The daemon's reply when nothing answers on its socket, as temet-work's command line prints it. */
+const noDaemon = "No temet-work daemon answers at ~/.local/state/temet-work/daemon.sock. Start the daemon, then press Overturn again.";
+
+/** The issues as the screen shows them: with the daemon running, its refiners have taken two new issues in 0.4. */
+function issuesFor(running: boolean): Issue[] {
+  if (!running) return baseIssues;
+  const refining = new Set(runningAgents.filter((a) => a.role === "refiner").map((a) => a.issue));
+  return baseIssues.map((i) => (refining.has(i.key) ? { ...i, stage: "refining" as StageName, group: group.id, updated: "just now" } : i));
+}
+
+const summary = (i: Issue, agents: Agent[]): IssueSummary => {
+  const on = agents.filter((a) => a.issue === i.key);
+  return {
+    key: i.key,
+    title: i.title,
+    stage: i.stage,
+    group: i.group ?? undefined,
+    milestone: i.milestone,
+    agent: on.length ? on.map((a) => a.id).join(", ") : undefined,
+    updated: i.updated,
+  };
 };
 
-function Nav({ needs }: { needs: NeedsYouDecision[] }) {
-  // Each project's count is what in Needs you belongs to it, so it drops when a decision is overturned.
-  // The sample has data for radar only, so selecting another project changes nothing.
-  const navAreas = areas.map((a) => ({
-    ...a,
-    projects: a.projects.map((p) => ({ ...p, icon: projectIcons[p.icon], waiting: needs.filter((n) => needProject[n.id] === p.id).length })),
-  }));
+/** One decision as DecisionRow takes it: the question, the option taken and the others to switch to, numbered from 1 as the daemon counts them. */
+const decisionRow = (d: Decision, o: Overturn | undefined): IssueDecision => ({
+  id: String(d.id),
+  question: d.question,
+  took: d.options[d.chosen],
+  by: d.by,
+  cost: d.cost,
+  why: d.reason,
+  options: d.options.map((label, n) => ({ id: String(n + 1), label })).filter((_, n) => n !== d.chosen),
+  overturnBefore: d.point,
+  defaultDraft: o && o.state !== "sent" ? { option: o.option, reason: o.reason } : undefined,
+  pending: o?.state === "sending",
+  error: o?.state === "failed" ? noDaemon : undefined,
+  overturned: o?.state === "sent" ? "Overturned just now" : undefined,
+  overturnedTo: o?.state === "sent" && o.option ? d.options[Number(o.option) - 1] : undefined,
+  overturnReason: o?.state === "sent" ? o.reason : undefined,
+});
+
+function Nav({ running, issues, open }: { running: boolean; issues: Issue[]; open: number }) {
+  const agents: GroupListAgent[] = running
+    ? runningAgents.map((a) => ({
+        id: a.id,
+        role: a.id,
+        where: `${a.issue} · ${a.model}`,
+        detail: [a.doing, `${a.machine} · ${a.model}`, `started ${a.started}`].filter(Boolean).join(" · "),
+        status: agentStatus[a.state],
+      }))
+    : [];
+  const counts: Partial<Record<StageName, number>> = { done: doneCount };
+  for (const i of issues) counts[i.stage] = (counts[i.stage] ?? 0) + 1;
   return (
-    <SideNav areas={navAreas} selected={project.id}>
-      <GroupList groups={groups} />
-      <MeterList title="Machines" meters={machines} />
-      <MeterList title="Limits" meters={limits} />
+    <SideNav projects={[{ id: project.id, name: project.name, icon: <GitRepo />, waiting: open }]} selected={project.id}>
+      <StageCounts counts={counts} />
+      <GroupList
+        groups={[
+          {
+            id: group.id,
+            name: group.name,
+            note: group.milestones.join(", "),
+            agents,
+            empty: `No agents running · ${endedAgents} ended`,
+          },
+        ]}
+      />
     </SideNav>
   );
 }
 
-function Middle({ selected, onSelect, needs, onOverturn }: { selected: string; onSelect: (key: string) => void; needs: NeedsYouDecision[]; onOverturn: (ask: Ask) => void }) {
-  const [by, setBy] = useState<GroupBy>("milestone");
-  const all = project.milestones.flatMap((m) => m.issues);
+function Middle({
+  issues, agents, groupBy, onGroupBy, needs, selected, onSelect, onNeed,
+}: {
+  issues: Issue[];
+  agents: Agent[];
+  groupBy: GroupBy;
+  onGroupBy: (by: GroupBy) => void;
+  needs: NeedsYouIssue[];
+  selected: string | null;
+  onSelect: (key: string) => void;
+  onNeed: (key: string) => void;
+}) {
+  const showAgent = agents.length ? undefined : false;
+  const open = milestones.filter((m) => issues.some((i) => i.milestone === m.id));
   return (
     <>
       <PageHeader
@@ -57,8 +129,8 @@ function Middle({ selected, onSelect, needs, onOverturn }: { selected: string; o
           <SegmentedControl
             size="small"
             intent="primary"
-            value={by}
-            onValueChange={(v) => setBy(v as GroupBy)}
+            value={groupBy}
+            onValueChange={(v) => onGroupBy(v as GroupBy)}
             options={[
               { label: "Milestone", value: "milestone" },
               { label: "Stage", value: "stage" },
@@ -67,33 +139,36 @@ function Middle({ selected, onSelect, needs, onOverturn }: { selected: string; o
           />
         }
       />
-      <NeedsYou
-        buildUp
-        decisions={needs}
-        note="Every project, costliest to undo first"
-        onOverturn={(n, row, c) => onOverturn({ issue: n.issue ?? "", switchedTo: chosen(n, c), need: n, row })}
-      />
-      {by === "milestone" ? (
-        project.milestones.map((m) => (
-          <MilestonePanel key={m.name} buildUp name={m.name} done={m.done} total={m.total} due={m.due}>
-            <IssueTable issues={m.issues} selected={selected} onSelect={onSelect} />
+      <NeedsYou buildUp issues={needs} selected={selected ?? undefined} onSelect={onNeed} />
+      {groupBy === "milestone" ? (
+        open.map((m) => (
+          <MilestonePanel key={m.id} buildUp name={m.id} done={m.done} total={m.total} note={group.milestones.includes(m.id) ? undefined : "no group takes it"}>
+            <IssueTable issues={issues.filter((i) => i.milestone === m.id).map((i) => summary(i, agents))} selected={selected ?? undefined} onSelect={onSelect} showAgent={showAgent} />
           </MilestonePanel>
         ))
       ) : (
-        <MilestonePanel
-          key={by}
-          buildUp
-          name="All issues"
-          summary={project.milestones.map((m) => m.name).join(" and ")}
-        >
-          <IssueTable issues={all} groupBy={by} selected={selected} onSelect={onSelect} />
+        <MilestonePanel key={groupBy} buildUp name="All issues" summary={`${issues.length} open in ${open.map((m) => m.id).join(", ")}`}>
+          <IssueTable issues={issues.map((i) => summary(i, agents))} groupBy={groupBy} showMilestone selected={selected ?? undefined} onSelect={onSelect} showAgent={showAgent} />
         </MilestonePanel>
       )}
     </>
   );
 }
 
-function Side({ selected, overturned, onOverturn }: { selected: string; overturned: Set<string>; onOverturn: (ask: Ask) => void }) {
+function Side({
+  issues, selected, agents, decisions, overturns, tab, onTab, onOverturn, onClose, onSelect,
+}: {
+  issues: Issue[];
+  selected: string;
+  agents: Agent[];
+  decisions: Decision[];
+  overturns: Record<number, Overturn>;
+  tab?: IssueTab;
+  onTab: (tab: IssueTab) => void;
+  onOverturn: (d: Decision, choice: OverturnChoice) => void;
+  onClose: () => void;
+  onSelect: (key: string) => void;
+}) {
   const region = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(selected);
   const first = useRef(true);
@@ -107,15 +182,27 @@ function Side({ selected, overturned, onOverturn }: { selected: string; overturn
     motion.change(el, () => setShown(selected), () => [...(el.firstElementChild?.children ?? [])]);
   }, [selected, shown]);
 
-  const ms = project.milestones.find((m) => m.issues.some((x) => x.key === shown))!;
-  const i = ms.issues.find((x) => x.key === shown)!;
-  const full = i.key === issue.key;
-  const plan = full ? issue.plan : plans[i.key];
-  const review = full ? issue : reviews[i.key];
-  // radar#44's decisions are in its own data; another issue's are its rows in Needs you.
-  const own = needsYou.filter((n) => n.issue === i.key);
-  const decisions = full ? issue.decisions : own.length ? own : undefined;
-  // Every issue shows the same facts first, then whatever it has so far as tabs.
+  // A decision whose overturn is under way when the screen opens is scrolled into view.
+  useEffect(() => {
+    region.current?.querySelector(".tm-overturn, .tm-decision-done")?.closest(".tm-row")?.scrollIntoView({ block: "center" });
+  }, []);
+
+  const i = issues.find((x) => x.key === shown) ?? issues.find((x) => x.key === selected)!;
+  const own = decisions.filter((d) => d.issue === i.key).sort(byCost);
+  const on = agents.filter((a) => a.issue === i.key);
+  const outOfScope = i.group != null && !group.milestones.includes(i.milestone);
+  const facts: PropertyItem[] = [
+    { label: "Milestone", value: outOfScope ? `${i.milestone} · out of scope for ${i.group}` : i.milestone },
+    { label: "Group", value: i.group ?? "None yet" },
+    ...(i.dependsOn.length
+      ? [{ label: "Waits for", value: i.dependsOn.map((k) => <Button key={k} size="small" variant="minimal" text={k} onClick={() => onSelect(k)} />) }]
+      : []),
+    ...(i.pull
+      ? [{ label: "Pull request", value: [`#${i.pull.number}`, <StatusTag key="checks" status={i.checksOk ? "passed" : "failed"}>{i.checksOk ? "Checks passed" : "Checks failed"}</StatusTag>] }]
+      : []),
+    { label: "Agents", value: on.length ? on.map((a) => a.id).join(", ") : "None running" },
+    { label: "Updated", value: i.updated },
+  ];
   return (
     <div ref={region}>
       <IssuePane
@@ -123,63 +210,83 @@ function Side({ selected, overturned, onOverturn }: { selected: string; overturn
         issueKey={i.key}
         title={i.title}
         stage={i.stage}
-        facts={[
-          { label: "Milestone", value: ms.name },
-          { label: "Group", value: i.group },
-          { label: "Agent", value: i.agent ?? "None" },
-          { label: "Round", value: i.round > 0 ? i.round : "Not reviewed yet" },
-          { label: "Updated", value: i.updated },
-        ]}
-        plan={plan}
-        pull={review?.pull}
-        rounds={review?.rounds}
-        decisions={decisions?.map((d) => (overturned.has(d.id) ? { ...d, overturned: "Overturned just now" } : d))}
-        // An issue's open decisions are already in Needs you, so the pane opens on what else it has.
-        defaultTab={plan ? "plan" : review ? "pull" : "decisions"}
-        onOverturn={(d, _row, c) => onOverturn({ issue: i.key, switchedTo: chosen(d, c), decision: d.id })}
+        round={i.round}
+        facts={facts}
+        plan={i.checks.length ? { checks: i.checks } : undefined}
+        rounds={i.reviews.length ? i.reviews : undefined}
+        decisions={own.length ? own.map((d) => decisionRow(d, overturns[d.id])) : undefined}
+        tab={tab}
+        onTabChange={onTab}
+        onOverturn={(d, _row, choice) => onOverturn(own.find((x) => String(x.id) === d.id)!, choice)}
+        onClose={onClose}
       />
     </div>
   );
 }
 
-/** The radar project in temet-work: projects and agents on the left, issues in the middle, the selected issue on the right. */
-export function Radar() {
-  const [selected, setSelected] = useState(issue.key);
-  const [needs, setNeeds] = useState(needsYou);
-  const [overturned, setOverturned] = useState<Set<string>>(new Set());
-  const toaster = useRef<Toaster | null>(null);
+/** temet-work's screen for one project: the project, its stages and its agents on the left, Needs you and the issues in the middle, the selected issue on the right. */
+export function Radar({ daemon = "stopped", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn }: RadarProps) {
+  const running = daemon === "running";
+  const issues = issuesFor(running);
+  const agents = running ? runningAgents : [];
+  const [groupBy, setGroupBy] = useState<GroupBy>(firstGroupBy);
+  const [selected, setSelected] = useState<string | null>(firstSelected);
+  const [tab, setTab] = useState<IssueTab | undefined>(firstTab ?? (allDecisions.some((d) => d.issue === firstSelected) ? "decisions" : "plan"));
+  const [overturns, setOverturns] = useState<Record<number, Overturn>>(overturn ? { [overturn.decision]: overturn } : {});
 
-  useEffect(() => {
-    let live = true;
-    void OverlayToaster.create({ position: "bottom-right" }).then((t) => {
-      if (live) toaster.current = t;
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
+  const open = allDecisions.filter((d) => overturns[d.id]?.state !== "sent");
+  // One Needs-you row per issue with open decisions: the costliest first, then the most decisions.
+  const needs: NeedsYouIssue[] = [...new Set(open.map((d) => d.issue))]
+    .map((key) => {
+      const own = open.filter((d) => d.issue === key).sort(byCost);
+      return { key, title: issues.find((i) => i.key === key)!.title, costs: own.map((d) => d.cost), overturnBefore: own[0].point };
+    })
+    .sort((a, b) => costRank[a.costs[0]] - costRank[b.costs[0]] || b.costs.filter((c) => c === b.costs[0]).length - a.costs.filter((c) => c === a.costs[0]).length || b.costs.length - a.costs.length);
 
-  // The decision row asks for the option and the reason itself, so the page acts at once.
-  const overturn = (done: Ask) => {
-    // A Needs-you row and a decision in the pane can be the same decision; overturning one overturns both.
-    const need = done.need ?? needs.find((n) => n.id === done.decision || sameDecision[n.id] === done.decision);
-    const decision = done.decision ?? (done.need ? (sameDecision[done.need.id] ?? done.need.id) : undefined);
-    const drop = () => setNeeds((list) => list.filter((n) => n !== need));
-    if (need && done.row) motion.collapse(done.row, false).finished.then(drop);
-    else if (need) drop();
-    if (decision) setOverturned((s) => new Set(s).add(decision));
-    const to = done.switchedTo;
-    toaster.current?.show({ message: `Overturned on ${done.issue}, switched to ${to.charAt(0).toLowerCase()}${to.slice(1)}`, icon: <Notifications />, timeout: toastTimeout() });
+  const select = (key: string, nextTab?: IssueTab) => {
+    setSelected(key);
+    setTab(nextTab ?? (open.some((d) => d.issue === key) ? "decisions" : "plan"));
   };
 
+  const send = (d: Decision, choice: OverturnChoice) => {
+    setOverturns((m) => ({ ...m, [d.id]: { state: "sending", ...choice } }));
+    // The app sends `temet-work overturn DECISION OPTION REASON` over the daemon's socket.
+    window.setTimeout(() => setOverturns((m) => ({ ...m, [d.id]: { state: running ? "sent" : "failed", ...choice } })), 1200);
+  };
+
+  const issue = selected ? issues.find((i) => i.key === selected) : undefined;
   return (
     <AppShell
-      navLabel="Projects, agents and machines"
-      nav={<Nav needs={needs} />}
-      sideLabel={`Issue ${selected}`}
-      side={<Side selected={selected} overturned={overturned} onOverturn={overturn} />}
+      navLabel="Project, stages and agents"
+      nav={<Nav running={running} issues={issues} open={open.length} />}
+      sideLabel={issue ? `Issue ${issue.key}` : undefined}
+      side={
+        issue && (
+          <Side
+            issues={issues}
+            selected={issue.key}
+            agents={agents}
+            decisions={allDecisions}
+            overturns={overturns}
+            tab={tab}
+            onTab={setTab}
+            onOverturn={send}
+            onClose={() => setSelected(null)}
+            onSelect={(key) => select(key)}
+          />
+        )
+      }
     >
-      <Middle selected={selected} onSelect={setSelected} needs={needs} onOverturn={overturn} />
+      <Middle
+        issues={issues}
+        agents={agents}
+        groupBy={groupBy}
+        onGroupBy={setGroupBy}
+        needs={needs}
+        selected={selected}
+        onSelect={(key) => select(key)}
+        onNeed={(key) => select(key, "decisions")}
+      />
     </AppShell>
   );
 }

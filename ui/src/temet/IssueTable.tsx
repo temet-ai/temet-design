@@ -14,6 +14,8 @@ export interface IssueSummary {
   stage: StageName;
   /** The agent group working on it, used by groupBy="group". */
   group?: string;
+  /** Its milestone, shown in the Milestone column when `showMilestone` is set. */
+  milestone?: string;
   /** The agent holding it: role and runtime. Shows None when left out. */
   agent?: string;
   /** How long ago it changed, such as "4 min ago". */
@@ -23,14 +25,16 @@ export interface IssueSummary {
 export interface IssueTableProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "onSelect"> {
   /** The issues, in order. */
   issues: IssueSummary[];
-  /** Puts the issues under a row per stage (in the order of the stages, without the Stage column) or per agent group. To group by milestone, give each MilestonePanel its own table. */
+  /** Puts the issues under a row per stage or per agent group. Stages run from the furthest along to the first (done, verifying, deploying and on to new), so the issues closest to shipping come first, and the Stage column is left out. To group by milestone, give each MilestonePanel its own table. */
   groupBy?: "stage" | "group";
   /** The key of the selected issue. */
   selected?: string;
   /** Called with an issue's key when its row is clicked, or Enter or Space is pressed on it. Without it rows cannot be selected. */
   onSelect?: (key: string) => void;
-  /** Whether the Agent column shows. Left out, it shows unless the title would lose its room even without the Updated column. */
+  /** Whether the Agent column shows. Left out, it shows unless the title would lose its room even without the Updated column. Set it false when no agent is running, so a column of None takes no room. */
   showAgent?: boolean;
+  /** Shows a Milestone column after the title, for tables that are not grouped by milestone. */
+  showMilestone?: boolean;
 }
 
 /**
@@ -39,7 +43,7 @@ export interface IssueTableProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
  * Updated column, and a narrower one the Agent column too. With no issues it draws no table and no
  * head row, only "No issues".
  */
-export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, className, ...rest }: IssueTableProps) {
+export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, showMilestone, className, ...rest }: IssueTableProps) {
   const self = useRef<HTMLDivElement>(null);
   // Which of the two optional columns there is room for: both, Agent alone, or neither.
   const [room, setRoom] = useState<"both" | "agent" | "neither">("both");
@@ -51,7 +55,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
     const measure = () => {
       const style = getComputedStyle(el);
       const px = (name: string) => parseFloat(style.getPropertyValue(`--tm-issue-col-${name}`)) || 0;
-      const fixed = px("key") + (showStage ? px("stage") : 0) + px("agent");
+      const fixed = px("key") + (showStage ? px("stage") : 0) + (showMilestone ? px("milestone") : 0) + px("agent");
       setRoom(
         el.clientWidth >= fixed + px("updated") + px("title-min") ? "both" : el.clientWidth >= fixed + px("title-narrow") ? "agent" : "neither",
       );
@@ -60,16 +64,16 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
     const watch = new ResizeObserver(measure);
     watch.observe(el);
     return () => watch.disconnect();
-  }, [showStage]);
+  }, [showStage, showMilestone]);
 
   const agent = showAgent ?? room !== "neither";
   // Without the Agent column by request, Updated has its room.
   const updated = showAgent === false || room === "both";
-  const columns = 2 + Number(showStage) + Number(agent) + Number(updated);
+  const columns = 2 + Number(showStage) + Number(!!showMilestone) + Number(agent) + Number(updated);
 
   const groups: { id: string; stage?: StageName; issues: IssueSummary[] }[] =
     groupBy === "stage"
-      ? STAGE_NAMES.map((s) => ({ id: s, stage: s, issues: issues.filter((i) => i.stage === s) })).filter((g) => g.issues.length)
+      ? [...STAGE_NAMES].reverse().map((s) => ({ id: s, stage: s, issues: issues.filter((i) => i.stage === s) })).filter((g) => g.issues.length)
       : groupBy === "group"
         ? [...new Set(issues.map((i) => i.group ?? "No group"))].map((g) => ({ id: g, issues: issues.filter((i) => (i.group ?? "No group") === g) }))
         : [{ id: "all", issues }];
@@ -97,6 +101,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
           <col className="tm-issue-col-key" />
           <col />
           {showStage && <col className="tm-issue-col-stage" />}
+          {showMilestone && <col className="tm-issue-col-milestone" />}
           {agent && <col className="tm-issue-col-agent" />}
           {updated && <col className="tm-issue-col-updated" />}
         </colgroup>
@@ -105,6 +110,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
             <th>Key</th>
             <th>Title</th>
             {showStage && <th>Stage</th>}
+            {showMilestone && <th>Milestone</th>}
             {agent && <th>Agent</th>}
             {updated && <th>Updated</th>}
           </tr>
@@ -140,6 +146,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, cla
                     <StageTag stage={i.stage} />
                   </td>
                 )}
+                {showMilestone && <td>{i.milestone}</td>}
                 {agent && <td className="tm-issue-quiet">{i.agent ?? "None"}</td>}
                 {updated && <td className="tm-issue-quiet">{i.updated}</td>}
               </TableRow>

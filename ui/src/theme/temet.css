@@ -274,6 +274,22 @@
   align-items: center;
   gap: var(--tm-space-3);
 }
+.tm-needs-col-count {
+  width: var(--tm-needs-col-count);
+}
+.tm-needs-col-cost {
+  width: var(--tm-needs-col-cost);
+}
+.tm-needs-col-deadline {
+  width: var(--tm-needs-col-deadline);
+}
+.tm-needs-count {
+  white-space: nowrap;
+}
+/* "Show N more" under the rows, its text in line with the keys above it. */
+.tm-needs-more {
+  padding: var(--tm-space-1) var(--tm-space-2) var(--tm-space-3);
+}
 /* The issue's key, in the face IssueTable gives it. */
 .tm-decision-issue {
   font-family: var(--bp-typography-family-mono);
@@ -299,6 +315,10 @@
 .tm-overturn {
   margin-top: var(--tm-space-4);
 }
+/* Why the last send failed, above the buttons. */
+.tm-overturn-error {
+  margin-bottom: var(--tm-space-4);
+}
 .tm-overturn-actions {
   display: flex;
   justify-content: flex-end;
@@ -306,6 +326,24 @@
 }
 
 /* ===== CheckList ===== */
+.tm-checks-count {
+  padding-bottom: var(--tm-space-3);
+  font-size: var(--tm-text-small);
+  color: var(--bp-typography-color-muted);
+}
+/* A long done-when shows three lines and a long proven-by two, until the row is opened. */
+.tm-check-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.tm-row-meta .tm-check-clamp {
+  -webkit-line-clamp: 2;
+}
+.tm-check-toggle-none {
+  visibility: hidden;
+}
 /* A command's word moves to the next line whole; one wider than the line breaks inside. */
 .tm-check-word {
   display: inline-block;
@@ -348,6 +386,9 @@
 .tm-issue-col-updated {
   width: var(--tm-issue-col-updated);
 }
+.tm-issue-col-milestone {
+  width: var(--tm-issue-col-milestone);
+}
 /* A title takes up to two lines, then ends in an ellipsis. */
 .tm-issue-title {
   display: -webkit-box;
@@ -388,6 +429,13 @@ div.tm-issue-quiet {
   display: flex;
   flex-direction: column;
   gap: var(--tm-space-5);
+}
+/* The title and its key line at the left, the close button at the right. */
+.tm-issue-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--tm-space-4);
 }
 .tm-issue-facts-line {
   display: flex;
@@ -438,6 +486,14 @@ div.tm-issue-quiet {
 /* The "No agents" row has no title, so its text starts on the same line as the rows' text. */
 .tm-groups-empty .tm-row-title {
   display: none;
+}
+
+/* ===== StageCounts ===== */
+.tm-stage-count {
+  font-variant-numeric: tabular-nums;
+}
+.tm-stage-none {
+  color: var(--bp-typography-color-muted);
 }
 
 /* ===== TopBar ===== */
