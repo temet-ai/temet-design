@@ -1,5 +1,5 @@
 import { Menu, MenuDivider, MenuItem } from "@blueprintjs/core";
-import { ArrowRight, Cross, Edit, Maximize, Person, Play, SendMessage } from "@blueprintjs/icons";
+import { ArrowRight, Cross, Edit, Maximize, Person, Play, SendMessage, Stop } from "@blueprintjs/icons";
 import { STAGE_NAMES, STAGES, type StageName } from "./stages";
 
 /** An agent in the Assign or Unassign list. */
@@ -35,25 +35,28 @@ export interface IssueActionsProps {
   assigned?: IssueActionsAgent[];
   /** Takes an agent off the issue. */
   onUnassign?: (id: string) => void;
+  /** Stops an agent on the issue (`temet-work stop AGENT`), from a list of the agents in `assigned`. Nothing starts on the issue again until Start again. */
+  onStop?: (id: string) => void;
 }
 
 /**
- * What a person can do to an issue, as one menu: Open, Refine, Send to session, Move to a stage,
- * Assign an agent and Unassign one. The same menu sits behind an IssueCard's actions button and an IssuePane's, so
+ * What a person can do to an issue, as one menu: Open, Refine, Send to session, Start again, Move to
+ * a stage, Assign an agent, Unassign one and Stop one. The same menu sits behind an IssueCard's actions button and an IssuePane's, so
  * every drag on the board also has a way by menu and keyboard. An item shows only when its handler
  * is given; Assign and Unassign show only with agents to list.
  */
-export function IssueActions({ stage, onOpen, onRefine, onSend, onStartAgain, onMove, moveTo, assignable, onAssign, assigned, onUnassign }: IssueActionsProps) {
+export function IssueActions({ stage, onOpen, onRefine, onSend, onStartAgain, onMove, moveTo, assignable, onAssign, assigned, onUnassign, onStop }: IssueActionsProps) {
   const stages = moveTo ?? STAGE_NAMES.filter((s) => s !== stage && s !== "done");
   const canAssign = !!onAssign && !!assignable?.length;
   const canUnassign = !!onUnassign && !!assigned?.length;
+  const canStop = !!onStop && !!assigned?.length;
   return (
     <Menu>
       {onOpen && <MenuItem icon={<Maximize />} text="Open" onClick={onOpen} />}
       {onRefine && <MenuItem icon={<Edit />} text="Refine" onClick={onRefine} />}
       {onSend && <MenuItem icon={<SendMessage />} text="Send to session" onClick={onSend} />}
       {onStartAgain && <MenuItem icon={<Play />} text="Start again" onClick={onStartAgain} />}
-      {(onOpen || onRefine || onSend || onStartAgain) && (onMove || canAssign || canUnassign) && <MenuDivider />}
+      {(onOpen || onRefine || onSend || onStartAgain) && (onMove || canAssign || canUnassign || canStop) && <MenuDivider />}
       {onMove && (
         <MenuItem icon={<ArrowRight />} text="Move to">
           {stages.map((s) => {
@@ -65,14 +68,21 @@ export function IssueActions({ stage, onOpen, onRefine, onSend, onStartAgain, on
       {canAssign && (
         <MenuItem icon={<Person />} text="Assign">
           {assignable!.map((a) => (
-            <MenuItem key={a.id} text={a.label} label={a.detail} onClick={() => onAssign!(a.id)} />
+            <MenuItem key={a.id} multiline text={a.label} label={a.detail} onClick={() => onAssign!(a.id)} />
           ))}
         </MenuItem>
       )}
       {canUnassign && (
         <MenuItem icon={<Cross />} text="Unassign">
           {assigned!.map((a) => (
-            <MenuItem key={a.id} text={a.label} label={a.detail} onClick={() => onUnassign!(a.id)} />
+            <MenuItem key={a.id} multiline text={a.label} label={a.detail} onClick={() => onUnassign!(a.id)} />
+          ))}
+        </MenuItem>
+      )}
+      {canStop && (
+        <MenuItem icon={<Stop />} text="Stop">
+          {assigned!.map((a) => (
+            <MenuItem key={a.id} multiline text={a.label} label={a.detail} onClick={() => onStop!(a.id)} />
           ))}
         </MenuItem>
       )}

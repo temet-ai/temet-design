@@ -1,19 +1,19 @@
 // temet-work's main screen for one project, composed from the design system's parts only. The
 // sample data in ./data.ts has the shape of temet-work's own view on 28 Nov: one project and no
-// areas, 53 open issues (43 in a milestone no group takes), 33 open decisions on 7 issues, long
+// areas (`projects` adds made-up others in two areas), 53 open issues (43 in a milestone no group takes), 33 open decisions on 7 issues, long
 // plan checks, and either no agent running (the daemon stopped) or seven. The issues show as a list
 // or as a stage board; on the board a card moves to another stage by drag, an agent is assigned by
 // dragging it from the left column onto a card, and the same actions are in each issue's menu.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { GitBranch, GitRepo, Link } from "@blueprintjs/icons";
+import { GitBranch, Link, Tick } from "@blueprintjs/icons";
 import {
-  AppShell, Classes, GroupList, HoldControl, IssueActions, ProblemList, SendToSession, IssuePane, IssueTable, MilestonePanel, motion, PageHeader, RefineDialog, SegmentedControl, SideNav,
-  StageBoard, StageCounts, StatusTag,
-  type BoardIssue, type BoardLane, type GroupListAgent, type IssueActionsAgent, type IssueDecision, type IssueSummary, type IssueTab,
-  type OverturnChoice, type PropertyItem, type RefineCheck, type SendSession, type SendTarget, type StageName,
+  AppShell, Classes, HoldControl, IssueActions, ProblemList, SendToSession, IssuePane, IssueTable, MilestonePanel, motion, PageHeader, RefineDialog, SegmentedControl, SideNav,
+  StageBoard, StatusBar, StatusTag,
+  type BoardIssue, type BoardLane, type IssueActionsAgent, type IssueDecision, type IssueSummary, type IssueTab,
+  type OverturnChoice, type PropertyItem, type RefineCheck, type SendSession, type SendTarget, type SideNavAgent, type StageName,
 } from "@temet-ai/design";
-import { decisions as allDecisions, doneCount, endedAgents, group, issues as baseIssues, milestones, ownSessions, problems, project, runningAgents, type Agent, type Decision, type Issue } from "./data";
+import { decisions as allDecisions, doneCount, group, otherAreas, issues as baseIssues, milestones, ownSessions, problems, project, runningAgents, type Agent, type Decision, type Issue } from "./data";
 
 type View = "list" | "board";
 type GroupBy = "milestone" | "stage" | "group";
@@ -42,6 +42,8 @@ export interface RadarProps {
   stop?: "stopping" | "stopped" | "failed";
   /** A Send to session dialog open at first, on clacks#212 or its first problem: what is sent, and where the send stands. */
   send?: { item: "issue" | "decision" | "check" | "point" | "problem"; state?: "sending" | "sent" | "failed" };
+  /** Puts clacks in its area grand-trunk, beside made-up projects in two areas, as a person with several projects sees the left column. */
+  projects?: boolean;
 }
 
 /** What a Send to session dialog sends: its title, the item's text, what goes with it, the issue it belongs to. */
@@ -58,6 +60,8 @@ const contextOf = (i: Issue, decisionCount: number) =>
   ].filter(Boolean);
 
 const costRank = { high: 0, medium: 1, low: 2 } as const;
+/** The widths at which the left column starts as the rail. */
+const NARROW = "(max-width: 767px)";
 /** An agent's role from its id, such as author from author-69. */
 const baseAgentRole = (id?: string) => id?.replace(/-\d+$/, "");
 const byCost = (a: Decision, b: Decision) => costRank[a.cost] - costRank[b.cost] || a.id - b.id;
@@ -120,6 +124,8 @@ type Actions = {
   refine: (key: string, from: "card" | "pane") => void;
   /** Opens Send to session for an item. */
   send: (s: Sending) => void;
+  /** Stops one agent (`temet-work stop AGENT`). */
+  stop: (agent: string) => void;
   /** Lets agents start again on an issue whose agent a person stopped. */
   startAgain: (key: string) => void;
   /** The agent a person stopped on each issue, by issue key, and the issues being started again. */
@@ -131,6 +137,8 @@ type Actions = {
 /** An issue's actions menu, the same on a card, behind the pane's actions button and in the list's pane. */
 function actionsMenu(i: Issue, agents: Agent[], a: Actions, withOpen: boolean) {
   const label = (x: Agent): IssueActionsAgent => ({ id: x.id, label: x.id, detail: x.issue ?? "free" });
+  // On the issue already, so the issue would say nothing: where each runs tells them apart.
+  const onIt = (x: Agent): IssueActionsAgent => ({ id: x.id, label: x.id, detail: `${x.machine} · ${x.model}` });
   return (
     <IssueActions
       stage={i.stage}
@@ -141,8 +149,9 @@ function actionsMenu(i: Issue, agents: Agent[], a: Actions, withOpen: boolean) {
       onMove={(s) => a.move(i.key, s)}
       assignable={agents.filter((x) => x.issue !== i.key).map(label)}
       onAssign={(id) => a.assign(id, i.key)}
-      assigned={agents.filter((x) => x.issue === i.key).map(label)}
+      assigned={agents.filter((x) => x.issue === i.key).map(onIt)}
       onUnassign={a.unassign}
+      onStop={a.stop}
     />
   );
 }
@@ -151,66 +160,78 @@ function actionsMenu(i: Issue, agents: Agent[], a: Actions, withOpen: boolean) {
 type Hold = { answering: boolean; held: boolean; since?: string; for?: string; pending?: "hold" | "resume"; failed?: "hold" | "resume"; error?: string };
 
 function Nav({
-  agents, issues, hold, onHold, onResume, stops, onStop, stoppedOn, order, starting, onStartAgain,
+  agents, stops, stoppedOn, order, here, onAgent, collapsed, onCollapsed, withProjects, shownProject, onProject,
 }: {
+  withProjects?: boolean;
+  /** The project on screen, and a person's pick of another. */
+  shownProject: string;
+  onProject: (id: string) => void;
   agents: Agent[];
-  issues: Issue[];
-  hold: Hold;
-  onHold: () => void;
-  onResume: () => void;
   stops: Record<string, { pending?: boolean; error?: string }>;
-  onStop: (agent: string) => void;
   stoppedOn: Record<string, string>;
   /** Every agent's id in the order the list shows them, stopped ones included. */
   order: string[];
-  starting: Set<string>;
-  onStartAgain: (key: string) => void;
+  here: boolean;
+  onAgent: (id: string) => void;
+  collapsed: boolean;
+  onCollapsed: (collapsed: boolean) => void;
 }) {
-  const running: GroupListAgent[] = agents.map((a) => ({
-    onStop: () => onStop(a.id),
-    stopping: stops[a.id]?.pending,
-    stopError: stops[a.id]?.error,
+  const running: SideNavAgent[] = agents.map((a) => ({
     id: a.id,
-    role: a.id,
-    where: [a.issue ?? "free", a.model].filter(Boolean).join(" · "),
+    name: a.id,
+    on: a.issue ?? undefined,
     detail: [a.doing, `${a.machine} · ${a.model}`, `started ${a.started}`].filter(Boolean).join(" · "),
     status: a.issue ? agentStatus[a.state] : "idle",
+    stopping: stops[a.id]?.pending,
+    stopError: stops[a.id]?.error,
   }));
-  // An agent the person stopped stays in the list, saying so, with Start again for its issue.
-  const stopped: GroupListAgent[] = Object.entries(stoppedOn).map(([key, id]) => ({
-    id,
-    role: id,
-    where: key,
-    status: "idle",
-    stopped: true,
-    starting: starting.has(key),
-    onStartAgain: () => onStartAgain(key),
-  }));
+  // An agent the person stopped stays under its group, saying so; Start again is in its issue's menu.
+  const stopped: SideNavAgent[] = Object.entries(stoppedOn).map(([key, id]) => ({ id, name: id, on: key, status: "idle", stopped: true }));
   // A stopped agent keeps its place, so the rows under the pointer do not move when one stops.
   const at = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
   const rows = [...running, ...stopped].sort((a, b) => at(a.id) - at(b.id));
-  const counts: Partial<Record<StageName, number>> = { done: doneCount };
-  for (const i of issues) counts[i.stage] = (counts[i.stage] ?? 0) + 1;
+  const shown = { id: project.id, name: project.name, groups: [{ id: group.id, name: group.name, note: group.milestones.join(", "), agents: rows }] };
   return (
     // The project on screen has no waiting count beside it: each issue's card counts its own decisions.
-    <SideNav projects={[{ id: project.id, name: project.name, icon: <GitRepo /> }]} selected={project.id}>
-      <HoldControl
-        answering={hold.answering}
-        held={hold.held}
-        heldSince={hold.since}
-        heldFor={hold.for}
-        pending={hold.pending}
-        failed={hold.failed}
-        error={hold.error}
-        onHold={onHold}
-        onResume={onResume}
-      />
-      <StageCounts counts={counts} />
-      <GroupList
-        draggableAgents
-        groups={[{ id: group.id, name: group.name, note: group.milestones.join(", "), agents: rows, empty: `No agents running · ${endedAgents} ended` }]}
-      />
-    </SideNav>
+    <SideNav
+      product="temet-work"
+      {...(withProjects
+        ? { areas: otherAreas.map((a, n) => (n === 0 ? { ...a, projects: [shown, ...a.projects] } : a)) }
+        : { projects: [shown] })}
+      selected={shownProject}
+      onSelect={onProject}
+      here={here}
+      onSelectAgent={onAgent}
+      draggableAgents
+      collapsed={collapsed}
+      onCollapsedChange={onCollapsed}
+    />
+  );
+}
+
+/** What holds for the whole window: the daemon's hold and how many agents run. */
+function Status({ agents, hold, onHold, onResume }: { agents: Agent[]; hold: Hold; onHold: () => void; onResume: () => void }) {
+  const working = agents.filter((a) => a.issue && a.state === "working").length;
+  return (
+    <StatusBar
+      start={
+        <>
+          <HoldControl
+            inline
+            answering={hold.answering}
+            held={hold.held}
+            heldSince={hold.since}
+            heldFor={hold.for}
+            pending={hold.pending}
+            failed={hold.failed}
+            error={hold.error}
+            onHold={onHold}
+            onResume={onResume}
+          />
+          {hold.answering && <span>{`${agents.length === 1 ? "1 agent" : `${agents.length} agents`} · ${working === 0 ? "none" : working} working`}</span>}
+        </>
+      }
+    />
   );
 }
 
@@ -293,6 +314,7 @@ function Middle({
         facts={[
           { icon: <Link />, label: "Issues", value: project.tracker },
           { icon: <GitBranch />, label: "Code", value: project.codeHost },
+          { icon: <Tick />, label: "Done", value: `${doneCount} issues` },
         ]}
         actionsLabel="View"
         actions={[
@@ -456,7 +478,7 @@ function Side({
 
 /** temet-work's screen for one project: the project, its stages and its agents on the left, the issues as a board or a list in the middle, each saying how many of its decisions are open, the selected issue on the right. */
 export function Radar({
-  daemon = "stopped", hold: firstHold, stop: stopFirst, send: firstSend, view: firstView = "list", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn, refine: firstRefine,
+  daemon = "stopped", hold: firstHold, stop: stopFirst, send: firstSend, view: firstView = "list", groupBy: firstGroupBy = "milestone", selected: firstSelected = "clacks#212", tab: firstTab, overturn, refine: firstRefine, projects: withProjects,
 }: RadarProps) {
   const running = daemon !== "stopped";
   // The hold, from the view's held and held_since.
@@ -528,6 +550,22 @@ export function Radar({
     window.setTimeout(() => setOverturns((m) => ({ ...m, [d.id]: { state: running ? "sent" : "failed", ...choice } })), 1200);
   };
 
+  // The project on screen: clacks, or another the person picked in the left column, which this
+  // story has no issues for.
+  const [shownProject, setShownProject] = useState(project.id);
+  const other = shownProject === project.id ? undefined : otherAreas.flatMap((a) => a.projects).find((p) => p.id === shownProject);
+
+  // The left column as the person sized it.
+  const [navWidth, setNavWidth] = useState<number>();
+  // Under 768 px the column starts as the rail, so the main column keeps its room.
+  const [navCollapsed, setNavCollapsed] = useState(() => window.matchMedia(NARROW).matches);
+  useEffect(() => {
+    const narrow = window.matchMedia(NARROW);
+    const follow = () => setNavCollapsed(narrow.matches);
+    narrow.addEventListener("change", follow);
+    return () => narrow.removeEventListener("change", follow);
+  }, []);
+
   // A person's stop of one agent: nothing starts on its issue again until they say so.
   type Stops = Record<string, { pending?: boolean; error?: string }>;
   const [stops, setStops] = useState<Stops>((): Stops =>
@@ -579,6 +617,7 @@ export function Radar({
     move: (key, stage) => update(key, { stage }),
     assign: (agent, key) => setAgents((list) => list.map((a) => (a.id === agent ? { ...a, issue: key, state: "working" } : a))),
     unassign: (agent) => setAgents((list) => list.map((a) => (a.id === agent ? { ...a, issue: undefined as unknown as string, state: "idle" } : a))),
+    stop: stopAgent,
     stoppedOn,
     starting,
     startAgain,
@@ -639,13 +678,35 @@ export function Radar({
     <>
       <AppShell
         buildUp
-        navLabel="Project, stages and agents"
-        nav={<Nav agents={agents} issues={issues} hold={hold} onHold={holdNow} onResume={resumeNow} stops={stops} onStop={stopAgent} stoppedOn={stoppedOn} order={order} starting={starting} onStartAgain={startAgain} />}
-        sideLabel={issue ? `Issue ${issue.key}` : undefined}
+        navLabel="Projects"
+        navWidth={navWidth}
+        navCollapsed={navCollapsed}
+        onNavWidthChange={setNavWidth}
+        onNavCollapsedChange={setNavCollapsed}
+        nav={
+          <Nav
+            agents={agents}
+            stops={stops}
+            stoppedOn={stoppedOn}
+            order={order}
+            here={!issue || !!other}
+            onAgent={(id) => {
+              const on = agents.find((a) => a.id === id)?.issue ?? Object.entries(stoppedOn).find(([, a]) => a === id)?.[0];
+              if (on) actions.open(on);
+            }}
+            collapsed={navCollapsed}
+            onCollapsed={setNavCollapsed}
+            withProjects={withProjects}
+            shownProject={shownProject}
+            onProject={setShownProject}
+          />
+        }
+        status={<Status agents={agents} hold={hold} onHold={holdNow} onResume={resumeNow} />}
+        sideLabel={issue && !other ? `Issue ${issue.key}` : undefined}
         // On the board the pane lies over the right of it, so the columns keep their width.
         sideOver={view === "board"}
         side={
-          issue && (
+          issue && !other && (
             <Side
               issues={issues}
               selected={issue.key}
@@ -661,6 +722,12 @@ export function Radar({
           )
         }
       >
+        {other ? (
+          <>
+            <PageHeader title={other.name} />
+            <IssueTable issues={[]} />
+          </>
+        ) : (
         <Middle
           issues={issues}
           agents={agents}
@@ -672,6 +739,7 @@ export function Radar({
           selected={selected}
           actions={actions}
         />
+        )}
       </AppShell>
       {sending && (
         <SendToSession

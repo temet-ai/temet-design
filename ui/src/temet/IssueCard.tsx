@@ -49,11 +49,11 @@ export const CardResize = createContext<{ before: () => void; after: () => void 
 /**
  * An issue as a card on a StageBoard: its key, its title and how long ago it changed. A click
  * opens it in the pane; the button at the top right opens its actions menu. A movable card is
- * dragged to another stage, and an agent from the left column is dropped on it to assign it; the
+ * dragged to another stage, and an agent dragged from SideNav is dropped on it to assign it; the
  * menu does both too. With `decisions`, its foot says how many decisions the agents took on it
  * are still open, in the same quiet text as its age; they are read and overturned in its pane.
- * What its agents are doing and the stage counts have their one place elsewhere (GroupList,
- * StageCounts), so the card repeats neither. `agents` is for a board shown without the left column.
+ * What its agents are doing and the stage counts have their one place elsewhere (SideNav, the
+ * board's column heads), so the card repeats neither. `agents` is for a board shown without the left column.
  *
  * An agent added to `agents` draws its tag into the foot from its left edge, and one taken off
  * leaves back to its left edge before the foot closes up (join).

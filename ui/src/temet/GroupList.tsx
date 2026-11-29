@@ -226,7 +226,7 @@ function Group({ group, level, draggable, usual }: { group: GroupListGroup; leve
 }
 
 /**
- * Agent groups in a side column: each group's name and milestone over one row per agent with its
+ * Agent groups in a panel, never in the left column, whose groups and agents SideNav draws: each group's name and milestone over one row per agent with its
  * role and where it runs. Only an agent in a state other than `usual` (running) shows its status,
  * so the rows do not all say the same word. An agent the person can stop takes two lines, its name
  * then where it works, and its Stop shows while the pointer is on the row or the focus is in it.

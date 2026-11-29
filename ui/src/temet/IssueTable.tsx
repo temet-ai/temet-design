@@ -130,8 +130,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, sho
                 <th colSpan={columns} scope="colgroup">
                   <span className="tm-issue-group">
                     {g.stage ? <StageTag stage={g.stage} /> : g.id}
-                    {/* A stage's count is StageCounts' to say; a group's is said only here. */}
-                    {!g.stage && <span className="tm-issue-count">{g.issues.length === 1 ? "1 issue" : `${g.issues.length} issues`}</span>}
+                    <span className="tm-issue-count">{g.issues.length === 1 ? "1 issue" : `${g.issues.length} issues`}</span>
                   </span>
                 </th>
               </tr>

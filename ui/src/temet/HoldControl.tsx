@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Button, Callout } from "@blueprintjs/core";
-import { Pause, Play } from "@blueprintjs/icons";
+import { Error as ErrorIcon, Pause, Play } from "@blueprintjs/icons";
 import { d, grow, MOVEMENTS } from "../motion/motion";
 import { stay, Tick, useStayOne } from "../motion/react";
 import { AttentionText } from "./Attention";
 import { Heading } from "./Heading";
 import { ListRow } from "./ListRow";
 import { StatusTag } from "./StatusTag";
+import { Tooltip } from "../blueprint-wrapped";
 
 export interface HoldControlProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /** Whether the daemon is held, as the view says. */
@@ -37,6 +38,12 @@ export interface HoldControlProps extends Omit<HTMLAttributes<HTMLElement>, "tit
   title?: ReactNode;
   /** The heading element's level, to fit the page's outline. */
   level?: 1 | 2 | 3 | 4 | 5 | 6;
+  /**
+   * One line with no heading, for a StatusBar: "Daemon", the state and the button. Held, it says
+   * for how long, with since when on hover. A failure shows after the button as the Error icon and
+   * the note's title in the danger colour, with its reason on hover.
+   */
+  inline?: boolean;
 }
 
 /** The tick (motion.ts) for a state that is more than a word: the old state rises out of its box and
@@ -50,9 +57,9 @@ function tickState(old: HTMLElement, now: HTMLElement) {
 }
 
 /**
- * Whether temet-work's daemon is running or held, and the one control that holds or resumes it,
- * for the left column: holding stops new work in every project (agents at work finish their turn),
- * so it sits with what spans projects. Running shows its status and Hold; held shows since when and
+ * Whether temet-work's daemon is running or held, and the one control that holds or resumes it:
+ * holding stops new work in every project (agents at work finish their turn), so it sits with what
+ * spans the window, `inline` in a StatusBar, never in the left column. Running shows its status and Hold; held shows since when and
  * how long in the attention colour, with Resume as the attention button, since nothing new starts
  * until the person resumes. Neither asks to confirm: Resume undoes Hold. While the app sends one,
  * set `pending`; once it is over the focus goes to the button there is then. If it fails, set
@@ -62,7 +69,7 @@ function tickState(old: HTMLElement, now: HTMLElement) {
  * opens and closes under it (collapse).
  */
 export function HoldControl({
-  held, heldSince, heldFor, answering = true, pending, failed, error, onHold, onResume, title = "Daemon", level = 2, ...rest
+  held, heldSince, heldFor, answering = true, pending, failed, error, onHold, onResume, title = "Daemon", level = 2, inline, className, ...rest
 }: HoldControlProps) {
   const button = useRef<HTMLSpanElement>(null);
   // Hold turns into Resume and back, so a press leaves no button behind to hold the focus: once
@@ -154,8 +161,38 @@ export function HoldControl({
   }, [shownFor != null, leaving]);
 
   const note = useStayOne(error ?? null, stay.collapse());
+  if (inline) {
+    const failedTitle = failed === "resume" ? "Not resumed" : "Not held";
+    // One fact once: how long it has held, with since when on hover.
+    const inlineState =
+      answering && held ? (
+        <Tooltip content={heldSince ? `Since ${heldSince}` : "Held"} compact placement="top">
+          <AttentionText className="tm-hold-held" tabIndex={0}>
+            <Pause />
+            {heldFor ? `Held for ${heldFor}` : heldSince ? `Held since ${heldSince}` : "Held"}
+          </AttentionText>
+        </Tooltip>
+      ) : (
+        state
+      );
+    return (
+      <span {...rest} className={["tm-hold-inline", className].filter(Boolean).join(" ")}>
+        <span className="tm-hold-label">{title}</span>
+        {inlineState}
+        {action && <span ref={button}>{action}</span>}
+        {error != null && (
+          <Tooltip content={<>{error}</>} compact placement="top">
+            <span className="tm-hold-failed" tabIndex={0}>
+              <ErrorIcon />
+              {failedTitle}
+            </span>
+          </Tooltip>
+        )}
+      </span>
+    );
+  }
   return (
-    <section {...rest}>
+    <section {...rest} className={className}>
       <Heading className="tm-list-title" level={level}>
         {title}
       </Heading>

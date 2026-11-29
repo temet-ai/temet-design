@@ -82,9 +82,10 @@ const SPECS: Spec[] = [
       ["PropertyList", ["temet-propertylist--issue"]],
       ["Meter", ["temet-meter--machine", "temet-meter--full", "temet-meter--empty"]],
       ["CutPanel", ["temet-cutpanel--padded", "temet-cutpanel--attention", "temet-cutpanel--here", "temet-cutpanel--here-with-attention", "temet-cutpanel--with-section"]],
-      ["AppShell", ["temet-appshell--three-columns"]],
+      ["AppShell", ["temet-appshell--three-columns", "temet-appshell--with-status-bar"]],
       ["TopBar", ["temet-topbar--search-only"]],
-      ["SideNav", ["temet-sidenav--projects"]],
+      ["SideNav", ["temet-sidenav--projects", "temet-sidenav--rail"]],
+      ["StatusBar", ["temet-statusbar--held"]],
       ["PageHeader", ["temet-pageheader--facts"]],
       ["GroupList", ["temet-grouplist--default"]],
       ["MeterList", ["temet-meterlist--machines"]],
@@ -100,7 +101,7 @@ const SPECS: Spec[] = [
       ["IssueCard", ["temet-issuecard--default", "temet-issuecard--selected", "temet-issuecard--quiet"]],
       ["StageBoard", ["temet-stageboard--default"]],
       ["ProblemList", ["temet-problemlist--default"]],
-      ["HoldControl", ["temet-holdcontrol--running", "temet-holdcontrol--held", "temet-holdcontrol--failed", "temet-holdcontrol--not-answering"]],
+      ["HoldControl", ["temet-holdcontrol--running", "temet-holdcontrol--held", "temet-holdcontrol--failed", "temet-holdcontrol--not-answering", "temet-holdcontrol--inline", "temet-holdcontrol--inline-failed"]],
     ] as [string, string[]][]
   ).map(([component, stories]): Spec => ({ component, stories, selector: "#storybook-root [class*='tm-']", states: ["rest", "hover"], variant: /^(tm-[\w-]+|intent-\w+|minimal)$/, root: "[class*='tm-']" })),
   // SendToSession renders in a portal, outside the story's root.

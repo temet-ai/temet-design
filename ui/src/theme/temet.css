@@ -237,6 +237,39 @@
 .tm-shell.tm-shell-top {
   grid-template-rows: auto minmax(0, 1fr);
 }
+/* The columns' row, which a part laid over a column names: the last row, or the one above a
+   status bar. */
+.tm-shell {
+  --tm-shell-row: -2 / -1;
+}
+.tm-shell.tm-shell-status {
+  --tm-shell-row: -3 / -2;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.tm-shell.tm-shell-top.tm-shell-status {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+/* ===== StatusBar ===== */
+.tm-statusbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tm-space-6);
+  min-height: var(--tm-row-side);
+  padding: var(--tm-space-1) var(--tm-space-5);
+  background: var(--tm-surface-panel);
+  border-top: var(--bp-surface-border-width) solid var(--tm-edge);
+  font-size: var(--tm-text-small);
+}
+.tm-statusbar-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--tm-space-6);
+  row-gap: var(--tm-space-1);
+  min-width: 0;
+}
 .tm-shell-bar {
   grid-column: 1 / -1;
   padding: var(--tm-space-3) var(--tm-space-5);
@@ -260,6 +293,43 @@
   background: var(--tm-surface-panel);
   border-right: var(--bp-surface-border-width) solid var(--tm-edge);
 }
+/* The left column's edge, when the person can size it: a strip over the column's border, laid in
+   the column's grid area out of the flow. It shows the focus colour under the pointer, while it is
+   dragged and while it has the keyboard. */
+.tm-shell {
+  position: relative;
+}
+.tm-shell-edge {
+  position: absolute;
+  /* Both lines: an abspos item's missing end line is the shell's own edge. */
+  grid-column: 1 / 2;
+  grid-row: var(--tm-shell-row);
+  top: 0;
+  bottom: 0;
+  right: calc(var(--tm-edge-grip) / -2);
+  width: var(--tm-edge-grip);
+  z-index: 3;
+  cursor: col-resize;
+  touch-action: none;
+}
+.tm-shell-edge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((var(--tm-edge-grip) - var(--tm-space-1)) / 2);
+  width: var(--tm-space-1);
+  background: transparent;
+  transition: background var(--tm-d-state) var(--tm-ease-state);
+}
+.tm-shell-edge:hover::after,
+.tm-shell-edge:active::after,
+.tm-shell-edge:focus-visible::after {
+  background: var(--bp-emphasis-focus-color);
+}
+.tm-shell-edge:focus-visible {
+  outline: none;
+}
 .tm-shell-pane {
   background: var(--tm-surface-panel);
   border-left: var(--bp-surface-border-width) solid var(--tm-edge);
@@ -272,7 +342,7 @@
 .tm-shell-over > .tm-shell-main,
 .tm-shell-over > .tm-shell-pane {
   grid-column: 2;
-  grid-row: -2 / -1;
+  grid-row: var(--tm-shell-row);
 }
 .tm-shell-over > .tm-shell-pane {
   justify-self: end;
@@ -309,7 +379,7 @@
   .tm-shell-side > .tm-shell-main,
   .tm-shell-side > .tm-shell-pane {
     grid-column: 2;
-    grid-row: -2 / -1;
+    grid-row: var(--tm-shell-row);
   }
   .tm-shell-side > .tm-shell-pane {
     justify-self: end;
@@ -573,10 +643,291 @@ div.tm-issue-quiet {
 }
 
 /* ===== SideNav ===== */
+/* Laid out as Herdr's sidebar is: areas as panels, a project as a tile, its name in capitals and a
+   rule in its colour to the row's end, its groups and agents under it joined by a line in its
+   colour. Each project's --tm-project is its colour, set by SideNav. */
 .tm-sidenav {
   display: flex;
   flex-direction: column;
-  gap: var(--tm-space-6);
+  gap: var(--tm-space-4);
+  min-width: 0;
+}
+.tm-sidenav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tm-space-4);
+  min-height: var(--tm-row-side);
+  padding: 0 0 0 var(--tm-space-2);
+}
+.tm-sidenav-product {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--tm-text-section);
+  font-weight: var(--tm-weight-heading);
+}
+.tm-sidenav-area > .tm-cut-body {
+  padding: var(--tm-space-1) var(--tm-space-2) var(--tm-space-2);
+}
+.tm-sidenav-project-row,
+.tm-sidenav-agent,
+.tm-sidenav-fold,
+.tm-sidenav-cell {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--bp-surface-border-radius);
+}
+.tm-sidenav-area-head,
+.tm-sidenav-project-head {
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-1);
+  min-height: var(--tm-row-side);
+}
+.tm-sidenav-area-head {
+  gap: var(--tm-space-3);
+  padding-left: var(--tm-space-2);
+}
+.tm-sidenav-area-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--tm-weight-heading);
+}
+.tm-sidenav-note {
+  flex: none;
+  color: var(--bp-typography-color-muted);
+  font-size: var(--tm-text-small);
+}
+.tm-sidenav-fold {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tm-row-side);
+  height: var(--tm-row-side);
+  color: var(--bp-typography-color-muted);
+}
+.tm-sidenav-projects {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-1);
+}
+.tm-sidenav-project-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--tm-space-3);
+  min-width: 0;
+  min-height: var(--tm-row-side);
+  padding: 0 var(--tm-space-2);
+  color: var(--bp-typography-color-muted);
+  text-align: left;
+}
+.tm-sidenav-project-row:hover,
+.tm-sidenav-agent:hover,
+button.tm-sidenav-fold:hover,
+.tm-sidenav-cell:hover {
+  background: var(--tm-surface-hover);
+}
+.tm-sidenav-project-row:focus-visible,
+.tm-sidenav-agent:focus-visible,
+.tm-sidenav-fold:focus-visible,
+.tm-sidenav-cell:focus-visible {
+  outline: var(--tm-space-1) solid var(--bp-emphasis-focus-color);
+  outline-offset: calc(0px - var(--tm-space-1));
+}
+.tm-sidenav-project-row[aria-current="page"] {
+  color: var(--bp-typography-color-default-rest);
+}
+/* The open project's row, its fold included, takes the selected wash. */
+.tm-sidenav-project-head:has(> [aria-current="page"]) {
+  border-radius: var(--bp-surface-border-radius);
+  background: var(--tm-selected-fill);
+}
+.tm-sidenav-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--tm-project-tile);
+  height: var(--tm-project-tile);
+  border-radius: var(--bp-surface-border-radius);
+  background: var(--tm-project);
+  color: var(--tm-project-ink);
+  font-size: var(--tm-text-small);
+  font-weight: var(--bp-typography-weight-bold);
+  line-height: 1;
+}
+.tm-sidenav-tile > .bp6-icon {
+  color: var(--tm-project-ink);
+}
+.tm-sidenav-name {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--tm-font-code);
+  font-size: var(--tm-text-code);
+  font-weight: var(--tm-weight-heading);
+  text-transform: uppercase;
+}
+/* The rule runs from the name to the row's end: at 70 % of the project's colour, full on the
+   project on screen. */
+.tm-sidenav-rule {
+  flex: 1;
+  min-width: var(--tm-space-4);
+  height: var(--tm-project-rule);
+  background: color-mix(in srgb, var(--tm-project) 70%, transparent);
+}
+.tm-sidenav-project-row[aria-current="page"] .tm-sidenav-rule {
+  background: var(--tm-project);
+}
+.tm-sidenav-waiting {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tm-space-1);
+  font-size: var(--tm-text-small);
+  font-variant-numeric: tabular-nums;
+}
+/* A group: its name over its agents, joined as Herdr joins tab-mates: a bracket in the project's
+   colour under the project's tile, from a tick at the group's name to a foot at its last agent. */
+.tm-sidenav-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-1);
+  margin: var(--tm-space-1) 0 var(--tm-space-2) calc(var(--tm-space-2) + var(--tm-project-tile) / 2 - var(--tm-space-1) / 2);
+  padding-left: var(--tm-space-4);
+}
+.tm-sidenav-group:has(.tm-sidenav-agent)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(var(--tm-text-small) / 2);
+  bottom: calc(var(--tm-row-side) / 2);
+  width: var(--tm-space-2);
+  border: var(--tm-space-1) solid color-mix(in srgb, var(--tm-project) 60%, transparent);
+  border-right: 0;
+}
+.tm-sidenav-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--tm-space-3);
+  min-width: 0;
+  padding: 0 var(--tm-space-2);
+}
+.tm-sidenav-group-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--tm-project);
+  font-family: var(--tm-font-code);
+  font-size: var(--tm-text-small);
+}
+/* The name and what the agent is on wrap in the first column; the state keeps the first line's
+   right, as Herdr keeps its mark; a failure's reason runs under both. */
+.tm-sidenav-agent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--tm-space-3);
+  row-gap: var(--tm-space-1);
+  min-width: 0;
+  min-height: var(--tm-row-side);
+  padding: var(--tm-space-1) var(--tm-space-2);
+  text-align: left;
+}
+.tm-sidenav-agent-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--tm-space-3);
+  min-width: 0;
+  line-height: calc(var(--tm-row-side) - 2 * var(--tm-space-1));
+}
+.tm-sidenav-agent-error {
+  grid-column: 1 / -1;
+  color: var(--bp-typography-color-danger-rest);
+  font-size: var(--tm-text-small);
+}
+.tm-sidenav-agent[draggable="true"] {
+  cursor: grab;
+}
+.tm-sidenav-agent[aria-current="true"] {
+  background: var(--tm-selected-fill);
+}
+.tm-sidenav-agent-name {
+  overflow-wrap: anywhere;
+}
+.tm-sidenav-agent-on {
+  overflow-wrap: anywhere;
+  color: var(--bp-typography-color-muted);
+  font-family: var(--tm-font-code);
+  font-size: var(--tm-text-code);
+}
+.tm-sidenav-agent > .tm-status,
+.tm-sidenav-agent-state {
+  justify-self: end;
+}
+.tm-sidenav-agent-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tm-space-1);
+  font-size: var(--tm-text-small);
+}
+.tm-sidenav-failed {
+  color: var(--bp-typography-color-danger-rest);
+}
+.tm-sidenav-failed > .bp6-icon {
+  fill: currentColor;
+}
+/* The rail: one tile per project in a column, areas apart by a quiet rule. */
+.tm-sidenav-rail {
+  align-items: center;
+}
+.tm-sidenav-rail .tm-sidenav-head {
+  padding: 0;
+}
+.tm-sidenav-rail-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tm-space-1);
+}
+.tm-sidenav-rail-area + .tm-sidenav-rail-area {
+  padding-top: var(--tm-space-4);
+  border-top: var(--bp-surface-border-width) solid var(--tm-edge-quiet);
+}
+.tm-sidenav-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tm-rail-cell);
+  height: var(--tm-row-side);
+}
+.tm-sidenav-cell[aria-current="page"] {
+  background: var(--tm-selected-fill);
+}
+.tm-sidenav-cell-waiting {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  line-height: 0;
 }
 
 /* ===== GroupList and MeterList ===== */
@@ -885,6 +1236,36 @@ div.tm-issue-quiet {
 }
 .tm-hold-error {
   margin-top: var(--tm-space-2);
+}
+.tm-hold-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tm-space-3);
+  min-width: 0;
+}
+.tm-hold-inline > *,
+.tm-statusbar-side > * {
+  flex: none;
+  white-space: nowrap;
+}
+/* A Tooltip wraps its target in a span: it lines up with the words beside it. */
+.tm-hold-inline > .bp6-popover-target,
+.tm-sidenav-project-row > .bp6-popover-target {
+  display: inline-flex;
+  align-items: center;
+}
+.tm-hold-label,
+.tm-hold-for {
+  color: var(--bp-typography-color-muted);
+}
+.tm-hold-failed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tm-space-2);
+  color: var(--bp-typography-color-danger-rest);
+}
+.tm-hold-failed > .bp6-icon {
+  fill: currentColor;
 }
 /* The held row's two lines line up with the compact rows of the other lists. */
 .tm-hold-row:not(.tm-row-compact) {

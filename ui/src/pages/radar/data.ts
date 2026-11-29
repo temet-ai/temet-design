@@ -77,6 +77,15 @@ export const milestones = [
 
 export const group = { id: "grand-trunk", name: "grand-trunk", milestones: ["0.4", "0.5"], refiningAtOnce: 2 };
 
+/**
+ * Other projects for the left column, made up, in two areas: clacks in ankh-morpork beside two
+ * more, and the watch's two. Only `projects` stories show them; the real view had one project.
+ */
+export const otherAreas = [
+  { id: "ankh-morpork", name: "ankh-morpork", projects: [{ id: "semaphore-hub", name: "semaphore-hub", waiting: 2 }, { id: "tower-rota", name: "tower-rota" }] },
+  { id: "watch", name: "watch", projects: [{ id: "pseudopolis-yard", name: "pseudopolis-yard", waiting: 1 }, { id: "duty-roster", name: "duty-roster" }] },
+];
+
 /** Done issues, counted and not listed. */
 export const doneCount = 91;
 /** Agents in the record that have ended. */

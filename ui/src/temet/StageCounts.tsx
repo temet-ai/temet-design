@@ -15,8 +15,9 @@ export interface StageCountsProps extends Omit<HTMLAttributes<HTMLElement>, "tit
 }
 
 /**
- * Every stage in the daemon's order with how many of the project's issues are at it, for
- * temet-work's left column: where the work sits at a glance, and which stages are empty. A stage
+ * Every stage in the daemon's order with how many of the project's issues are at it: where the work
+ * sits at a glance, and which stages are empty. Not for the left column, which holds SideNav alone;
+ * the Project page says its counts on the board's column heads and the list's stage groups. A stage
  * at 0 keeps its row with its count muted, so the eleven rows always line up the same. A count
  * that changes ticks in place (motion.ts tick).
  */

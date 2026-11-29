@@ -117,6 +117,15 @@
   --tm-here-6: #c42d9a;
   --tm-here-width: 1.5px;
 
+  /* Projects: the dark theme's four hue families, dark enough for white letters at 4.5 to 1 or
+     more, and 12 or more apart (CIEDE2000) as tiles and as rules under deuteranopia and protanopia
+     as well as normal sight. */
+  --tm-project-1: #4b6dde;
+  --tm-project-2: #4d15ef;
+  --tm-project-3: #6c0b73;
+  --tm-project-4: #b3397a;
+  --tm-project-ink: #ffffff;
+
   /* The selected row: an accent wash with a line above and below. */
   --tm-selected-fill: color-mix(in srgb, var(--bp-palette-blue-3) 12%, transparent);
   --tm-selected-line: var(--bp-palette-blue-3);
@@ -157,6 +166,13 @@
   --tm-col-right-wide: 520px;
   --tm-col-left: var(--tm-col-left-medium);
   --tm-col-right: var(--tm-col-right-medium);
+  --tm-col-left-min: 200px;
+  --tm-col-left-max: 480px;
+  --tm-col-rail: 48px;
+  --tm-project-tile: 22px;
+  --tm-project-rule: 1.5px;
+  --tm-rail-cell: 40px;
+  --tm-edge-grip: 6px;
   --tm-row-side: 26px;
   --tm-label-width: 88px;
   --tm-label-width-narrow: 60px;

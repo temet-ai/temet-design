@@ -29,8 +29,8 @@ export interface MeterListProps extends Omit<HTMLAttributes<HTMLElement>, "title
 }
 
 /**
- * A titled group of meters in a side column, such as every machine's build slots or every
- * account's limits. Use one list per kind of thing measured, so the heading says what the figures are.
+ * A titled group of meters, such as every machine's build slots or every account's limits, on a
+ * page of its own; not in the left column, which holds SideNav alone. Use one list per kind of thing measured, so the heading says what the figures are.
  */
 export function MeterList({ title, note, level, meters, ...rest }: MeterListProps) {
   return (

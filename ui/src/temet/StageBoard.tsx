@@ -3,7 +3,7 @@ import { Button } from "@blueprintjs/core";
 import { Minus, Plus } from "@blueprintjs/icons";
 import { Tooltip } from "../blueprint-wrapped";
 import { arrive, places, travel, type Places } from "../motion/motion";
-import { stay, useStay, useTravel } from "../motion/react";
+import { stay, Tick, useStay, useTravel } from "../motion/react";
 import { ISSUE_DRAG } from "./drag";
 import { CardResize, IssueCard, type IssueCardAgent } from "./IssueCard";
 import { STAGE_NAMES, STAGES, type StageName } from "./stages";
@@ -69,12 +69,12 @@ type Count = { key: string; lane: string; stage: StageName; n: number };
 
 /**
  * temet-work's issues as a board: a column per stage, a lane per milestone (or any grouping), a
- * card per issue. A card is dragged to another stage of its own lane, an agent from the left column
- * is dropped on a card, and every card has the same actions by its menu. A lane opens and closes
+ * card per issue. A card is dragged to another stage of its own lane, an agent dragged from a list
+ * that offers it is dropped on a card, and every card has the same actions by its menu. A lane opens and closes
  * with plus and minus and shows its count per stage while closed; a cell past `limit` cards shows
  * "Show N more". Stages with no issue anywhere shrink to their icon, so the columns in use keep
- * their width. The column heads name the stage only: how many issues each stage holds is
- * StageCounts' to say, in the left column. The column heads stay at the top while the board scrolls.
+ * their width. Each column head names its stage and how many issues it holds across the lanes;
+ * the heads stay at the top while the board scrolls.
  *
  * How it moves: a card moved to another stage travels there over the others, from where it was let
  * go when it was dropped, while the cards it leaves and joins make room and a column that gains its
@@ -101,6 +101,7 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
   const [over, setOver] = useState<string | null>(null);
 
   const used = new Set(lanes.flatMap((l) => l.issues.map((i) => i.stage)));
+  const held = (s: StageName) => lanes.reduce((n, l) => n + l.issues.filter((i) => i.stage === s).length, 0);
   const columns = stages.map((s) => (used.has(s) ? "minmax(var(--tm-board-col-min), 1fr)" : "var(--tm-board-col-empty)")).join(" ");
   const grid: CSSProperties = { ...style, gridTemplateColumns: columns };
   // Cards that changed cell since the last commit lead the movement, and a card moved into a cell
@@ -218,6 +219,7 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
         return used.has(s) ? (
           <div key={s} className="tm-board-head">
             <StageTag stage={s} />
+            <span className="tm-issue-count"><Tick value={held(s)} chars={String(held(s)).length} /></span>
           </div>
         ) : (
           <div key={s} className="tm-board-head tm-board-head-empty">

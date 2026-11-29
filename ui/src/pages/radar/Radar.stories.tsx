@@ -94,6 +94,12 @@ export const GroupedByGroup: Story = { args: { groupBy: "group" } };
 /** The pane closed: the issues take the width. An issue opens it again. */
 export const PaneClosed: Story = { args: { selected: null } };
 
+/** clacks among other projects, in two areas, with seven agents running: the left column as a person with several projects sees it. With the pane open, the pane's facts have the hue edge. */
+export const Projects: Story = { args: { projects: true, daemon: "running" } };
+
+/** The same with no pane: the hue edge is on clacks' area, the panel the person is in. */
+export const ProjectsPaneClosed: Story = { args: { projects: true, daemon: "running", selected: null } };
+
 /** An issue's plan: twelve checks, a summary of where they stand, long ones cut to their first lines with plus to open them. */
 export const PlanChecks: Story = { args: { tab: "plan" } };
 

@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { AppShell, CutPanel, GroupList, Heading, IssuePane,ListRow, Meter, PropertyList, StageTag, StatusTag, TopBar } from "@temet-ai/design";
+import { AppShell, CutPanel, HoldControl, Heading, IssuePane, ListRow, PropertyList, SideNav, StageTag, StatusBar, StatusTag, TopBar, type SideNavArea } from "@temet-ai/design";
 
 // AppShell fills the window. On the docs page each example is cut off under its longest column's
 // content and takes the column's width, with a margin that keeps the frame's edge in view. Its side
@@ -45,26 +45,59 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// The left column holds a SideNav and nothing else.
+const areas: SideNavArea[] = [
+  {
+    id: "temet",
+    name: "temet",
+    projects: [
+      {
+        id: "radar",
+        name: "radar",
+        waiting: 1,
+        groups: [
+          {
+            id: "sign-in",
+            name: "sign-in",
+            note: "radar 0.4",
+            agents: [
+              { id: "author-2", name: "author-2", on: "radar#44", detail: "Claude · omit · sonnet", status: "running" },
+              { id: "reviewer-5", name: "reviewer-5", on: "radar#44", detail: "Codex · deus · gpt-5-codex", status: "waiting" },
+            ],
+          },
+        ],
+      },
+      { id: "mike", name: "mike" },
+    ],
+  },
+];
+// Under 768 px the column starts as the rail, as an app would start it.
+// The person can fold and open it with the button or the edge.
+function useNarrow(): [boolean, (collapsed: boolean) => void] {
+  const [narrow, setNarrow] = useState(() => window.matchMedia("(max-width: 767px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const follow = () => setNarrow(query.matches);
+    query.addEventListener("change", follow);
+    return () => query.removeEventListener("change", follow);
+  }, []);
+  return [narrow, setNarrow];
+}
+const nav = ([narrow, setNarrow]: [boolean, (collapsed: boolean) => void], here = true) => (
+  <SideNav product="temet-work" areas={areas} selected="radar" here={here} collapsed={narrow} onCollapsedChange={setNarrow} />
+);
+
 /** Left column, main column and the selected issue on the right. */
 export const ThreeColumns: Story = {
-  render: (args) => (
+  render: function Render(args) {
+    const narrow = useNarrow();
+    const [collapsed, setCollapsed] = narrow;
+    return (
     <AppShell
       {...args}
-      navLabel="Projects, agents and machines"
-      nav={
-        <>
-          <section>
-            <Heading note="radar 0.4">keyring</Heading>
-            <ListRow compact strong title="builder" meta="omit · opus" end={<StatusTag status="running" />} />
-            <ListRow compact strong title="reviewer" meta="deus · sonnet" end={<StatusTag status="waiting" />} />
-          </section>
-          <section>
-            <Heading>Machines</Heading>
-            <Meter label="omit" value={0.75} reading="3 / 4 slots" />
-            <Meter label="deus" value={0.5} reading="1 / 2 slots" />
-          </section>
-        </>
-      }
+      navCollapsed={collapsed}
+      onNavCollapsedChange={setCollapsed}
+      nav={nav(narrow, false)}
       sideLabel="Issue radar#44"
       side={
         <>
@@ -76,7 +109,7 @@ export const ThreeColumns: Story = {
             <PropertyList
               items={[
                 { label: "Milestone", value: "radar 0.4" },
-                { label: "Agent", value: "builder-2" },
+                { label: "Agents", value: "author-2, reviewer-5" },
                 { label: "Branch", value: "radar-44-keyring-token", mono: true },
               ]}
             />
@@ -87,25 +120,25 @@ export const ThreeColumns: Story = {
       <Heading size="page">radar</Heading>
       <CutPanel padded>
         <Heading note="2 issues">radar 0.4</Heading>
-        <ListRow strong title={<><span className="tm-decision-issue">radar#44</span> Keep the keyring token out of the CI log</>} meta="builder-2 · 12 min ago" end={<StageTag stage="in review" />} />
-        <ListRow strong title={<><span className="tm-decision-issue">radar#47</span> Rotate the deploy key on omit</>} meta="reviewer · 1 h ago" end={<StageTag stage="working" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#44</span> Keep the keyring token out of the CI log</>} meta="author-2 · 12 min ago" end={<StageTag stage="in review" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#47</span> Rotate the deploy key on omit</>} meta="1 h ago" end={<StageTag stage="ready" />} />
       </CutPanel>
     </AppShell>
-  ),
+    );
+  },
 };
 
 /** No selection: the main column takes the room of the right pane. */
 export const TwoColumns: Story = {
-  render: (args) => (
+  render: function Render(args) {
+    const narrow = useNarrow();
+    const [collapsed, setCollapsed] = narrow;
+    return (
     <AppShell
       {...args}
-      nav={
-        <section>
-          <Heading>Machines</Heading>
-          <Meter label="omit" value={0.75} reading="3 / 4 slots" />
-          <Meter label="mac" value={1} reading="2 / 2 slots" />
-        </section>
-      }
+      navCollapsed={collapsed}
+      onNavCollapsedChange={setCollapsed}
+      nav={nav(narrow)}
     >
       <Heading size="page">Machines</Heading>
       <CutPanel padded>
@@ -113,40 +146,22 @@ export const TwoColumns: Story = {
         <ListRow strong title="mac" meta="macOS · 2 build slots" end={<StatusTag status="idle" />} />
       </CutPanel>
     </AppShell>
-  ),
+    );
+  },
 };
 
 /** With TopBar across the top: the product's name and the search over every project. */
 export const WithTopBar: Story = {
-  render: (args) => (
+  render: function Render(args) {
+    const narrow = useNarrow();
+    const [collapsed, setCollapsed] = narrow;
+    return (
     <AppShell
       {...args}
-      navLabel="Projects, agents and machines"
+      navCollapsed={collapsed}
+      onNavCollapsedChange={setCollapsed}
       top={<TopBar product="temet-work" search={{ label: "Search issues in every project", defaultValue: "keyring" }} />}
-      nav={
-        <>
-          <GroupList
-            groups={[
-              {
-                id: "sign-in",
-                name: "radar sign-in",
-                note: "radar 0.4",
-                agents: [
-                  { id: "a1", role: "author", where: "omit · sonnet", detail: "Claude · omit · sonnet", status: "running" },
-                  { id: "a2", role: "reviewer", where: "deus · gpt-5-codex", detail: "Codex · deus · gpt-5-codex", status: "waiting" },
-                  { id: "a3", role: "arbiter", where: "omit · opus", detail: "Claude · omit · opus", status: "idle" },
-                ],
-              },
-            ]}
-          />
-          <section>
-            <Heading>Machines</Heading>
-            <Meter label="omit" value={0.75} reading="3 / 4 slots" />
-            <Meter label="deus" value={0.5} reading="1 / 2 slots" />
-            <Meter label="mac" value={1} reading="2 / 2 slots" />
-          </section>
-        </>
-      }
+      nav={nav(narrow, false)}
       sideLabel="Issue radar#44"
       side={
         <IssuePane
@@ -155,7 +170,7 @@ export const WithTopBar: Story = {
           stage="in review"
           facts={[
             { label: "Milestone", value: "radar 0.4" },
-            { label: "Agent", value: "builder-2" },
+            { label: "Agents", value: "author-2, reviewer-5" },
             { label: "Updated", value: "12 min ago" },
           ]}
           plan={{
@@ -172,16 +187,50 @@ export const WithTopBar: Story = {
       <Heading size="page">radar</Heading>
       <CutPanel padded>
         <Heading note="4 issues">radar 0.4</Heading>
-        <ListRow strong title={<><span className="tm-decision-issue">radar#44</span> Keep the keyring token out of the CI log</>} meta="builder-2 · 12 min ago" end={<StageTag stage="in review" />} />
-        <ListRow strong title={<><span className="tm-decision-issue">radar#47</span> Rotate the deploy key on omit</>} meta="reviewer · 1 h ago" end={<StageTag stage="working" />} />
-        <ListRow strong title={<><span className="tm-decision-issue">radar#51</span> Page the channel list past 1,000 channels</>} meta="arbiter · 2 h ago" end={<StageTag stage="with arbiter" />} />
-        <ListRow strong title={<><span className="tm-decision-issue">radar#42</span> Keep the cursor row when a message arrives</>} meta="author · 3 h ago" end={<StageTag stage="in review" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#44</span> Keep the keyring token out of the CI log</>} meta="author-2 · 12 min ago" end={<StageTag stage="in review" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#47</span> Rotate the deploy key on omit</>} meta="1 h ago" end={<StageTag stage="ready" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#51</span> Page the channel list past 1,000 channels</>} meta="2 h ago" end={<StageTag stage="ready" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#42</span> Keep the cursor row when a message arrives</>} meta="3 h ago" end={<StageTag stage="ready" />} />
       </CutPanel>
       <CutPanel padded>
         <Heading note="2 issues">radar 0.5</Heading>
-        <ListRow strong title={<><span className="tm-decision-issue">radar#55</span> Search every connected workspace</>} meta="author · 1 min ago" end={<StageTag stage="working" />} />
-        <ListRow strong title={<><span className="tm-decision-issue">radar#58</span> Copy a mouse selection inside tmux</>} meta="reviewer · 8 min ago" end={<StageTag stage="in review" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#55</span> Search every connected workspace</>} meta="1 min ago" end={<StageTag stage="refining" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#58</span> Copy a mouse selection inside tmux</>} meta="8 min ago" end={<StageTag stage="new" />} />
       </CutPanel>
     </AppShell>
-  ),
+    );
+  },
+};
+
+/** With StatusBar across the bottom: what holds for the whole window, the daemon's hold and how many agents run. */
+export const WithStatusBar: Story = {
+  render: function Render(args) {
+    const narrow = useNarrow();
+    const [collapsed, setCollapsed] = narrow;
+    return (
+    <AppShell
+      {...args}
+      navCollapsed={collapsed}
+      onNavCollapsedChange={setCollapsed}
+      nav={nav(narrow)}
+      status={
+        <StatusBar
+          start={
+            <>
+              <HoldControl inline held heldSince="14:52" heldFor="38 min" onResume={() => {}} />
+              <span>2 agents · 1 working</span>
+            </>
+          }
+        />
+      }
+    >
+      <Heading size="page">radar</Heading>
+      <CutPanel padded>
+        <Heading note="2 issues">radar 0.4</Heading>
+        <ListRow strong title={<><span className="tm-decision-issue">radar#44</span> Keep the keyring token out of the CI log</>} meta="author-2 · 12 min ago" end={<StageTag stage="in review" />} />
+        <ListRow strong title={<><span className="tm-decision-issue">radar#47</span> Rotate the deploy key on omit</>} meta="1 h ago" end={<StageTag stage="ready" />} />
+      </CutPanel>
+    </AppShell>
+    );
+  },
 };

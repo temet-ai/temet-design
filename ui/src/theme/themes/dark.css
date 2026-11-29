@@ -122,6 +122,19 @@
   --tm-here-6: #ee51c5;
   --tm-here-width: 1.5px;
 
+  /* Projects: each project's own colour, on its tile in SideNav and on the rule after its name,
+     so a project is told apart at a glance; its tile's letters tell it apart without the colour. A
+     colour names a project and says nothing about its state. Four hue families (blue, violet,
+     orchid, pink) apart in lightness as well as hue: 12 or more apart (CIEDE2000) as tiles and as
+     rules, under deuteranopia and protanopia as well as normal sight, and apart from the intent and
+     attention colours. Each is 4.5 to 1 or more against the panel, as a group's name, and against
+     --tm-project-ink, the letters on the tile. */
+  --tm-project-1: #8bb7fd;
+  --tm-project-2: #a05efe;
+  --tm-project-3: #f2d7f3;
+  --tm-project-4: #d48cb0;
+  --tm-project-ink: var(--bp-palette-black);
+
   /* The selected row: an accent wash with a line above and below. */
   --tm-selected-fill: color-mix(in srgb, var(--bp-palette-blue-3) 20%, transparent);
   --tm-selected-line: var(--bp-palette-blue-3);
@@ -164,6 +177,17 @@
   --tm-col-right-wide: 520px;
   --tm-col-left: var(--tm-col-left-medium);
   --tm-col-right: var(--tm-col-right-medium);
+  /* The left column as the person sizes it: no narrower than min and no wider than max; dragged
+     under min it folds to the rail, a column of project tiles. */
+  --tm-col-left-min: 200px;
+  --tm-col-left-max: 480px;
+  --tm-col-rail: 48px;
+  /* SideNav: a project's tile, the rule after its name, a tile's cell on the rail, and the strip
+     that sizes the column. */
+  --tm-project-tile: 22px;
+  --tm-project-rule: 1.5px;
+  --tm-rail-cell: 40px;
+  --tm-edge-grip: 6px;
   --tm-row-side: 26px;
   --tm-label-width: 88px;
   --tm-label-width-narrow: 60px;

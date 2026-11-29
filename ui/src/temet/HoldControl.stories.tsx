@@ -6,7 +6,8 @@ const meta = {
   title: "temet/HoldControl",
   component: HoldControl,
   args: { held: false, onHold: fn(), onResume: fn() },
-  decorators: [(Story) => <div style={{ maxWidth: "var(--tm-col-left)" }}><Story /></div>],
+  // A side column's width, but for the inline form, which a StatusBar holds across the window.
+  decorators: [(Story, { args }) => <div style={{ maxWidth: args.inline ? "none" : "var(--tm-col-left)" }}><Story /></div>],
 } satisfies Meta<typeof HoldControl>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -28,3 +29,13 @@ export const Failed: Story = { args: { failed: "hold", error: "the daemon stoppe
 
 /** No daemon answers on its socket: nothing to press. */
 export const NotAnswering: Story = { args: { answering: false } };
+
+/** Inline, as a StatusBar holds it: one line, held for how long (since when on hover), with Resume. */
+export const Inline: Story = {
+  args: { inline: true, held: true, heldSince: "14:52", heldFor: "38 min" },
+};
+
+/** Inline after a failed hold: the note's title after the button, its reason on hover. */
+export const InlineFailed: Story = {
+  args: { inline: true, failed: "hold", error: "the daemon stopped before it answered" },
+};
