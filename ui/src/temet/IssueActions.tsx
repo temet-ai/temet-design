@@ -39,6 +39,9 @@ export interface IssueActionsProps {
   onStop?: (id: string) => void;
 }
 
+/** A submenu that would open past the screen's edge moves along it until all of it shows, over the menu if need be. */
+const SUBMENU = { modifiers: { preventOverflow: { enabled: true, options: { altAxis: true, padding: 8, rootBoundary: "viewport" as const } } } };
+
 /**
  * What a person can do to an issue, as one menu: Open, Refine, Send to session, Start again, Move to
  * a stage, Assign an agent, Unassign one and Stop one. The same menu sits behind an IssueCard's actions button and an IssuePane's, so
@@ -58,7 +61,7 @@ export function IssueActions({ stage, onOpen, onRefine, onSend, onStartAgain, on
       {onStartAgain && <MenuItem icon={<Play />} text="Start again" onClick={onStartAgain} />}
       {(onOpen || onRefine || onSend || onStartAgain) && (onMove || canAssign || canUnassign || canStop) && <MenuDivider />}
       {onMove && (
-        <MenuItem icon={<ArrowRight />} text="Move to">
+        <MenuItem icon={<ArrowRight />} text="Move to" popoverProps={SUBMENU}>
           {stages.map((s) => {
             const Icon = STAGES[s];
             return <MenuItem key={s} icon={<Icon />} text={s} onClick={() => onMove(s)} />;
@@ -66,21 +69,21 @@ export function IssueActions({ stage, onOpen, onRefine, onSend, onStartAgain, on
         </MenuItem>
       )}
       {canAssign && (
-        <MenuItem icon={<Person />} text="Assign">
+        <MenuItem icon={<Person />} text="Assign" popoverProps={SUBMENU}>
           {assignable!.map((a) => (
             <MenuItem key={a.id} multiline textClassName="tm-menu-name" text={a.label} label={a.detail} onClick={() => onAssign!(a.id)} />
           ))}
         </MenuItem>
       )}
       {canUnassign && (
-        <MenuItem icon={<Cross />} text="Unassign">
+        <MenuItem icon={<Cross />} text="Unassign" popoverProps={SUBMENU}>
           {assigned!.map((a) => (
             <MenuItem key={a.id} multiline textClassName="tm-menu-name" text={a.label} label={a.detail} onClick={() => onUnassign!(a.id)} />
           ))}
         </MenuItem>
       )}
       {canStop && (
-        <MenuItem icon={<Stop />} text="Stop">
+        <MenuItem icon={<Stop />} text="Stop" popoverProps={SUBMENU}>
           {assigned!.map((a) => (
             <MenuItem key={a.id} multiline textClassName="tm-menu-name" text={a.label} label={a.detail} onClick={() => onStop!(a.id)} />
           ))}
