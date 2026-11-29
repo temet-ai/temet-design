@@ -249,18 +249,29 @@ function Middle({
   }));
   const byKey = (b: BoardIssue) => issues.find((i) => i.key === b.key)!;
   // The pane lies over the board's right: a card it would cover is scrolled into view beside it.
+  // The board stops only where a column starts, so no column is left cut in half at either edge.
   useEffect(() => {
     if (view !== "board" || !selected) return;
     const frame = requestAnimationFrame(() => {
       const card = document.querySelector<HTMLElement>(".tm-board .tm-card-selected");
       const pane = document.querySelector<HTMLElement>(".tm-shell-pane");
+      const board = card?.closest<HTMLElement>(".tm-board");
       const main = card?.closest<HTMLElement>(".tm-shell-main");
-      if (!card || !pane || !main) return;
+      if (!card || !pane || !board || !main) return;
       const c = card.getBoundingClientRect();
       const edge = pane.getBoundingClientRect().left;
       const left = main.getBoundingClientRect().left;
-      if (c.right > edge) main.scrollBy({ left: c.right - edge + c.width / 4 });
-      else if (c.left < left) main.scrollBy({ left: c.left - left - c.width / 4 });
+      if (c.right <= edge && c.left >= left) return;
+      // Each column's start as a scroll position: scrolled there, the column begins where the board does unscrolled.
+      const b = board.getBoundingClientRect().left;
+      const starts = [...board.querySelectorAll<HTMLElement>(":scope > .tm-board-head")].map((h) => Math.round(h.getBoundingClientRect().left - b));
+      const own = Math.max(0, ...starts.filter((s) => s <= Math.round(c.left - b)));
+      let to: number;
+      if (c.right > edge) {
+        const want = main.scrollLeft + (c.right - edge);
+        to = Math.min(own, starts.find((s) => s >= want) ?? own);
+      } else to = own;
+      main.scrollTo({ left: to });
     });
     return () => cancelAnimationFrame(frame);
   }, [view, selected]);
@@ -473,7 +484,8 @@ export function Radar({
     window.setTimeout(() => replied("resume", { ok: true }), 900);
   };
   const [issues, setIssues] = useState(() => issuesFor(running));
-  const [agents, setAgents] = useState<Agent[]>(() => (running ? runningAgents : []));
+  // A story that opens with author-69 already stopped starts without it.
+  const [agents, setAgents] = useState<Agent[]>(() => (running ? runningAgents.filter((a) => stopFirst !== "stopped" || a.id !== "author-69") : []));
   const [view, setView] = useState<View>(firstView);
   const [groupBy, setGroupBy] = useState<GroupBy>(firstGroupBy);
   const [selected, setSelected] = useState<string | null>(firstSelected);
@@ -520,10 +532,6 @@ export function Radar({
   const [starting, setStarting] = useState<Set<string>>(new Set());
   // The left column's order: a stopped agent keeps its slot, and the agent Start again starts takes it.
   const [order, setOrder] = useState<string[]>(() => runningAgents.map((a) => a.id));
-  useEffect(() => {
-    if (stopFirst === "stopped") setAgents((list) => list.filter((a) => a.id !== "author-69"));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   // The app sends `temet-work stop AGENT` (temet-work #257); with no daemon nothing answers.
   const stopAgent = (id: string) => {
     setStops((m) => ({ ...m, [id]: { pending: true } }));
@@ -625,6 +633,7 @@ export function Radar({
   return (
     <>
       <AppShell
+        buildUp
         navLabel="Project, stages and agents"
         nav={<Nav agents={agents} issues={issues} hold={hold} onHold={holdNow} onResume={resumeNow} stops={stops} onStop={stopAgent} stoppedOn={stoppedOn} order={order} starting={starting} onStartAgain={startAgain} />}
         sideLabel={issue ? `Issue ${issue.key}` : undefined}

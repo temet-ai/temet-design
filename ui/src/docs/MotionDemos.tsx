@@ -611,19 +611,19 @@ export function JoinDemo() {
   );
 }
 
-const waiting = [
-  { key: "radar#51", took: "Page the channel list 200 at a time instead of loading all", age: "38 min" },
-  { key: "guild#209", took: "Skip the flaky checkout end-to-end test for this pull request", age: "12 min" },
-  { key: "radar#44", took: "Refuse to store the token when the keyring is locked", age: "4 min" },
+const milestoneIssues = [
+  { key: "radar#51", title: "Page the channel list 200 at a time instead of loading all", updated: "38 min ago" },
+  { key: "guild#209", title: "Skip the flaky checkout end-to-end test for this pull request", updated: "12 min ago" },
+  { key: "radar#44", title: "Refuse to store the token when the keyring is locked", updated: "4 min ago" },
 ];
 
-/** A decision is overturned: its row in Needs you closes upward, then the table closes over its
- *  space and the rows and the button below move up. It comes back the other way. */
+/** An issue moves to another milestone: its row in this milestone's table closes upward, then the
+ *  table closes over its space and the rows and the button below move up. It comes back the other way. */
 export function CollapseRowDemo() {
   const [gone, setGone] = useState(false);
   const k = useRef(1);
   const box = useRef<HTMLDivElement>(null);
-  const rows = useStay(gone ? waiting.filter((w) => w.key !== "guild#209") : waiting, (w) => w.key, stay.collapse({ k: k.current, box: () => box.current ?? undefined }));
+  const rows = useStay(gone ? milestoneIssues.filter((w) => w.key !== "guild#209") : milestoneIssues, (w) => w.key, stay.collapse({ k: k.current, box: () => box.current ?? undefined }));
   const run: Run = async (_root, slow) => {
     k.current = slow;
     await pause(hold(slow, 0.5));
@@ -633,22 +633,28 @@ export function CollapseRowDemo() {
     return d("--tm-d-small", slow) * 1.5;
   };
   return (
-    <Demo title="Collapse in a table: an overturned decision leaves Needs you" height={190} run={run}>
+    <Demo title="Collapse in a table: an issue moves to another milestone" height={190} run={run}>
       <div ref={box}>
-        <HTMLTable compact style={{ width: "100%" }}>
+        {/* Fixed columns, so they stay put when a wide row leaves. */}
+        <HTMLTable compact style={{ width: "100%", tableLayout: "fixed" }}>
+          <colgroup>
+            <col style={{ width: "6.5em" }} />
+            <col />
+            <col style={{ width: "7em" }} />
+          </colgroup>
           <thead>
             <tr>
-              <th>Issue</th>
-              <th>Decision</th>
-              <th>Waiting</th>
+              <th>Key</th>
+              <th>Title</th>
+              <th>Updated</th>
             </tr>
           </thead>
           <tbody>
             {rows.map(({ key, item, ref }) => (
               <tr key={key} ref={ref}>
                 <td>{item.key}</td>
-                <td>{item.took}</td>
-                <td>{item.age}</td>
+                <td>{item.title}</td>
+                <td>{item.updated}</td>
               </tr>
             ))}
           </tbody>
@@ -687,7 +693,7 @@ export function PaneColumnDemo() {
     return d("--tm-d-small", slow);
   };
   return (
-    <Demo title="Pane taking a column: the main column gives way as the issue slides in" height={240} run={run}>
+    <Demo title="Pane taking a column: the main column gives way as the issue slides in" height={124} run={run}>
       <div ref={wrap} style={{ height: "100%" }}>
         <AppShell
           style={narrowShell}
@@ -983,7 +989,7 @@ export function MovementTable() {
               {show(s.from)} → {show(s.to)}
             </td>
             <td>
-              <code>{s.duration}</code> · <code>{s.curve}</code>
+              <code style={{ whiteSpace: "nowrap" }}>{s.duration}</code> · <code style={{ whiteSpace: "nowrap" }}>{s.curve}</code>
             </td>
             <td>
               {delayText(s) && <code>{delayText(s)}</code>}
@@ -993,7 +999,14 @@ export function MovementTable() {
                 </>
               )}
             </td>
-            <td>{first ? (m.reduced.kind === "fade" ? "fades over --tm-d-state" : "at once") : ""}</td>
+            <td>
+              {first && m.reduced.kind === "fade" && (
+                <>
+                  fades over <code style={{ whiteSpace: "nowrap" }}>--tm-d-state</code>
+                </>
+              )}
+              {first && m.reduced.kind !== "fade" && "at once"}
+            </td>
           </tr>
         ))}
       </tbody>

@@ -41,11 +41,11 @@ on the Motion page with a demo, and in `MOVEMENTS`):
 
 | Movement | What it does | Used for |
 |---|---|---|
-| `travel` (new) | Items that change place in a layout move from where they were drawn to where they are now. The item the person moved goes over the others on `--tm-d-panel`; the rest on `--tm-d-small`. An item new to the layout arrives once the others have made room. A move that starts while one is under way goes on from where the item is drawn. | a card moved to another stage; everything a lane, "Show N more" or a taller card pushes down or lets up; columns that widen or narrow; Needs-you rows that change order; issue rows regrouped |
+| `travel` (new) | Items that change place in a layout move from where they were drawn to where they are now. The item the person moved goes over the others on `--tm-d-panel`; the rest on `--tm-d-small`. An item new to the layout arrives once the others have made room. A move that starts while one is under way goes on from where the item is drawn. | a card moved to another stage; everything a lane, "Show N more" or a taller card pushes down or lets up; columns that widen or narrow; issue rows regrouped |
 | `leave` (new) | Items close upward to their top edge, all at once, before the layout changes; then `travel` moves what is left. | a closing lane's cards; "Show fewer" |
-| `join` (new) | A small item draws in from its left edge into the place it takes in a line; it leaves back to its left edge. | an agent's tag on a card; "Stopped by you"; the Needs-you bell on a card; the Group by control in the page head |
-| `collapse` (changed) | An item leaves a list: it closes upward to its top edge, then its space closes and what follows moves up. It comes back the other way: its space opens, then it arrives. Works for blocks and for table rows. | a Needs-you row whose last decision is overturned; an agent row stopped or started; an error note under a row |
-| `grow` (changed: `from`, `then`) | A body grows to its height or closes, from the height it has now. `from` starts it from a height measured before React changed the content; `then` runs when it ends. | a plan check opened or clamped; the overturn confirm; Needs-you "Show N more" |
+| `join` (new) | A small item draws in from its left edge into the place it takes in a line; it leaves back to its left edge. | an agent's tag on a card; "Stopped by you"; the Group by control in the page head |
+| `collapse` (changed) | An item leaves a list: it closes upward to its top edge, then its space closes and what follows moves up. It comes back the other way: its space opens, then it arrives. Works for blocks and for table rows. | an issue row that leaves its milestone or group; an agent row added or taken away; an error note under a row |
+| `grow` (changed: `from`, `then`) | A body grows to its height or closes, from the height it has now. `from` starts it from a height measured before React changed the content; `then` runs when it ends. | a plan check opened or clamped; the overturn confirm; Hold's "for 38 min" line |
 | `pane` (changed: `frame`, `then`) | The side pane slides in from its edge; with `frame` its grid column opens with it, so the main column's edge follows the pane's edge. It leaves the same way, faster. | the issue pane opening and closing, in the list (it takes a column) and on the board (it lies over) |
 | `change` (changed: `frame`) | A region's content changes in place: the old leaves, the new rows arrive; with `frame`, a frame whose height follows its content eases to the new height. | another issue picked into the open pane; another tab of the pane; Send to session's form becoming its result |
 | `tick` (broadened) | A number, or a short value such as a status word, changes in place: the old rises out of its box, the new rises in. The box is as wide as its longest value, so nothing beside it moves. | every count on the screen; Running/Held; Hold/Resume; an agent's status and where it works; a card's "updated" |
@@ -98,24 +98,19 @@ use:
   the new content's.
 - **Another tab**: the same, for the tab's panel.
 
-### Needs you
+### Decisions on an issue
 
-Parked: the temet-design session (d4763a46) is redesigning NeedsYou for Dawid (three sketches on
-branch needs-you). Leave NeedsYou and its lines in Radar.tsx alone until it says he has picked one;
-then:
+The Needs you panel has left the Project screen (2518ad9): an issue's open decisions are said on
+its card's foot and in its list row, and read and overturned in its pane.
 
-- A row whose issue's last decision is overturned closes and the rows below move up (`collapse`).
-- A row whose counts change ticks them; a row that changes order travels.
-- "Show 2 more": the table grows and the rows arrive; "Show fewer": they close.
-- The heading's count line ticks.
-- When its last row goes, the whole panel collapses.
+- A card's or a list row's count of open decisions ticks when one is overturned (`tick`).
 
 ### Overturn
 
 - The confirm opens with `grow` and closes with it (Cancel, Escape) — as today.
 - Sent: the confirm closes (`grow`), then "Switched to" and "Reason" open into the row
-  (`collapse`, opening) and "Overturned just now" ticks in where Overturn was. The Decisions tab's
-  count ticks.
+  (`collapse`, opening) and "Overturned just now" ticks in where Overturn was. The issue's card or
+  row ticks its count of open decisions; the Decisions tab carries no count, since the card says it.
 
 ### Shown on hover and focus
 
@@ -131,8 +126,9 @@ then:
 ### Left column
 
 - Hold / Resume: the state and the button tick; "for 38 min" grows in under it.
-- An agent stopped: its row collapses. Start again: the new agent's row opens in. An error note
-  under a row opens and closes with `collapse`.
+- An agent stopped keeps its row, which changes its insides to "Stopped by you" with Start again
+  (`change`), and the focus goes to Start again. Start again: the row changes to the new agent's,
+  and the focus goes to its Stop. An error note under a row opens and closes with `collapse`.
 - Stage counts tick when a card moves; the project's waiting count ticks when a decision is
   overturned.
 

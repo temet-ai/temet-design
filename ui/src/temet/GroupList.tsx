@@ -65,7 +65,7 @@ export interface GroupListProps extends Omit<HTMLAttributes<HTMLElement>, "title
 
 /** One agent's row, and the note under it when its stop failed. A row whose agent is stopped, or
  *  stops being stopped, keeps its place and changes its insides (motion.ts change). */
-function AgentRow({ agent, draggable, usual }: { agent: GroupListAgent; draggable?: boolean; usual: StatusName }) {
+function AgentRow({ agent, draggable, usual, onStartPressed }: { agent: GroupListAgent; draggable?: boolean; usual: StatusName; onStartPressed?: () => void }) {
   const row = useRef<HTMLDivElement>(null);
   const [stopped, setStopped] = useState(!!agent.stopped);
   const swap = !!agent.stopped !== stopped;
@@ -88,6 +88,12 @@ function AgentRow({ agent, draggable, usual }: { agent: GroupListAgent; draggabl
     if (stopped) row.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
     if (stopped || agent.stopError != null) pressed.current = false;
   }, [stopped, agent.stopping, agent.stopError]);
+  // A busy button is disabled, which drops the focus; the row holds it until the button is back.
+  const holdFocus = () =>
+    requestAnimationFrame(() => {
+      const el = row.current;
+      if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    });
   const note = useStayOne(a.stopError ?? null, stay.collapse());
   const name = typeof a.role === "string" ? a.role : "the agent";
   return (
@@ -96,6 +102,7 @@ function AgentRow({ agent, draggable, usual }: { agent: GroupListAgent; draggabl
         <ListRow
           ref={row}
           data-agent={a.id}
+          tabIndex={-1}
           strong
           title={a.role}
           meta={
@@ -107,12 +114,28 @@ function AgentRow({ agent, draggable, usual }: { agent: GroupListAgent; draggabl
               </AttentionText>
             </>
           }
-          end={a.onStartAgain && <Button size="small" variant="outlined" icon={<Play />} text="Start again" loading={a.starting} onClick={a.onStartAgain} />}
+          end={
+            a.onStartAgain && (
+              <Button
+                size="small"
+                variant="outlined"
+                icon={<Play />}
+                text="Start again"
+                loading={a.starting}
+                onClick={() => {
+                  onStartPressed?.();
+                  a.onStartAgain?.();
+                  holdFocus();
+                }}
+              />
+            )
+          }
         />
       ) : (
         <ListRow
           ref={row}
           className={draggable ? "tm-groups-drag" : undefined}
+          tabIndex={-1}
           draggable={draggable || undefined}
           onDragStart={
             draggable
@@ -139,6 +162,7 @@ function AgentRow({ agent, draggable, usual }: { agent: GroupListAgent; draggabl
                       onClick={() => {
                         pressed.current = true;
                         a.onStop?.();
+                        holdFocus();
                       }}
                     />
                   </Tooltip>
@@ -173,6 +197,18 @@ function Group({ group, level, draggable, usual }: { group: GroupListGroup; leve
     known.current = new Set(rows.map((r) => r.key));
   });
   useTravel(box, keys, { select: ":scope > [data-key]:not([data-added])" });
+  // Start again replaces the stopped row with the new agent's, so once that row is in, the focus
+  // goes to it: to its Stop, or to the row when it has none.
+  const restart = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const before = restart.current;
+    if (!before) return;
+    const fresh = rows.find((r) => !r.leaving && !before.has(r.key) && !r.item.stopped);
+    if (!fresh) return;
+    restart.current = null;
+    const el = box.current?.querySelector<HTMLElement>(`:scope > [data-key="${CSS.escape(fresh.key)}"] [tabindex="-1"]`);
+    (el?.querySelector<HTMLElement>("button") ?? el)?.focus({ preventScroll: true });
+  });
   return (
     <div className="tm-groups-group" ref={box}>
       <Name className="tm-groups-head">
@@ -182,7 +218,7 @@ function Group({ group, level, draggable, usual }: { group: GroupListGroup; leve
       {rows.length === 0 && <ListRow className="tm-groups-empty" compact title="" meta={group.empty ?? "No agents"} />}
       {rows.map(({ key, item, leaving, ref }) => (
         <div key={key} ref={ref} data-key={key} data-added={added.has(key) || undefined} inert={leaving || undefined}>
-          <AgentRow agent={item} draggable={draggable} usual={usual} />
+          <AgentRow agent={item} draggable={draggable} usual={usual} onStartPressed={() => (restart.current = new Set(rows.map((r) => r.key)))} />
         </div>
       ))}
     </div>

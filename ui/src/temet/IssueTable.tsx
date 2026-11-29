@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
 import { HTMLTable, SectionCard } from "@blueprintjs/core";
-import { useTravel } from "../motion/react";
+import { Tick, useTravel } from "../motion/react";
 import { STAGE_NAMES, type StageName } from "./stages";
 import { StageTag } from "./StageTag";
 import { TableRow } from "./TableRow";
@@ -150,7 +150,11 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, sho
                 </td>
                 <td title={i.title}>
                   <div className="tm-issue-title">{i.title}</div>
-                  {!!i.decisions && <div className="tm-issue-decisions">{i.decisions === 1 ? "1 decision" : `${i.decisions} decisions`}</div>}
+                  {!!i.decisions && (
+                    <div className="tm-issue-decisions">
+                      <Tick value={i.decisions} chars={String(i.decisions).length} /> {i.decisions === 1 ? "decision" : "decisions"}
+                    </div>
+                  )}
                 </td>
                 {showStage && (
                   <td>

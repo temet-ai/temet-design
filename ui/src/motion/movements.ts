@@ -83,12 +83,10 @@ const step = (s: Step): Step => s;
 const MARGIN = t("--tm-d-stagger");
 
 /** collapse's space: what closes and what moves up with it. */
-const SPACE =
-  "its space: a block's height, padding and the gap after it, so what follows moves up; for a table row, the box around the table, while the rows and content after the row inside it move up by the row's height";
+const SPACE = "its space";
 
 /** pane's grid column, when the pane takes one. */
-const COLUMN =
-  "the pane's column in its grid, when the pane takes one rather than lying over the main column: the column before it gives up or takes back the same width, and the pane keeps its own width at the column's right end, so the main column's edge stays on the pane's edge";
+const COLUMN = "the pane's column";
 
 /** A row arrives by opening downward from its top edge: a reveal, with no fade and no rise. */
 const rowArrives = (what: string, delay?: Delay): Step => ({
@@ -150,7 +148,7 @@ export const MOVEMENTS = {
     reduced: FADE,
   },
   pane: {
-    for: "A side pane slides in from its edge, and its contents arrive once it is in place; it leaves the same way, faster.",
+    for: "A side pane slides in from its edge, and its contents arrive once it is in place; it leaves the same way, faster. When the pane takes a column of its grid rather than lying over the main column, the column before it gives up or takes back the same width while the pane keeps its own width at the column's right end, so the main column's edge stays on the pane's edge.",
     open: [
       { what: "pane", from: { translateX: "100%" }, to: { translateX: 0 }, duration: "--tm-d-panel", curve: "--tm-ease-out" },
       rowArrives("each part of the pane", [t("--tm-d-panel")]),
@@ -174,7 +172,7 @@ export const MOVEMENTS = {
     reduced: FADE,
   },
   collapse: {
-    for: "An item leaves a list for good: it closes upward to its top edge, then its space closes and what follows moves up. It comes back the other way: its space opens, then it arrives. Rows of a table too.",
+    for: "An item leaves a list for good: it closes upward to its top edge, then its space closes and what follows moves up. It comes back the other way: its space opens, then it arrives. Its space is a block's height, padding and the gap after it. For a table row it is the box around the table, while the rows and content after the row move up by the row's height; there the space starts closing only when the row has closed, since those rows move over it.",
     open: [
       { what: SPACE, from: { height: 0 }, to: { height: "auto" }, duration: "--tm-d-small", curve: "--tm-ease-out" },
       rowArrives("item", [t("--tm-d-small", 0.5)]),
@@ -225,13 +223,13 @@ export const MOVEMENTS = {
     reduced: INSTANT,
   },
   travel: {
-    for: "Items change place in a layout, such as a card moved to another stage: each moves from where it was drawn to where it is now. The item the person moved goes over the others; an item new to the layout arrives once the others have made room. An item inside another that moves goes with it and moves only by its own change of place.",
+    for: "Items change place in a layout, such as a card moved to another stage: each moves from where it was drawn to where it is now. The item the person moved goes over the others; an item new to the layout arrives once the others have made room. An item inside another that moves goes with it and moves only by its own change of place. Grid columns that change width, such as a board's stage that gets its first card or loses its last, ease from the width they are drawn with to the width the layout gives them, starting with the change; items move and resize with their columns, and only an item that changed cell travels.",
     open: [
-      step({ what: "the item the person moved, drawn over the others: from where it was drawn, or from where it was let go when it was dropped", from: { translateX: "current", translateY: "current" }, to: { translateX: 0, translateY: 0 }, duration: "--tm-d-panel", curve: "--tm-ease-out" }),
+      step({ what: "the item the person moved, from where it was drawn or let go", from: { translateX: "current", translateY: "current" }, to: { translateX: 0, translateY: 0 }, duration: "--tm-d-panel", curve: "--tm-ease-out" }),
       step({ what: "each other item that changed place", from: { translateX: "current", translateY: "current" }, to: { translateX: 0, translateY: 0 }, duration: "--tm-d-small", curve: "--tm-ease-out" }),
       rowArrives("each item new to the layout", [t("--tm-d-small")]),
       step({
-        what: "the frame's grid columns, when they change width, such as a board's stage that gets its first card or loses its last: each eases from the width it is drawn with to the width the layout gives it, starting with the change; items move and resize with their columns, and only an item that changed cell travels",
+        what: "grid columns that change width",
         from: { width: "current" },
         to: { width: "auto" },
         duration: "--tm-d-small",

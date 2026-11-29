@@ -2,7 +2,7 @@ import { createContext, useContext, useLayoutEffect, useRef, useState, type Drag
 import { Button } from "@blueprintjs/core";
 import { More } from "@blueprintjs/icons";
 import { Popover } from "../blueprint-wrapped";
-import { stay, useStay, type StayMotion } from "../motion/react";
+import { stay, Tick, useStay, type StayMotion } from "../motion/react";
 import { AGENT_DRAG, ISSUE_DRAG } from "./drag";
 import type { StatusName } from "./status";
 import { StatusTag } from "./StatusTag";
@@ -146,7 +146,11 @@ export function IssueCard({
             {over ? (
               <span className="tm-card-muted">Drop to assign</span>
             ) : (
-              decisions > 0 && <span className="tm-card-muted">{decisions === 1 ? "1 decision" : `${decisions} decisions`}</span>
+              decisions > 0 && (
+                <span className="tm-card-muted">
+                  <Tick value={decisions} chars={String(decisions).length} /> {decisions === 1 ? "decision" : "decisions"}
+                </span>
+              )
             )}
           </div>
           {updated && <span className="tm-card-muted tm-card-updated">{updated}</span>}

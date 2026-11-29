@@ -252,7 +252,7 @@ export function StageBoard({ lanes, stages = STAGE_NAMES.filter((s) => s !== "do
               />
               <span className="tm-board-lane-note">
                 {lane.issues.length === 1 ? "1 issue" : `${lane.issues.length} issues`}
-                {!open && decisionCount > 0 && <> · {decisionCount === 1 ? "1 decision" : `${decisionCount} decisions on ${withDecisions.length}`}</>}
+                {!open && decisionCount > 0 && <> · {decisionCount === 1 ? "1 decision" : `${decisionCount} decisions on ${withDecisions.length === 1 ? "1 issue" : `${withDecisions.length} issues`}`}</>}
                 {lane.note != null && <> · {lane.note}</>}
               </span>
             </span>

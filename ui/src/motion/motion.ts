@@ -359,7 +359,9 @@ export function collapse(el: HTMLElement, open: boolean, { k = 1, box, then }: S
   const itemFrom: Keyframe = calm ? { opacity: open ? 0 : 1 } : open ? hidden : shown;
   const itemTo: Keyframe = calm ? { opacity: open ? 1 : 0 } : open ? shown : hidden;
   // The space closes once the item has, and opens at once; a call that takes over starts both at once.
-  const spaceDelay = open || goingOn ? 0 : calm ? fadeT : after(close.delay, k);
+  // What follows a table row moves over the row rather than taking its height, so there the space
+  // waits for the row's clip to end, or the rows would be drawn over each other.
+  const spaceDelay = open || goingOn ? 0 : calm ? fadeT : row ? tItem : after(close.delay, k);
   const itemDelay = !open || goingOn || calm ? 0 : after(arrives.delay, k);
   const hold: FillMode = open ? "backwards" : "forwards";
   const go = (n: Element, from: Keyframe, to: Keyframe, t: number, step: Step, delay: number, fill: FillMode, also: Element[] = []) =>
