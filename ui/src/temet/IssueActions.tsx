@@ -68,21 +68,21 @@ export function IssueActions({ stage, onOpen, onRefine, onSend, onStartAgain, on
       {canAssign && (
         <MenuItem icon={<Person />} text="Assign">
           {assignable!.map((a) => (
-            <MenuItem key={a.id} multiline text={a.label} label={a.detail} onClick={() => onAssign!(a.id)} />
+            <MenuItem key={a.id} multiline textClassName="tm-menu-name" text={a.label} label={a.detail} onClick={() => onAssign!(a.id)} />
           ))}
         </MenuItem>
       )}
       {canUnassign && (
         <MenuItem icon={<Cross />} text="Unassign">
           {assigned!.map((a) => (
-            <MenuItem key={a.id} multiline text={a.label} label={a.detail} onClick={() => onUnassign!(a.id)} />
+            <MenuItem key={a.id} multiline textClassName="tm-menu-name" text={a.label} label={a.detail} onClick={() => onUnassign!(a.id)} />
           ))}
         </MenuItem>
       )}
       {canStop && (
         <MenuItem icon={<Stop />} text="Stop">
           {assigned!.map((a) => (
-            <MenuItem key={a.id} multiline text={a.label} label={a.detail} onClick={() => onStop!(a.id)} />
+            <MenuItem key={a.id} multiline textClassName="tm-menu-name" text={a.label} label={a.detail} onClick={() => onStop!(a.id)} />
           ))}
         </MenuItem>
       )}

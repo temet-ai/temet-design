@@ -642,6 +642,12 @@ div.tm-issue-quiet {
   gap: var(--tm-space-4);
 }
 
+/* ===== IssueActions ===== */
+/* An agent's name in a menu stays whole, so the menu widens to it; what follows it may wrap. */
+.tm-menu-name {
+  white-space: nowrap;
+}
+
 /* ===== SideNav ===== */
 /* Laid out as Herdr's sidebar is: areas as panels, a project as a tile, its name in capitals and a
    rule in its colour to the row's end, its groups and agents under it joined by a line in its
