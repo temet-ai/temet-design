@@ -1,7 +1,9 @@
-import { useEffect, useId, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Button, Callout, Radio, RadioGroup, TextArea } from "@blueprintjs/core";
 import { WarningSign } from "@blueprintjs/icons";
-import { grow } from "../motion/motion";
+import { collapse, grow } from "../motion/motion";
+import { Tick } from "../motion/react";
 import { AttentionButton } from "./Attention";
 import { ListRow } from "./ListRow";
 import { PropertyList } from "./PropertyList";
@@ -82,16 +84,27 @@ export interface DecisionRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "
  * side by side, Overturn in the attention colour. Overturn stays disabled
  * until both are given; Escape or Cancel closes the confirm. While the app sends it, set `pending`;
  * if the send fails, set `error` and the confirm keeps what was typed.
+ * The confirm grows open and closes (motion.ts grow), and grows from its height when its error note
+ * comes or goes. Once the app sets `overturned`, the confirm closes, then "Switched to" and "Reason"
+ * open into the row (collapse) while the deadline ticks out and `overturned` ticks in where the
+ * button was (tick).
  */
 export function DecisionRow({
   question, took, by, issue, at, cost, weighed, why, options, overturnBefore, overturned, overturnedTo, overturnReason, onOverturn, defaultDraft, pending, error, onSend, ...rest
 }: DecisionRowProps) {
   const detailed = question != null || !!weighed?.length || why != null;
   const can = !overturned && !!onOverturn && !!options?.length;
+  const labelWidth = question != null ? "normal" : "narrow";
   // With one other option there is nothing to pick, so it starts chosen.
   const start = (d: Partial<OverturnChoice>) => (d.option == null && options?.length === 1 ? { ...d, option: options[0].id } : d);
   const [draft, setDraft] = useState<Partial<OverturnChoice> | null>(defaultDraft ? start(defaultDraft) : null);
-  const open = can && draft != null;
+  // Once overturned, a confirm that was open stays while it closes.
+  const closing = !!overturned && draft != null;
+  const open = draft != null && (can || closing);
+  // Whether the overturn is shown as done: false until the confirm has closed, so the lines open and
+  // the words tick in after it.
+  const [arrived, setArrived] = useState(!!overturned);
+  const switched = useRef<HTMLDivElement>(null);
   const reasonId = useId();
   const form = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLSpanElement>(null);
@@ -114,21 +127,67 @@ export function DecisionRow({
     if (error != null) form.current?.querySelector<HTMLElement>(".tm-overturn-actions button:last-child")?.focus({ preventScroll: true });
   }, [error]);
 
+  // The error note comes or goes: the confirm grows from the height it had before.
+  const hasError = error != null;
+  const errorWas = useRef(hasError);
+  const errorFrom = useRef<number | null>(null);
+  if (hasError !== errorWas.current && errorFrom.current == null && form.current) errorFrom.current = form.current.getBoundingClientRect().height;
+  useLayoutEffect(() => {
+    if (hasError === errorWas.current) return;
+    errorWas.current = hasError;
+    const from = errorFrom.current;
+    errorFrom.current = null;
+    const el = form.current;
+    if (!el || from == null) return;
+    const note = el.querySelector(".tm-overturn-error");
+    grow(el, true, { from, rows: note ? [note] : [] });
+  }, [hasError]);
+
+  // Overturned: the confirm closes, then the overturn is shown as done.
+  useLayoutEffect(() => {
+    if (!overturned) {
+      if (arrived) setArrived(false);
+      return;
+    }
+    if (closing && form.current) {
+      grow(form.current, false, { then: () => flushSync(() => setDraft(null)) });
+      return;
+    }
+    if (!closing && !arrived) {
+      if (switched.current) collapse(switched.current, true);
+      setArrived(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overturned, closing]);
+
   const cancel = () => {
-    const close = () => {
+    if (!form.current) {
       clicked.current = "cancel";
       setDraft(null);
-    };
-    if (form.current) window.setTimeout(close, grow(form.current, false));
-    else close();
+      return;
+    }
+    grow(form.current, false, {
+      then: () =>
+        flushSync(() => {
+          clicked.current = "cancel";
+          setDraft(null);
+        }),
+    });
   };
 
   const option = options?.find((o) => o.id === draft?.option)?.id;
   const reason = draft?.reason?.trim();
   const name = `Overturn the decision by ${by}${issue ? ` on ${issue}` : ""}`;
-  const deadline = !overturned && overturnBefore ? <span className="tm-decision-deadline">Overturn before {overturnBefore}</span> : null;
+  // The deadline keeps its place once overturned, emptied, so nothing beside it moves.
+  const deadline = overturnBefore ? (
+    <span className="tm-decision-deadline">
+      <Tick value={arrived ? "" : `Overturn before ${overturnBefore}`} />
+    </span>
+  ) : null;
   const action = overturned ? (
-    <span className="tm-decision-done">{overturned}</span>
+    <span className="tm-decision-done">
+      <Tick value={arrived ? overturned : ""} />
+    </span>
   ) : can && !open ? (
     <span ref={trigger} className="tm-reveal">
       <Button
@@ -150,7 +209,7 @@ export function DecisionRow({
       role="group"
       aria-label={name}
       onKeyDown={(e) => {
-        if (e.key === "Escape" && !pending) cancel();
+        if (e.key === "Escape" && !pending && !closing) cancel();
       }}
     >
       <PropertyList
@@ -164,7 +223,7 @@ export function DecisionRow({
               ) : (
                 <div role="group" aria-label="Switch to">
                   <RadioGroup
-                    disabled={pending}
+                    disabled={pending || closing}
                     selectedValue={option ?? ""}
                     onChange={(e) => {
                       const next = e.currentTarget.value;
@@ -183,7 +242,7 @@ export function DecisionRow({
                 id={reasonId}
                 fill
                 autoResize
-                disabled={pending}
+                disabled={pending || closing}
                 value={draft?.reason ?? ""}
                 onChange={(e) => {
                   const next = e.currentTarget.value;
@@ -200,12 +259,13 @@ export function DecisionRow({
         </Callout>
       )}
       <div className="tm-overturn-actions">
-        <Button size="small" variant="minimal" text="Cancel" disabled={pending} onClick={cancel} />
+        <Button size="small" variant="minimal" text="Cancel" disabled={pending || closing} onClick={cancel} />
         {option && reason ? (
           <AttentionButton
             size="small"
             text="Overturn"
             loading={pending}
+            disabled={closing}
             onClick={(e: MouseEvent<HTMLElement>) => onOverturn?.(e.currentTarget.closest<HTMLElement>(".tm-row")!, { option, reason })}
           />
         ) : (
@@ -263,7 +323,7 @@ export function DecisionRow({
       {detailed ? (
         <>
           <PropertyList
-            labelWidth={question != null ? "normal" : "narrow"}
+            labelWidth={labelWidth}
             items={[
               ...(question != null ? [{ label: "Took", value: took }] : []),
               ...(weighed?.length
@@ -272,10 +332,20 @@ export function DecisionRow({
                   ? [{ label: "Others", value: options.map((o) => <Tag minimal multiline key={o.id}>{o.label}</Tag>) }]
                   : []),
               ...(why != null ? [{ label: "Why", value: why }] : []),
-              ...(overturned && overturnedTo != null ? [{ label: "Switched to", value: overturnedTo }] : []),
-              ...(overturned && overturnReason ? [{ label: "Reason", value: overturnReason }] : []),
             ]}
           />
+          {overturned && !closing && (overturnedTo != null || !!overturnReason) && (
+            // Its own list in the same label column, so it can open into the row as one block.
+            <div ref={switched} className="tm-decision-switched">
+              <PropertyList
+                labelWidth={labelWidth}
+                items={[
+                  ...(overturnedTo != null ? [{ label: "Switched to", value: overturnedTo }] : []),
+                  ...(overturnReason ? [{ label: "Reason", value: overturnReason }] : []),
+                ]}
+              />
+            </div>
+          )}
           {deadline && (
             <div className="tm-decision-act">
               {deadline}

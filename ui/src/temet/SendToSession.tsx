@@ -1,7 +1,10 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Button, Callout, DialogBody, DialogFooter, Radio, TextArea } from "@blueprintjs/core";
 import { SendMessage } from "@blueprintjs/icons";
 import { Dialog } from "../blueprint-wrapped";
+import { change } from "../motion/motion";
+import { stay, useStayOne } from "../motion/react";
 import { InputGroup } from "./InputGroup";
 import { PropertyList } from "./PropertyList";
 import { StatusTag } from "./StatusTag";
@@ -57,7 +60,9 @@ const NEW = "\u0000new";
  * in a folder, with an optional note from the person. Sending shows on the Send button; once sent
  * the dialog says where it went and offers Close; a failed send says why above the buttons and
  * keeps the choice and the note. It closes with its close button, Escape or Cancel, and its buttons
- * sit side by side. Open it from SendButton or an item's menu.
+ * sit side by side. Open it from SendButton or an item's menu. Once sent, the body changes in
+ * place to where it went and the dialog's height eases to it (motion.ts change); the failure note
+ * opens and closes above the buttons (collapse).
  */
 export function SendToSession({ isOpen, item, preview, context, sessions, defaultFolder = "", state, sentTo, error, onSend, onClose, onClosed }: SendToSessionProps) {
   const [to, setTo] = useState<string | null>(null);
@@ -72,7 +77,19 @@ export function SendToSession({ isOpen, item, preview, context, sessions, defaul
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, item]);
 
-  const pending = state === "sending";
+  // Sent, the form stays until the change puts the result in its place.
+  const sentNow = state === "sent";
+  const [sent, setSent] = useState(sentNow);
+  const body = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (sent === sentNow) return;
+    const el = body.current;
+    if (!isOpen || !el || !sentNow) return setSent(sentNow);
+    const dialog = el.closest<HTMLElement>(".bp6-dialog");
+    const footer = dialog?.querySelector(".bp6-dialog-footer");
+    change(el, () => flushSync(() => setSent(true)), () => [...el.children, ...(footer ? [footer] : [])], { frame: dialog ?? undefined });
+  }, [sentNow, isOpen, sent]);
+  const pending = state === "sending" || (sentNow && !sent);
   // The Send button is busy while it sends, so the focus has nowhere to stay: once sent it goes to
   // Close, and after a failure back to Send.
   const sendButton = useRef<HTMLButtonElement>(null);
@@ -81,7 +98,7 @@ export function SendToSession({ isOpen, item, preview, context, sessions, defaul
   }, [state]);
   const ready = to != null && (to !== NEW || folder.trim() !== "");
   const send = () => ready && onSend(to === NEW ? { folder: folder.trim() } : { session: to! }, note.trim());
-  const sent = state === "sent";
+  const failure = useStayOne(state === "failed" && error != null ? error : null, stay.collapse());
 
   const choices = (
     <div role="radiogroup" aria-label="Send to" className="tm-send-to">
@@ -122,26 +139,30 @@ export function SendToSession({ isOpen, item, preview, context, sessions, defaul
       className="tm-send"
     >
       <DialogBody>
-        <PropertyList
-          items={[
-            ...(preview != null ? [{ label: "Item", value: <div className="tm-send-preview">{preview}</div> }] : []),
-            ...(context?.length ? [{ label: "With", value: context.map((c) => <Tag key={c} minimal multiline>{c}</Tag>) }] : []),
-            ...(sent
-              ? [{ label: "Sent to", value: <StatusTag status="passed">{sentTo ?? "the session"}</StatusTag> }]
-              : [
-                  { label: "To", value: choices },
-                  {
-                    label: <label htmlFor="tm-send-note">Note</label>,
-                    value: <TextArea id="tm-send-note" fill autoResize value={note} disabled={pending} placeholder="Optional" onChange={(e) => setNote(e.target.value)} />,
-                  },
-                ]),
-          ]}
-        />
-        {state === "failed" && error != null && (
-          <Callout className="tm-send-error" intent="danger" compact title="Not sent">
-            {error}
-          </Callout>
-        )}
+        <div ref={body}>
+          <PropertyList
+            items={[
+              ...(preview != null ? [{ label: "Item", value: <div className="tm-send-preview">{preview}</div> }] : []),
+              ...(context?.length ? [{ label: "With", value: context.map((c) => <Tag key={c} minimal multiline>{c}</Tag>) }] : []),
+              ...(sent
+                ? [{ label: "Sent to", value: <StatusTag status="passed">{sentTo ?? "the session"}</StatusTag> }]
+                : [
+                    { label: "To", value: choices },
+                    {
+                      label: <label htmlFor="tm-send-note">Note</label>,
+                      value: <TextArea id="tm-send-note" fill autoResize value={note} disabled={pending} placeholder="Optional" onChange={(e) => setNote(e.target.value)} />,
+                    },
+                  ]),
+            ]}
+          />
+          {failure && (
+            <div ref={failure.ref} className="tm-send-error">
+              <Callout intent="danger" compact title="Not sent">
+                {failure.item}
+              </Callout>
+            </div>
+          )}
+        </div>
       </DialogBody>
       <DialogFooter
         actions={

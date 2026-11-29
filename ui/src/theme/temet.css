@@ -971,3 +971,29 @@ div.tm-issue-quiet {
 .tm-pagehead {
   flex-shrink: 0;
 }
+
+/* ===== Motion wiring: issue pane, decision and check rows, left column, dialogs ===== */
+/* An action shown on hover or focus (tm-reveal) changes state: its opacity, over the state
+   duration, and nothing moves. */
+.tm-reveal {
+  transition: opacity var(--tm-d-state) var(--tm-ease-state);
+}
+/* An overturned decision's "Switched to" and "Reason": a list of their own under the reasons, a row
+   gap below them, so they open into the row as one block. */
+.tm-decision-switched {
+  margin-top: var(--tm-space-3);
+}
+/* Running and Held share one box as wide as the wider, so a change ticks in place. */
+.tm-hold-state {
+  display: inline-grid;
+  vertical-align: middle;
+  clip-path: inset(0);
+}
+.tm-hold-state > * {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+}
+.tm-hold-state > [aria-hidden="true"] {
+  visibility: hidden;
+}

@@ -1,6 +1,8 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 
 export interface ListRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+  /** The row's element, for a part that moves it. */
+  ref?: Ref<HTMLDivElement>;
   /** The row's main text: an agent's role, a check's done-when, a decision taken. */
   title: ReactNode;
   /** Sets the title in the heading weight, for a row whose title names the thing, such as a role or a check. */
@@ -25,11 +27,11 @@ export interface ListRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "titl
  * `meta` adds muted detail, `end` holds its status or its one action. Rows are separated by the
  * rule alone, never by a fill or a coloured edge.
  */
-export function ListRow({ title, strong, meta, metaFirst, end, compact, inset, className, children, ...rest }: ListRowProps) {
+export function ListRow({ title, strong, meta, metaFirst, end, compact, inset, className, children, ref, ...rest }: ListRowProps) {
   const cls = ["tm-row", compact && "tm-row-compact", inset && "tm-row-inset", className].filter(Boolean).join(" ");
   const metaEl = meta != null && <div className="tm-row-meta">{meta}</div>;
   return (
-    <div {...rest} className={cls}>
+    <div {...rest} ref={ref} className={cls}>
       <div className="tm-row-main">
         {metaFirst && metaEl}
         <div className={strong ? "tm-row-title tm-row-strong" : "tm-row-title"}>{title}</div>

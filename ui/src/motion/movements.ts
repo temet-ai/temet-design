@@ -195,9 +195,9 @@ export const MOVEMENTS = {
     reduced: FADE,
   },
   change: {
-    for: "The content of a region changes in place: the old content leaves, then the new rows arrive from the top. The frame stays where it is; when its height follows its content, its edge eases to the new height.",
+    for: "The content of a region changes in place: the old content closes upward to its top edge, then the new rows open downward one after another from the top. The frame stays where it is; when its height follows its content, its edge eases to the new height.",
     open: [
-      { ...leaves("old content"), duration: "--tm-d-small" },
+      step({ what: "old content", from: { clip: "none" }, to: { clip: "bottom" }, duration: "--tm-d-small", curve: "--tm-ease-in" }),
       rowArrives("each new row", [t("--tm-d-small")]),
       step({ what: "frame, when its height follows the content", from: { height: "current" }, to: { height: "auto" }, duration: "--tm-d-small", curve: "--tm-ease-out", delay: [t("--tm-d-small")] }),
     ],

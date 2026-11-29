@@ -1,6 +1,8 @@
 import { Fragment, useLayoutEffect, useRef, useState, type HTMLAttributes } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@blueprintjs/core";
 import { Minus, Plus } from "@blueprintjs/icons";
+import { grow } from "../motion/motion";
 import { ListRow } from "./ListRow";
 import { SendButton } from "./SendButton";
 import { STATUS, type StatusName } from "./status";
@@ -27,25 +29,54 @@ export interface CheckListProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
 
 function CheckRow({ check, quiet, onSend }: { check: PlanCheck; quiet?: boolean; onSend?: () => void }) {
   const body = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
   const [long, setLong] = useState(false);
+  // What the person asked for, which the button shows at once, and whether the text is clamped,
+  // which follows it once the row has grown or closed.
   const [open, setOpen] = useState(false);
+  const [clamped, setClamped] = useState(true);
 
   // Whether the clamped text is cut, measured again when the column changes width.
   useLayoutEffect(() => {
     const el = body.current;
-    if (!el || open) return;
+    if (!el || !clamped) return;
     const row = el.closest(".tm-row") ?? el;
     const measure = () => setLong([...row.querySelectorAll<HTMLElement>(".tm-check-clamp")].some((c) => c.scrollHeight > c.clientHeight + 1));
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(el);
     return () => watch.disconnect();
-  }, [open]);
+  }, [clamped]);
 
-  const clamp = open ? undefined : "tm-check-clamp";
-  const openable = long || open;
+  // Opening, the row unclamps and grows from its clamped height to its full height; closing, it
+  // closes to its clamped height, then clamps. A click during either turns it back from where it is.
+  const toggle = () => {
+    const el = row.current;
+    const next = !open;
+    setOpen(next);
+    if (!el) return setClamped(!next);
+    if (next) {
+      const from = el.getBoundingClientRect().height;
+      flushSync(() => setClamped(false));
+      grow(el, true, { from });
+    } else {
+      // The clamped height, measured on a copy of the row with the clamp on: the row itself may be
+      // held at another height by an opening still under way.
+      const copy = el.cloneNode(true) as HTMLElement;
+      Object.assign(copy.style, { position: "absolute", visibility: "hidden", pointerEvents: "none", width: `${el.getBoundingClientRect().width}px`, height: "auto" });
+      copy.querySelectorAll("[data-clamp]").forEach((c) => c.classList.add("tm-check-clamp"));
+      el.parentElement!.appendChild(copy);
+      const rest = copy.getBoundingClientRect().height;
+      copy.remove();
+      grow(el, false, { rest, then: () => flushSync(() => setClamped(true)) });
+    }
+  };
+
+  const clamp = clamped ? "tm-check-clamp" : undefined;
+  const openable = long || open || !clamped;
   return (
     <ListRow
+      ref={row}
       data-row
       className={openable ? "tm-check-openable" : undefined}
       // A cut check opens with a click anywhere on its row, except on its buttons or while text is being selected.
@@ -53,17 +84,19 @@ function CheckRow({ check, quiet, onSend }: { check: PlanCheck; quiet?: boolean;
         openable
           ? (e) => {
               if ((e.target as HTMLElement).closest("button, a") || window.getSelection()?.toString()) return;
-              setOpen(!open);
+              toggle();
             }
           : undefined
       }
       title={
         <div ref={body}>
-          <div className={clamp}>{check.doneWhen}</div>
+          <div data-clamp className={clamp}>
+            {check.doneWhen}
+          </div>
         </div>
       }
       meta={
-        <span className={clamp}>
+        <span data-clamp className={clamp}>
           Proven by{" "}
           <span className="tm-mono">
             {check.provenBy.split(" ").map((word, i) => (
@@ -87,7 +120,7 @@ function CheckRow({ check, quiet, onSend }: { check: PlanCheck; quiet?: boolean;
                 icon={open ? <Minus /> : <Plus />}
                 aria-label={open ? "Show less" : "Show all"}
                 aria-expanded={open}
-                onClick={() => setOpen(!open)}
+                onClick={toggle}
               />
             </span>
           ) : (
@@ -110,7 +143,8 @@ function CheckRow({ check, quiet, onSend }: { check: PlanCheck; quiet?: boolean;
  * The checks of an issue's plan: for each, what done means, what proves it and its status. When
  * more than half share a status, a line over the list says so ("7 of 8 waiting") and only the
  * others show their tag, so the rows do not all say the same word. A long done-when or proven-by shows its first lines, with plus to
- * open it whole and minus to close it. A check that has not run has no status tag. With no checks
+ * open it whole and minus to close it: the row grows from its clamped height to its full height and
+ * closes back to it (motion.ts grow). A check that has not run has no status tag. With no checks
  * it says "No checks yet". A command wraps between words, never at a hyphen; only a word wider
  * than the list breaks inside.
  */

@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { Tick } from "../motion/react";
 import { Heading } from "./Heading";
 import { ListRow } from "./ListRow";
 import { STAGE_NAMES, type StageName } from "./stages";
@@ -16,7 +17,8 @@ export interface StageCountsProps extends Omit<HTMLAttributes<HTMLElement>, "tit
 /**
  * Every stage in the daemon's order with how many of the project's issues are at it, for
  * temet-work's left column: where the work sits at a glance, and which stages are empty. A stage
- * at 0 keeps its row with its count muted, so the eleven rows always line up the same.
+ * at 0 keeps its row with its count muted, so the eleven rows always line up the same. A count
+ * that changes ticks in place (motion.ts tick).
  */
 export function StageCounts({ counts, title = "Stages", level = 2, ...rest }: StageCountsProps) {
   return (
@@ -26,7 +28,7 @@ export function StageCounts({ counts, title = "Stages", level = 2, ...rest }: St
       </Heading>
       {STAGE_NAMES.map((stage) => {
         const n = counts[stage] ?? 0;
-        return <ListRow key={stage} compact title={<StageTag stage={stage} />} end={<span className={n ? "tm-stage-count" : "tm-stage-count tm-stage-none"}>{n}</span>} />;
+        return <ListRow key={stage} compact title={<StageTag stage={stage} />} end={<Tick value={n} chars={2} className={n ? "tm-stage-count" : "tm-stage-count tm-stage-none"} />} />;
       })}
     </section>
   );

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Button, DialogBody, DialogFooter, FormGroup, TextArea } from "@blueprintjs/core";
 import { Add, Edit, Trash } from "@blueprintjs/icons";
 import { Dialog } from "../blueprint-wrapped";
+import { stay, useStay } from "../motion/react";
 import { InputGroup } from "./InputGroup";
 
 /** One check of the plan as the person edits it. */
@@ -29,15 +30,43 @@ export interface RefineDialogProps {
   onClosed?: () => void;
 }
 
+type DraftCheck = RefineCheck & { id: number };
+
+/** The checks being edited, each opening in when added and collapsing when deleted. */
+function Checks({ draft, fonts, set, remove }: { draft: DraftCheck[]; fonts: boolean; set: (id: number, part: Partial<RefineCheck>) => void; remove: (id: number) => void }) {
+  const rows = useStay(draft, (c) => String(c.id), stay.collapse());
+  let n = 0;
+  return rows.map(({ key, item: c, leaving, ref }) => {
+    const label = leaving ? "" : `Check ${++n}`;
+    return (
+      <div key={key} ref={ref} className="tm-refine-row" inert={leaving || undefined}>
+        {/* Sized again once the code face has loaded. */}
+        <Fragment key={String(fonts)}>
+          <TextArea aria-label={`${label}: done when`} fill autoResize value={c.doneWhen} onChange={(e) => set(c.id, { doneWhen: e.target.value })} />
+          <TextArea className="tm-mono" aria-label={`${label}: proven by`} fill autoResize value={c.provenBy} onChange={(e) => set(c.id, { provenBy: e.target.value })} />
+          <Button variant="minimal" icon={<Trash />} aria-label={`Delete ${label.toLowerCase()}`} onClick={() => remove(c.id)} />
+        </Fragment>
+      </div>
+    );
+  });
+}
+
 /**
  * An issue's title and the checks of its plan, for the person to edit: each check is what has to be
  * true and the command that proves it, and checks are added and deleted in place. Save keeps the
  * edit; Save and send to refiner also hands the issue to a refiner, which writes the plan from it.
  * The dialog closes with its close button, Escape or Cancel, and its buttons sit side by side.
+ * A check added opens in and one deleted collapses, the checks below moving with it (motion.ts
+ * collapse).
  */
 export function RefineDialog({ isOpen, issueKey, title, checks, onClose, onSave, onClosed }: RefineDialogProps) {
+  // Each check carries an id while it is edited, so a deleted one is the one that leaves. A new
+  // opening starts a new list (`round`), which shows at once.
+  const ids = useRef(0);
+  const withIds = (cs: RefineCheck[]) => cs.map((c) => ({ ...c, id: ids.current++ }));
   const [draftTitle, setTitle] = useState(title);
-  const [draft, setDraft] = useState(checks);
+  const [draft, setDraft] = useState(() => withIds(checks));
+  const [round, setRound] = useState(0);
   // The fields size to their text; once the code face has loaded they are sized again, so a
   // command is not cut to the height it had in the fallback face.
   const [fonts, setFonts] = useState(false);
@@ -52,11 +81,17 @@ export function RefineDialog({ isOpen, issueKey, title, checks, onClose, onSave,
   useEffect(() => {
     if (!isOpen) return;
     setTitle(title);
-    setDraft(checks);
+    setDraft(withIds(checks));
+    setRound((r) => r + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, issueKey]);
-  const set = (n: number, part: Partial<RefineCheck>) => setDraft((c) => c.map((x, i) => (i === n ? { ...x, ...part } : x)));
-  const save = (send: boolean) => onSave(draftTitle.trim(), draft.filter((c) => c.doneWhen.trim()), send);
+  const set = (id: number, part: Partial<RefineCheck>) => setDraft((c) => c.map((x) => (x.id === id ? { ...x, ...part } : x)));
+  const save = (send: boolean) =>
+    onSave(
+      draftTitle.trim(),
+      draft.filter((c) => c.doneWhen.trim()).map(({ doneWhen, provenBy }) => ({ doneWhen, provenBy })),
+      send,
+    );
   return (
     <Dialog isOpen={isOpen} onClose={onClose} onClosed={onClosed} title={`Refine ${issueKey}`} icon={<Edit />} className="tm-refine">
       <DialogBody>
@@ -68,15 +103,9 @@ export function RefineDialog({ isOpen, issueKey, title, checks, onClose, onSave,
             <span>Done when</span>
             <span>Proven by</span>
           </div>
-          {draft.map((c, n) => (
-            <div key={`${n}:${fonts}`} className="tm-refine-row">
-              <TextArea aria-label={`Check ${n + 1}: done when`} fill autoResize value={c.doneWhen} onChange={(e) => set(n, { doneWhen: e.target.value })} />
-              <TextArea className="tm-mono" aria-label={`Check ${n + 1}: proven by`} fill autoResize value={c.provenBy} onChange={(e) => set(n, { provenBy: e.target.value })} />
-              <Button variant="minimal" icon={<Trash />} aria-label={`Delete check ${n + 1}`} onClick={() => setDraft((x) => x.filter((_, i) => i !== n))} />
-            </div>
-          ))}
+          <Checks key={round} draft={draft} fonts={fonts} set={set} remove={(id) => setDraft((x) => x.filter((c) => c.id !== id))} />
           {draft.length === 0 && <div className="tm-refine-none">No checks yet</div>}
-          <Button variant="minimal" icon={<Add />} text="Add check" onClick={() => setDraft((c) => [...c, { doneWhen: "", provenBy: "" }])} />
+          <Button variant="minimal" icon={<Add />} text="Add check" onClick={() => setDraft((c) => [...c, ...withIds([{ doneWhen: "", provenBy: "" }])])} />
         </div>
       </DialogBody>
       <DialogFooter

@@ -1,5 +1,6 @@
 import { useState, type HTMLAttributes, type JSX, type ReactNode } from "react";
 import { Tooltip } from "../blueprint-wrapped";
+import { Tick } from "../motion/react";
 import { PlusMinusTree } from "./PlusMinusTree";
 import { Tag } from "./Tag";
 
@@ -41,7 +42,8 @@ export interface SideNavProps extends Omit<HTMLAttributes<HTMLDivElement>, "onSe
 /**
  * temet-work's left column: areas and their projects, then any projects in no area, with a count beside each project that waits
  * on the person, and below them whatever else the column holds, such as agent groups, machines and
- * limits. An area opens and closes with plus and minus. Put it in AppShell's `nav`.
+ * limits. An area opens and closes with plus and minus. Put it in AppShell's `nav`. A project's
+ * waiting count ticks in place when it changes (motion.ts tick).
  */
 export function SideNav({ areas = [], projects = [], selected, onSelect, defaultClosed, className, children, ...rest }: SideNavProps) {
   const [closed, setClosed] = useState(() => new Set(defaultClosed));
@@ -55,7 +57,7 @@ export function SideNav({ areas = [], projects = [], selected, onSelect, default
     secondaryLabel: p.waiting ? (
       <Tooltip content={`${p.waiting} waiting on you`} compact placement="right">
         <Tag minimal aria-label={`${p.waiting} waiting on you`}>
-          {p.waiting}
+          <Tick value={p.waiting} chars={String(p.waiting).length} />
         </Tag>
       </Tooltip>
     ) : undefined,

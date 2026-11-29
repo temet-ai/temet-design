@@ -198,12 +198,14 @@ export function grow(
     resting.delete(body);
     body.style.height = "";
     body.style.overflow = "";
+    body.style.flexShrink = "";
   }
   body.hidden = false;
   body.style.height = open ? "auto" : `${rest}px`;
   const to = body.getBoundingClientRect().height;
   if (open) body.style.height = "";
-  lend(body, { overflow: "hidden" });
+  // A clipped flex item could shrink below its content in a column that overflows; it must not.
+  lend(body, { overflow: "hidden", flexShrink: "0" });
   const t = d(step.duration, k);
   const a = play(body, [{ height: boxHeight(body, from) }, { height: boxHeight(body, to) }], t, ease(step));
   a.finished.then(() => {
@@ -217,6 +219,7 @@ export function grow(
     } else {
       // Held at its rest height: the clip stays with it until it opens again.
       body.style.overflow = "hidden";
+      body.style.flexShrink = "0";
       resting.add(body);
     }
   }, noop);
@@ -374,7 +377,7 @@ export function collapse(el: HTMLElement, open: boolean, { k = 1, box, then }: S
     const H = frame.getBoundingClientRect().height;
     const full = boxHeight(frame, H);
     const less = boxHeight(frame, H - h);
-    lend(frame, { overflow: "hidden" });
+    lend(frame, { overflow: "hidden", flexShrink: "0" });
     const up = `translateY(${-h}px)`;
     after_.forEach((n, i) =>
       go(n, nowAfter[i] ?? { transform: open ? up : "none" }, { transform: open ? "none" : up }, tSpace, open ? space : close, spaceDelay, hold),
@@ -388,7 +391,7 @@ export function collapse(el: HTMLElement, open: boolean, { k = 1, box, then }: S
     const full = Object.fromEntries(SPACE.map((p) => [p, cs.getPropertyValue(kebab(p))]));
     const gap = parseFloat(getComputedStyle(el.parentElement!).rowGap) || 0;
     const none: Keyframe = { height: "0px", paddingTop: "0px", paddingBottom: "0px", borderTopWidth: "0px", borderBottomWidth: "0px", marginTop: "0px", marginBottom: `${-gap}px` };
-    lend(el, { overflow: "hidden" });
+    lend(el, { overflow: "hidden", flexShrink: "0" });
     spaceAnim = go(el, now ? pick(now, SPACE) : open ? none : full, open ? full : none, tSpace, open ? space : close, spaceDelay, hold);
     itemAnim = go(el, now ? { ...itemFrom, ...pick(now, ITEM) } : itemFrom, itemTo, tItem, open ? arrives : shut, itemDelay, hold);
   }
@@ -460,18 +463,21 @@ export function buildUp(panel: HTMLElement, { k = 1, lead = 0, rows }: Speed & {
 }
 
 /** The content of a region changes in place, such as a new issue in the side pane: the old content
- *  fades out over --tm-d-small easing in, swapIn() puts the new content in, and its rows arrive from
- *  the top. The frame around it stays where it is. `frame` is an element whose height follows its
+ *  closes upward to its top edge over --tm-d-small easing in, swapIn() puts the new content in, and
+ *  its rows open downward from the top, one after another. The frame around it stays where it is. `frame` is an element whose height follows its
  *  content, such as a pane that ends where its content ends: its edge eases from the old height to
  *  the new instead of jumping. swapIn() must change the DOM at once (wrap a React state change in
  *  flushSync) for the rows and the new height to be measured. The swap happens when the fade-out
- *  ends; a second call before then takes the fade over from where it is and drops the first swap,
- *  so the last content asked for is the one shown. Returns the time in ms it takes. */
+ *  ends; a second call before then takes the close over from where it is and drops the first swap,
+ *  so the last content asked for is the one shown. Under reduced motion the old content fades out,
+ *  the new fades in and the frame takes its new height at once. Returns the time in ms it takes. */
 export function change(region: Element, swapIn: () => void, rows: () => Element[], { k = 1, frame }: Speed & { frame?: HTMLElement } = {}) {
   const [old, row, edge] = M.change.open;
   const out = fade(old.duration, k);
   const te = d(edge.duration, k);
-  play(region, resume(region, { opacity: 1 }, { opacity: 0 }), out, ease(old), { fill: "forwards" }).finished.then(() => {
+  const shown: Keyframe = still() ? { opacity: 1 } : { clipPath: OPEN_CLIP };
+  const gone: Keyframe = still() ? { opacity: 0 } : { clipPath: SHUT_CLIP };
+  play(region, resume(region, shown, gone), out, ease(old), { fill: "forwards" }).finished.then(() => {
     const before = frame?.getBoundingClientRect().height;
     swapIn();
     stop(region);
@@ -479,7 +485,7 @@ export function change(region: Element, swapIn: () => void, rows: () => Element[
       stop(frame);
       const now = frame.getBoundingClientRect().height;
       if (te && Math.abs(now - before) >= 1) {
-        lend(frame, { overflow: "hidden" });
+        lend(frame, { overflow: "hidden", flexShrink: "0" });
         play(frame, [{ height: boxHeight(frame, before) }, { height: boxHeight(frame, now) }], te, ease(edge));
       }
     }
@@ -591,12 +597,12 @@ export const gridColumns = (grid: Element) => getComputedStyle(grid).gridTemplat
  *  once. Returns the time in ms. */
 export function columns(grid: HTMLElement, before: string, { k = 1 }: Speed = {}) {
   const step = M.travel.open[3];
-  stop(grid);
+  ours(grid).forEach((a) => a.id === "columns" && a.cancel());
   const now = gridColumns(grid);
   const t = d(step.duration, k);
   const px = (v: string) => v.split(" ").every((c) => /^[\d.]+px$/.test(c));
   if (!t || now === before || before.split(" ").length !== now.split(" ").length || !px(before) || !px(now)) return 0;
-  play(grid, [{ gridTemplateColumns: before }, { gridTemplateColumns: now }], t, ease(step));
+  play(grid, [{ gridTemplateColumns: before }, { gridTemplateColumns: now }], t, ease(step), { id: "columns" });
   return t;
 }
 
@@ -606,7 +612,8 @@ export function columns(grid: HTMLElement, before: string, { k = 1 }: Speed = {}
  *  --tm-d-small. An item `before` does not have is new to the layout and arrives once the others
  *  have made room. An item inside another item moves only by its own change of place, since it goes
  *  with the one around it. Call it after the change, before the browser paints (a layout effect).
- *  An item still moving goes on from where it was drawn when `before` was taken. To have a dropped
+ *  An item still moving goes on from where it was drawn when `before` was taken. Other movements on
+ *  an item, such as a leave or an arrival, go on as they are: travel moves its place only. To have a dropped
  *  item settle from where it was let go, set its place in `before` to the drop point. `axis` limits
  *  the movement to one direction, such as "x" for sticky column heads. `columns` is a grid whose
  *  columns may have changed width, with gridColumns() read before the change: they ease first
@@ -629,7 +636,7 @@ export function travel(
   const tc = cols ? columns(cols.grid, cols.before, { k }) : 0;
   const f = frame.getBoundingClientRect();
   const fresh: Element[] = [];
-  const moves = new Map<Element, { dx: number; dy: number; now: Keyframe; rest: Keyframe; id: string }>();
+  const moves = new Map<Element, { dx: number; dy: number; id: string }>();
   for (const el of items) {
     const id = key(el);
     const was = before.get(id);
@@ -637,20 +644,11 @@ export function travel(
       fresh.push(el);
       continue;
     }
-    // What else was moving it, such as an arrival: drawn values to go on from and resting values to
-    // end on. Its transform is replaced by the travel itself.
-    const running = ours(el);
-    const props = [...new Set(running.flatMap(movedBy))].filter((p) => p !== "transform");
-    const now = read(el, props);
-    running.forEach((a) => a.cancel());
+    // Its own travel under way is dropped, so it is measured where the layout puts it; `was` holds
+    // where that travel had drawn it. Any other movement on it, such as a leave, is left alone.
+    ours(el).forEach((a) => a.id === "travel" && a.cancel());
     const r = el.getBoundingClientRect();
-    moves.set(el, {
-      dx: axis === "y" ? 0 : was.left - (r.left - f.left),
-      dy: axis === "x" ? 0 : was.top - (r.top - f.top),
-      now,
-      rest: read(el, props),
-      id,
-    });
+    moves.set(el, { dx: axis === "y" ? 0 : was.left - (r.left - f.left), dy: axis === "x" ? 0 : was.top - (r.top - f.top), id });
   }
   let t = tc;
   for (const [el, m] of moves) {
@@ -665,10 +663,9 @@ export function travel(
     const first = lead.includes(m.id);
     const step = first ? led : other;
     const dur = d(step.duration, k);
-    const stays = Math.abs(m.dx) < 1 && Math.abs(m.dy) < 1;
-    if (!dur || (stays && !Object.keys(m.now).length)) continue;
+    if (!dur || (Math.abs(m.dx) < 1 && Math.abs(m.dy) < 1)) continue;
     if (first) lend(el as HTMLElement, { zIndex: "3", ...(getComputedStyle(el).position === "static" ? { position: "relative" } : {}) });
-    play(el, [{ ...m.now, transform: `translate(${m.dx}px, ${m.dy}px)` }, { ...m.rest, transform: "none" }], dur, ease(step));
+    play(el, [{ transform: `translate(${m.dx}px, ${m.dy}px)` }, { transform: "none" }], dur, ease(step), { id: "travel" });
     t = Math.max(t, dur);
   }
   if (fresh.length) t = Math.max(t, arrive(fresh, { k, start: after(arrives.delay, k), step: arrives }));

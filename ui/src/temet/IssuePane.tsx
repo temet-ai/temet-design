@@ -1,5 +1,6 @@
-import { useEffect, useId, useState, type HTMLAttributes, type JSX, type ReactNode } from "react";
-import { Button, Tab } from "@blueprintjs/core";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type JSX, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { Button, Classes, Tab } from "@blueprintjs/core";
 import { Cross, More } from "@blueprintjs/icons";
 import { Popover, Tabs, Tooltip } from "../blueprint-wrapped";
 import { CheckList, type PlanCheck } from "./CheckList";
@@ -13,6 +14,8 @@ import type { StageName } from "./stages";
 import { StageTag } from "./StageTag";
 import type { StatusName } from "./status";
 import { StatusTag } from "./StatusTag";
+import { change } from "../motion/motion";
+import { Tick } from "../motion/react";
 
 /** The tabs of an issue's pane. */
 export type IssueTab = "plan" | "pull" | "review" | "decisions";
@@ -98,13 +101,27 @@ const oneDeadline = (ds: IssueDecision[]) => {
   const open = ds.filter((d) => !d.overturned);
   return open.length > 0 && open.every((d) => d.overturnBefore === open[0].overturnBefore) ? open[0].overturnBefore : undefined;
 };
+
+/** The rows of a region that arrive one after another: its [data-row] elements, and each other
+ *  element on the way to them. */
+function rowsOf(el: Element): Element[] {
+  const out: Element[] = [];
+  for (const c of el.children) {
+    if (c.matches("[data-row]") || !c.querySelector("[data-row]")) out.push(c);
+    else out.push(...rowsOf(c));
+  }
+  return out;
+}
 /**
  * temet-work's right column: the selected issue's title, key and stage, then its plan, pull
  * request, review rounds and decisions as tabs, Plan and Review with their counts (the issue's
  * card counts its decisions), and a deadline all its open decisions share said once over them; with only one of those it
  * shows it with no tab row. For an issue with none of them yet, pass `facts`. With `onClose` it
  * has a close button and closes on q. The head stays put and the rest scrolls under it, in its
- * own area. It goes in AppShell's `side`.
+ * own area. It goes in AppShell's `side`. Another tab changes the panel in place while the head
+ * stays put: the old panel leaves, the new one's rows arrive, and the pane's height eases to the new
+ * content's (motion.ts change). A tab's count ticks when it changes (tick); in AppShell the head and
+ * panels are the parts that arrive once the pane has slid in.
  */
 export function IssuePane({
   issueKey, title, stage, round, facts, plan, pull, rounds, decisions, tab, defaultTab, onTabChange, onOverturn, onSendDecision, onSendCheck, onSendPoint, onClose, actions, here, className, children, ...rest
@@ -128,6 +145,7 @@ export function IssuePane({
       id: "plan" as const,
       title: "Plan",
       count: plan.checks.length,
+      most: plan.checks.length,
       panel: (
         <div className="tm-issue-stack">
           {(plan.folder != null || plan.merge != null) && (
@@ -146,6 +164,7 @@ export function IssuePane({
       id: "pull" as const,
       title: "Pull request",
       count: undefined,
+      most: 0,
       panel: (
         <PropertyList
           items={[
@@ -158,12 +177,13 @@ export function IssuePane({
         />
       ),
     },
-    rounds && { id: "review" as const, title: "Review", count: rounds.length, panel: <ReviewRounds rounds={rounds} onSend={onSendPoint} /> },
+    rounds && { id: "review" as const, title: "Review", count: rounds.length, most: rounds.length, panel: <ReviewRounds rounds={rounds} onSend={onSendPoint} /> },
     decisions && {
       id: "decisions" as const,
       title: "Decisions",
       // The card says how many; the tab does not say it again.
       count: undefined,
+      most: 0,
       panel: (
         <div>
           {/* A deadline every open decision shares is said once, over them. */}
@@ -189,10 +209,21 @@ export function IssuePane({
 
   const wanted = tab ?? own;
   const open = tabs.find((t) => t.id === wanted)?.id ?? tabs[0]?.id;
+  // The tab list follows a click at once; the panel shown follows it with motion.ts change, so the
+  // old panel leaves before the new one is put in.
+  const [shownTab, setShownTab] = useState(open);
+  const panelEl = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (open === shownTab) return;
+    const el = panelEl.current;
+    if (!el) return setShownTab(open);
+    change(el, () => flushSync(() => setShownTab(open)), () => rowsOf(el), { frame: el.closest<HTMLElement>(".tm-shell-pane") ?? undefined });
+  }, [open, shownTab]);
+  const shown = tabs.find((t) => t.id === shownTab) ?? tabs.find((t) => t.id === open);
 
   return (
     <div {...rest} className={["tm-issue-pane", className].filter(Boolean).join(" ")}>
-      <div className="tm-issue-head">
+      <div className="tm-issue-head" data-part>
         <div>
           <Heading size="pane">{title}</Heading>
           <div className="tm-issue-facts-line">
@@ -217,25 +248,30 @@ export function IssuePane({
       </div>
       <div className="tm-issue-scroll tm-issue-stack">
         {facts && (
-          <CutPanel padded here={here}>
+          <CutPanel padded here={here} data-part>
             <PropertyList items={facts} />
           </CutPanel>
         )}
-        {tabs.length === 1 && tabs[0].panel}
-        {tabs.length > 1 && (
-          <Tabs
-            id={id}
-            selectedTabId={open}
-            renderActiveTabPanelOnly
-            onChange={(next) => {
-              setOwn(next as IssueTab);
-              onTabChange?.(next as IssueTab);
-            }}
-          >
-            {tabs.map((t) => (
-              <Tab key={t.id} id={t.id} title={t.title} tagContent={t.count || undefined} panel={t.panel} />
-            ))}
-          </Tabs>
+        {tabs.length === 1 && <div data-part>{tabs[0].panel}</div>}
+        {tabs.length > 1 && shown && (
+          <div data-part>
+            <Tabs
+              id={id}
+              selectedTabId={open}
+              onChange={(next) => {
+                setOwn(next as IssueTab);
+                onTabChange?.(next as IssueTab);
+              }}
+            >
+              {tabs.map((t) => (
+                <Tab key={t.id} id={t.id} title={t.title} tagContent={t.count ? <Tick value={t.count} chars={String(t.most).length} /> : undefined} />
+              ))}
+            </Tabs>
+            {/* The panel Tabs would render, with the ids its tabs point at, kept as one element so it can change in place. */}
+            <div ref={panelEl} className={Classes.TAB_PANEL} role="tabpanel" id={`${Classes.TAB_PANEL}_${id}_${shown.id}`} aria-labelledby={`${Classes.TAB}-title_${id}_${shown.id}`}>
+              {shown.panel}
+            </div>
+          </div>
         )}
         {children}
       </div>
