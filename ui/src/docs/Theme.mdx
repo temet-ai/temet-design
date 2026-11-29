@@ -9,9 +9,9 @@ Each swatch reads its value from the page, so it shows the theme chosen in the t
 
 ## Themes
 
-A theme is one CSS file in `src/theme/themes/` that sets a value for every `--bp-*` and `--tm-*`
-key the parts read: palette ramps, surfaces, edges, attention, the selected row, type sizes,
-spacing steps and column widths. Every theme file sets exactly the same keys.
+A theme is a value for every `--bp-*` and `--tm-*` key the parts read: palette ramps, surfaces,
+edges, attention, the selected row, type sizes, spacing steps and column widths. The package
+ships two, each one CSS file in `src/theme/themes/` that sets exactly the same keys:
 
 | Theme | File | Class on `<html>` |
 | --- | --- | --- |
@@ -21,10 +21,31 @@ spacing steps and column widths. Every theme file sets exactly the same keys.
 To switch, change the class on `<html>`. Popovers, dialogs and toasts render inside it and follow.
 In Storybook, the theme menu in the toolbar does this, and a link takes `&globals=theme:light`.
 
-To add a theme, copy `themes/light.css`, change its selector to a new class and its values, import
-it in `theme.css`, and add the class to `themes` in `.storybook/preview.tsx` and the matching
-Storybook interface colours to `.storybook/temet-theme.ts`. Blueprint's own styles have two
-modes, so a new theme builds on one of them: put `bp6-dark` beside its class for a dark one.
+Blueprint's own styles have two modes, dark and light, so every theme builds on one of them, and
+its class goes on `<html>` beside that mode's class: `bp6-dark` or `tm-theme-light`. The light
+mode's rules in `blueprint-overrides.css` select `tm-theme-light`.
+
+An app adds a theme without changing the package. It sets the keys it changes under its own class,
+in a stylesheet loaded after `theme.css`; a key it leaves out keeps the value of the theme it builds
+on. A person's accent choice still wins over the theme's accent.
+
+```css
+/* ocean.css, loaded after @temet-ai/design/theme.css */
+.ocean {
+  --tm-accent-3: #1f6feb; /* the accent as a fill */
+  --tm-attention: #ffb000;
+  --tm-surface-panel: #0a283c;
+}
+```
+
+```tsx
+document.documentElement.classList.add("bp6-dark", "ocean");
+```
+
+To add a theme to the package itself, copy `themes/light.css`, change its selector to a new class
+and its values, import it in `theme.css` after the shipped themes, and add the class to `themes` in
+`.storybook/preview.tsx` and the matching Storybook interface colours to
+`.storybook/temet-theme.ts`.
 
 ## Surfaces
 
@@ -45,7 +66,7 @@ modes, so a new theme builds on one of them: put `bp6-dark` beside its class for
 
 The accent is a setting. Each theme sets `--tm-accent-1` to `-6`, a deep violet, and the blue ramp
 reads them. A class on `<html>` chooses another accent: `tm-accent-magenta` sets the magenta values
-in `theme.css`, the same in both themes. In Storybook the accent menu in the toolbar does this, and
+in `theme.css`, the same in every theme. In Storybook the accent menu in the toolbar does this, and
 a link takes `&globals=accent:magenta`. temet-work reads the accent tokens, like `--tm-attention`,
 from the `settings` list in `dist/tokens.json`.
 
@@ -150,8 +171,8 @@ theme sets the ramps. The ramps keep Blueprint's names:
 | `--bp-palette-red-1` to `-6` | red, unchanged | danger |
 | `--bp-palette-gray-*`, `dark-gray-*`, `black` | plum-tinted greys | text and Blueprint's grounds |
 
-The ramps hold the same colours in both themes, except `orange-1` and `-2`, which are a darker
-amber in the light theme so that warning text stays readable on white. The grey ramp steps hold the same greys in both themes (`dark-gray-1` is dark in each);
+The ramps hold the same colours in both shipped themes, except `orange-1` and `-2`, which are a darker
+amber in the light theme so that warning text stays readable on white. The grey ramp steps hold the same greys in both shipped themes (`dark-gray-1` is dark in each);
 the surfaces that change with the theme are the `--tm-surface-*` tokens above.
 
 The JavaScript constants in `@blueprintjs/colors` keep Blueprint's original values: `Colors.BLUE3`

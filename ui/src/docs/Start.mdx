@@ -26,9 +26,10 @@ import { GitMerge } from "@blueprintjs/icons";
 - `fonts.css` loads the theme's faces: Archivo for text, Big Shoulders Display for figures and IBM
   Plex Mono for code, all under the SIL Open Font License, so a desktop app can embed the same files.
 - Import components from `@temet-ai/design`, icons from `@blueprintjs/icons`.
-- The theme is one class on the html element: `bp6-dark` for the dark theme, `tm-theme-light` for
-  the light one. Both set the same tokens. Put no theme class on the body; the portals that
-  popovers, dialogs and toasts render into follow the html element.
+- The theme is a class on the html element: `bp6-dark` for the dark theme, `tm-theme-light` for
+  the light one, and an app's own theme class beside either (Themes, on the Colours page). Put no
+  theme class on the body; the portals that popovers, dialogs and toasts render into follow the
+  html element.
 
 ## What comes from where
 
@@ -45,10 +46,11 @@ import { GitMerge } from "@blueprintjs/icons";
 | AttentionButton, AttentionText | temet | the attention colour |
 | `motion` | temet | every movement, from the motion tokens |
 
-## The theme
+## Themes
 
-- Each theme is one file in `src/theme/themes/` that sets Blueprint's `--bp-*` variables and
-  temet's `--tm-*` tokens, the same keys in every file. `src/theme/theme.css` holds the motion
+- Each theme the package ships is one file in `src/theme/themes/` that sets Blueprint's `--bp-*`
+  variables and temet's `--tm-*` tokens, the same keys in every file. An app adds its own theme
+  without changing the package; the Colours page says how. `src/theme/theme.css` holds the motion
   tokens, which every theme shares.
 - `src/theme/blueprint-overrides.css` holds every rule that changes Blueprint's own CSS. Each rule
   names the Blueprint rule it beats, so it can be checked on a Blueprint upgrade.

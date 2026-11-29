@@ -72,12 +72,12 @@ Chrome over its debugging port, slows animations with `Animation.setPlaybackRate
 screenshot every few hundred ms. The URL is
 `http://127.0.0.1:6106/iframe.html?id=<story>&viewMode=story&globals=theme:<name>`. Join the frames with `magick f*.png -append strip.png` and
 open the strip with Read: each step (area, border, rows) must be visible in order. Do this for
-every movement you change, in both themes (theme names are the keys of the themes object in
+every movement you change, in every theme (theme names are the keys of the themes object in
 `ui/.storybook/preview.tsx`, URL-encoded), and once with reduced motion
 (`Emulation.setEmulatedMedia` with `prefers-reduced-motion: reduce`). Write frames outside the
 repository.
 
-Look at the Motion docs page still at 1214, 1440 and 1755 px in both themes, with a window as
+Look at the Motion docs page still at 1214, 1440 and 1755 px in every theme, with a window as
 tall as the page, and run the red-green simulation on those images:
 
 ```bash

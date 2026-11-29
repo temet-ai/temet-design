@@ -70,7 +70,7 @@ prints 200 before starting one. Story ids: `curl -s http://127.0.0.1:6106/index.
 Theme names are the keys of the themes object in `ui/.storybook/preview.tsx`, URL-encoded (a
 space is `%20`).
 
-Look at every story you changed in both themes at 1214, 1440 and 1755 px, and run the red-green
+Look at every story you changed in every theme at 1214, 1440 and 1755 px, and run the red-green
 simulation. `look` in `.claude/AGENTS.md` is not installed on this Mac. Use Chrome and ImageMagick:
 
 ```bash

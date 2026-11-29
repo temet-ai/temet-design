@@ -18,8 +18,9 @@ TypeScript 7 does not have.
 
 ## Layout
 
-- `src/theme/theme.css`: Blueprint's `--bp-*` variables and temet's `--tm-*` tokens. No selector
-  into a Blueprint class.
+- `src/theme/themes/`: one file per theme the package ships (dark, light), each setting the same
+  `--bp-*` and `--tm-*` keys. `src/theme/theme.css` imports them and holds the accent choices and
+  the motion tokens. No selector into a Blueprint class in either.
 - `src/theme/blueprint-overrides.css`: every rule that changes Blueprint's own CSS. Each says why
   and which Blueprint rule it beats; on a Blueprint upgrade, check each beaten selector still
   exists in `node_modules/@blueprintjs/*/lib/css/`.
@@ -66,6 +67,11 @@ MCP below), so a part is only as usable as its stories and types.
 - JSX children go in `render`, not in `args`: children in `args` print wrapped in parentheses.
 - Sample data goes inline in the story: a story's code is shown alone, so a constant defined
   elsewhere in the file appears by name with no definition.
+- A part has to work in a theme nobody has written yet: apps add their own (Themes, on the Colours
+  page). Read every colour, face, size, radius and duration from a token chosen for its role
+  (`--tm-surface-panel`, not `--bp-palette-dark-gray-1`, which is the text colour in Blueprint's
+  light mode), and never select on a theme's class in `temet.css`. Docs give a shipped theme's
+  values as that theme's, and never a count of themes.
 - MDX rules are written without angle brackets ("a raw button element"): the summary line agents
   see strips them.
 - Stories follow the rules in `src/docs/Rules.mdx` and use temet-work's vocabulary (issues,

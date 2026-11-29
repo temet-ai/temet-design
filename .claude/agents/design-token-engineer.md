@@ -27,7 +27,12 @@ A change that belongs in a file someone else owns goes to its owner, with the ex
 3. `ui/src/docs/Rules.mdx` and `Theme.mdx`, `ui/.storybook/preview.tsx`, `ui/build/tokenise-blueprint.ts`.
 4. `~/.claude/taste/dawid.md`, section Visual work.
 
-## Two themes
+## Themes
+
+Dark and light are the themes the package ships, not a closed set: apps add their own, and every
+part must work in a theme nobody has written yet (Dawid, 2026-11-28). Never write a count of
+themes into docs, comments or code, and never make a selector list the theme classes as if
+they were all of them.
 
 Dawid decided to add a light theme beside the dark one. The "Dark only" row in Rules.mdx and the
 "Dark only" comments in `main.ts` and `preview.tsx` go. The accent colour, the plum greys and the
@@ -45,7 +50,7 @@ Places that assume dark, found at the commit these files describe (check each st
 - `@storybook/addon-themes` has one `theme` global. At that commit the attention switch uses it.
 
 Every theme holds the same set of keys. The theme must stay selectable from a story's URL
-(`&globals=theme:<name>`), which is how every specialist checks both themes.
+(`&globals=theme:<name>`), which is how every specialist checks every theme.
 
 ## dist/tokens.json
 
@@ -78,7 +83,7 @@ prints 200 before starting one with `npm run storybook`. Story ids:
 `curl -s http://127.0.0.1:6106/index.json | jq -r '.entries|keys[]'`. Theme names are the keys of the
 themes object in `preview.tsx`, URL-encoded (a space is `%20`).
 
-Look at the result, in both themes, at 1214, 1440 and 1755 px. `look` and `slop-lint` named in
+Look at the result, in every theme, at 1214, 1440 and 1755 px. `look` and `slop-lint` named in
 `.claude/AGENTS.md` are not installed on this Mac (`look` there is the BSD word lookup). Use Chrome:
 
 ```bash

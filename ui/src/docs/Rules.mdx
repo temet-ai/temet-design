@@ -4,29 +4,55 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Rules
 
-Every screen built on this package follows these. The right column names the part that applies
-each one; use that part instead of writing the markup again.
+Every screen built on this package follows these, in whichever theme the app uses. The right
+column names the part or token that applies each rule; use it instead of writing the markup again.
+
+## Parts
 
 | Rule | How |
 | --- | --- |
 | Every control and table comes from the package: no raw button, input, select, textarea or table element. | Button, InputGroup, HTMLSelect, TextArea, HTMLTable and the rest from `@temet-ai/design`. |
-| There are two themes, dark and light, each a set of values for the same tokens. | A class on html: `bp6-dark` or `tm-theme-light`. See Theme, Colours. |
-| Surfaces are the theme's surface colours. | `--tm-surface-*`. Set no grey or background of your own. |
-| The accent is the theme's primary colour. | Blueprint's primary intent; each theme sets its fill and text colour (Theme, Colours). |
-| Status is an icon, a word and a colour together, never colour alone. | StatusTag. No coloured dot, coloured word or coloured tag on its own. |
-| Red never stands against green. Success is blue, warning yellow, danger red. | The theme's intents. Each meaning also has its own icon and word. |
-| No teal, cyan or brown. | Leave Blueprint's turquoise, cerulean and sepia colours unused. |
-| The attention colour goes on labels, borders and buttons, never as a fill behind content. | AttentionText, AttentionButton, CutPanel with `attention`. |
-| In the dark theme a warning tag or callout is outlined, without a yellow wash. In the light theme a minimal warning tag is a neutral tag; its icon and word say warning. | The theme's overrides do this; nothing to add. |
-| No pills. Corners are 2 px, on tags, buttons, switches, inputs and progress bars. | Tag has no `round`; the theme squares Blueprint's round shapes. |
-| No coloured left border as a highlight. | A selected row is an accent wash with a line above and below: TableRow, PlusMinusTree. |
-| No chevrons to open and close. | PlusMinusTree and Disclosure use plus and minus. Section has no `collapsible`. |
 | Panels and cards have cut corners at top left and bottom right, the border following the cut. | CutPanel, around a Section, a Card or padded content. |
 | A panel has a coloured edge only for the item the person is in (the shown space, the current machine), and only one panel on screen has it. A row never has it: the open project in SideNav takes the selected wash. Hover, a selected choice and a status never get a coloured edge. | CutPanel with `here`: a slowly moving hue edge, still under reduced motion. The attention border is the one other coloured edge. |
-| No decorative glyphs. Every icon names a stage, a status, an action or a kind of thing. | Blueprint's icons, chosen for meaning. |
-| Labels say what a thing is or does. No taglines and no sentence that explains the screen. | Button text is the action: Overturn, Reassign, Copy key. |
-| A heading is never smaller than the text under it, and never loud. | Section titles at 14 px over 13 px rows; one page title at 20 px. |
+| No chevrons to open and close. | PlusMinusTree and Disclosure use plus and minus. Section has no `collapsible`. |
+| A selected row is an accent wash with a line above and below, never a coloured left border. | TableRow, PlusMinusTree. |
+| No pills. Tags, buttons, switches, inputs and progress bars take the theme's corner radius. | Tag has no `round`; the package squares Blueprint's round shapes to `--bp-surface-border-radius`. |
 | Movement comes from `motion`, with the `--tm-d-*` durations and `--tm-ease-*` curves. | See Motion. |
 
 Blueprint draws a caret on a menu item with a submenu and on a select button. Those mark a
 submenu or a list that opens below; they stay.
+
+## Colour
+
+| Rule | How |
+| --- | --- |
+| No colour, background, font, text size, corner radius or shadow of your own. Layout spacing between parts is yours. | The theme's tokens, which the parts already read; `--tm-surface-*` for a surface. Blueprint's extended colours (turquoise, cerulean, sepia and the rest) count as your own. |
+| The accent marks the primary action, progress, selection and focus. | Blueprint's primary intent. |
+| Meaning comes from an intent: success, warning or danger. | The `intent` prop. |
+| Status is an icon, a word and a colour together, never colour alone. | StatusTag. No coloured dot, coloured word or coloured tag on its own. |
+| The attention colour goes on labels, borders and buttons, never as a fill behind content. | AttentionText, AttentionButton, CutPanel with `attention`. |
+
+## Text and icons
+
+| Rule | How |
+| --- | --- |
+| No decorative glyphs. Every icon names a stage, a status, an action or a kind of thing. | Blueprint's icons, chosen for meaning; StageTag for a stage. |
+| Labels say what a thing is or does. No taglines and no sentence that explains the screen. | Button text is the action: Overturn, Reassign, Copy key. |
+| A heading is never smaller than the text under it, and never loud. | Section titles at `--tm-text-section` over rows at `--tm-text-body`; one page title at `--tm-text-page`. |
+
+## Themes
+
+The package ships a dark and a light theme, and an app can change them or add its own: see Themes
+on the Colours page. The rules above hold in every theme. The shipped themes also make these
+choices, which a theme of your own can make differently:
+
+| Choice | Where it is set |
+| --- | --- |
+| Greys are tinted toward plum, not neutral. | The grey ramps in each theme file. |
+| Success is blue, warning yellow, danger red, so red never stands against green. | Blueprint's green ramp, which holds blue. |
+| No teal, cyan or brown. | Blueprint's turquoise, cerulean and sepia stay unused. |
+| A warning tag or callout has no yellow wash. In dark it is outlined; in light a minimal warning tag is a neutral tag whose icon and word say warning. | `blueprint-overrides.css`. |
+| Corners are 2 px. | `--bp-surface-border-radius`. |
+| Text is Archivo at 13 px, figures Big Shoulders Display, code IBM Plex Mono. | The `--tm-font-*` and `--tm-text-*` tokens; see Type. |
+
+Each theme sets its own accent and attention colour; the Colours page shows them.
