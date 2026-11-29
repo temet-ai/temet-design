@@ -55,6 +55,14 @@
     "StageBoard / tm-board-count tm-board-head / hover": "StageBoard / minimal tm-board-head tm-status / hover",
     "StageBoard / tm-board-count tm-board-head / rest": "StageBoard / minimal tm-board-head tm-status / rest",
     "GroupList / intent-primary minimal tm-row-end tm-status / hover": "GroupList / minimal tm-row-end tm-status / hover",
-    "GroupList / intent-primary minimal tm-row-end tm-status / rest": "GroupList / minimal tm-row-end tm-status / rest"
+    "GroupList / intent-primary minimal tm-row-end tm-status / rest": "GroupList / minimal tm-row-end tm-status / rest",
+    "HoldControl / intent-primary minimal tm-row-title tm-status / rest": "HoldControl / intent-primary minimal tm-hold-state tm-status / rest",
+    "HoldControl / intent-primary minimal tm-row-title tm-status / hover": "HoldControl / intent-primary minimal tm-hold-state tm-status / hover",
+    "HoldControl / tm-attention-text tm-hold-held tm-row-title / rest": "HoldControl / tm-attention-text tm-hold-held tm-hold-state / rest",
+    "HoldControl / tm-attention-text tm-hold-held tm-row-title / hover": "HoldControl / tm-attention-text tm-hold-held tm-hold-state / hover",
+    "StageBoard / minimal tm-board-lane tm-disclosure-head / rest": "StageBoard / minimal tm-board-lane-label tm-disclosure-head / rest",
+    "StageBoard / minimal tm-board-lane tm-disclosure-head / hover": "StageBoard / minimal tm-board-lane-label tm-disclosure-head / hover",
+    "StageBoard / tm-board-lane tm-board-lane-note / rest": "StageBoard / tm-board-lane-label tm-board-lane-note / rest",
+    "StageBoard / tm-board-lane tm-board-lane-note / hover": "StageBoard / tm-board-lane-label tm-board-lane-note / hover"
   }
 }
