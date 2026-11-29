@@ -152,7 +152,7 @@ export function IssueTable({ issues, groupBy, selected, onSelect, showAgent, sho
                   <div className="tm-issue-title">{i.title}</div>
                   {!!i.decisions && (
                     <div className="tm-issue-decisions">
-                      <Tick value={i.decisions} chars={String(i.decisions).length} /> {i.decisions === 1 ? "decision" : "decisions"}
+                      <Tick value={i.decisions} chars={Math.max(2, String(i.decisions).length)} /> {i.decisions === 1 ? "decision" : "decisions"}
                     </div>
                   )}
                 </td>

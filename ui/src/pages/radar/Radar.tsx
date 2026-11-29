@@ -259,13 +259,18 @@ function Middle({
       const main = card?.closest<HTMLElement>(".tm-shell-main");
       if (!card || !pane || !board || !main) return;
       const c = card.getBoundingClientRect();
-      const edge = pane.getBoundingClientRect().left;
+      // Where the pane comes to rest: while it slides in, its transform still holds it off to the right.
+      const edge = pane.getBoundingClientRect().left - new DOMMatrix(getComputedStyle(pane).transform).m41;
       const left = main.getBoundingClientRect().left;
       if (c.right <= edge && c.left >= left) return;
-      // Each column's start as a scroll position: scrolled there, the column begins where the board does unscrolled.
+      // Each column's start as a scroll position: scrolled there, the column meets the main column's
+      // left edge, so nothing of the column before it shows in the padding.
       const b = board.getBoundingClientRect().left;
-      const starts = [...board.querySelectorAll<HTMLElement>(":scope > .tm-board-head")].map((h) => Math.round(h.getBoundingClientRect().left - b));
-      const own = Math.max(0, ...starts.filter((s) => s <= Math.round(c.left - b)));
+      const pad = parseFloat(getComputedStyle(main).paddingLeft) || 0;
+      const offsets = [...board.querySelectorAll<HTMLElement>(":scope > .tm-board-head")].map((h) => Math.round(h.getBoundingClientRect().left - b));
+      const at = (s: number) => (s > 0 ? s + pad : 0);
+      const starts = offsets.map(at);
+      const own = at(Math.max(0, ...offsets.filter((s) => s <= Math.round(c.left - b))));
       let to: number;
       if (c.right > edge) {
         const want = main.scrollLeft + (c.right - edge);

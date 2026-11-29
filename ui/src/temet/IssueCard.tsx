@@ -148,7 +148,7 @@ export function IssueCard({
             ) : (
               decisions > 0 && (
                 <span className="tm-card-muted">
-                  <Tick value={decisions} chars={String(decisions).length} /> {decisions === 1 ? "decision" : "decisions"}
+                  <Tick value={decisions} chars={Math.max(2, String(decisions).length)} /> {decisions === 1 ? "decision" : "decisions"}
                 </span>
               )
             )}

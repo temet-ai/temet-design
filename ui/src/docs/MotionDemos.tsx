@@ -992,10 +992,10 @@ export function MovementTable() {
               <code style={{ whiteSpace: "nowrap" }}>{s.duration}</code> · <code style={{ whiteSpace: "nowrap" }}>{s.curve}</code>
             </td>
             <td>
-              {delayText(s) && <code>{delayText(s)}</code>}
+              {delayText(s) && <code style={{ whiteSpace: "nowrap" }}>{delayText(s)}</code>}
               {s.stagger && (
                 <>
-                  {delayText(s) ? " · " : ""}every <code>{s.stagger}</code>
+                  {delayText(s) ? " · " : ""}every <code style={{ whiteSpace: "nowrap" }}>{s.stagger}</code>
                 </>
               )}
             </td>
