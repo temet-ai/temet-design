@@ -61,8 +61,8 @@ const areas: SideNavArea[] = [
             name: "sign-in",
             note: "radar 0.4",
             agents: [
-              { id: "author-2", name: "author-2", on: "radar#44", detail: "Claude · omit · sonnet", status: "running" },
-              { id: "reviewer-5", name: "reviewer-5", on: "radar#44", detail: "Codex · deus · gpt-5-codex", status: "waiting" },
+              { id: "author-2", name: "author-2", on: "radar#44", detail: "Claude · omit · sonnet", status: "running", since: "12m" },
+              { id: "reviewer-5", name: "reviewer-5", on: "radar#44", detail: "Codex · deus · gpt-5-codex", status: "waiting", since: "4m" },
             ],
           },
         ],

@@ -22,7 +22,7 @@ export { ReviewRounds, type ReviewRoundsProps, type ReviewRound, type ReviewPoin
 export { IssueTable, type IssueTableProps, type IssueSummary } from "./IssueTable";
 export { MilestonePanel, type MilestonePanelProps } from "./MilestonePanel";
 export { IssuePane, type IssuePaneProps, type IssuePlan, type IssuePullRequest, type IssueDecision, type IssueTab } from "./IssuePane";
-export { SideNav, type SideNavProps, type SideNavArea, type SideNavProject, type SideNavGroup, type SideNavAgent, type SideNavColour } from "./SideNav";
+export { SideNav, type SideNavProps, type SideNavArea, type SideNavProject, type SideNavGroup, type SideNavAgent, type SideNavColour, type SideNavPlace } from "./SideNav";
 export { TopBar, type TopBarProps, type TopBarSearch } from "./TopBar";
 export { PageHeader, type PageHeaderProps, type PageFact } from "./PageHeader";
 export { GroupList, type GroupListProps, type GroupListGroup, type GroupListAgent } from "./GroupList";

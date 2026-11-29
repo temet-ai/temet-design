@@ -649,9 +649,11 @@ div.tm-issue-quiet {
 }
 
 /* ===== SideNav ===== */
-/* Laid out as Herdr's sidebar is: areas as panels, a project as a tile, its name in capitals and a
-   rule in its colour to the row's end, its groups and agents under it joined by a line in its
-   colour. Each project's --tm-project is its colour, set by SideNav. */
+/* Drawn as Herdr's Raster sidebar (docs/plans/herdr-raster/RECIPE.md): areas as rounded cards with
+   a quiet edge, the one the person is in with the moving hue edge; a project as a tile, its name in
+   capitals and a rule in its colour to the row's end; its groups' agents under it, joined by a
+   bracket in its colour, each with its time in state and a mark. Each project's --tm-project is its
+   colour, set by SideNav. */
 .tm-sidenav {
   display: flex;
   flex-direction: column;
@@ -674,32 +676,144 @@ div.tm-issue-quiet {
   font-size: var(--tm-text-section);
   font-weight: var(--tm-weight-heading);
 }
-.tm-sidenav-area > .tm-cut-body {
-  padding: var(--tm-space-1) var(--tm-space-2) var(--tm-space-2);
+/* "Projects" and its Add button, where Herdr has "Spaces". */
+.tm-sidenav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tm-nav-line);
+  padding: 0 var(--tm-space-2) 0 var(--tm-space-4);
+  color: var(--bp-typography-color-muted);
+  font-size: var(--tm-text-tiny);
 }
 .tm-sidenav-project-row,
 .tm-sidenav-agent,
 .tm-sidenav-fold,
+.tm-sidenav-btn,
+.tm-sidenav-card-name,
 .tm-sidenav-cell {
   appearance: none;
   border: 0;
   margin: 0;
+  padding: 0;
   font: inherit;
   color: inherit;
   background: none;
   cursor: pointer;
-  border-radius: var(--bp-surface-border-radius);
+  border-radius: var(--tm-nav-tile-radius);
 }
-.tm-sidenav-area-head,
-.tm-sidenav-project-head {
+.tm-sidenav-agent:hover,
+.tm-sidenav-fold:hover,
+.tm-sidenav-btn:hover,
+.tm-sidenav-card-name:hover,
+.tm-sidenav-cell:hover {
+  background: var(--tm-surface-hover);
+}
+.tm-sidenav-fold:hover,
+.tm-sidenav-btn:hover {
+  color: var(--bp-typography-color-default-rest);
+}
+.tm-sidenav-project-row:focus-visible,
+.tm-sidenav-agent:focus-visible,
+.tm-sidenav-fold:focus-visible,
+.tm-sidenav-btn:focus-visible,
+.tm-sidenav-card-name:focus-visible,
+.tm-sidenav-cell:focus-visible {
+  outline: var(--tm-space-1) solid var(--bp-emphasis-focus-color);
+  outline-offset: calc(0px - var(--tm-space-1));
+}
+.tm-sidenav-note {
+  flex: none;
+  color: var(--bp-typography-color-muted);
+  font-size: var(--tm-text-small);
+}
+/* Fold and the small buttons at a row's end: an icon in the muted colour, at Raster's chevron's size. */
+.tm-sidenav-fold,
+.tm-sidenav-btn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tm-nav-line);
+  height: var(--tm-nav-line);
+  color: var(--bp-typography-color-muted);
+}
+.tm-sidenav-fold > .bp6-icon,
+.tm-sidenav-btn > .bp6-icon {
+  fill: currentColor;
+}
+/* A card's Add and a project's Settings show on the head under the pointer or holding the focus. */
+.tm-sidenav-reveal {
+  opacity: 0;
+}
+:is(.tm-sidenav-heading, .tm-sidenav-card-head):is(:hover, :focus-within) .tm-sidenav-reveal {
+  opacity: 1;
+}
+
+/* An area: a rounded card with a quiet edge and a faint fill. */
+.tm-sidenav-card {
+  position: relative;
+  border: var(--bp-surface-border-width) solid var(--tm-edge);
+  border-radius: var(--tm-nav-card-radius);
+  background: color-mix(in srgb, var(--tm-edge-quiet) 50%, transparent);
+}
+.tm-sidenav-card-in {
+  padding: var(--tm-space-2);
+}
+/* The card the person is in: the hue strip slides behind an opaque inner card, showing as a
+   --tm-here-width edge, one way over --tm-d-drift and back, as CutPanel's here does. */
+.tm-sidenav-card.tm-sidenav-here {
+  padding: var(--tm-here-width);
+  border: 0;
+  background-image: linear-gradient(90deg, var(--tm-here-1), var(--tm-here-2), var(--tm-here-3), var(--tm-here-4), var(--tm-here-5), var(--tm-here-6), var(--tm-here-1));
+  background-size: 200% 100%;
+  animation: tm-here-drift var(--tm-d-drift) var(--tm-ease-linear) infinite alternate;
+}
+.tm-sidenav-here > .tm-sidenav-card-in {
+  border-radius: calc(var(--tm-nav-card-radius) - var(--tm-here-width));
+  background:
+    linear-gradient(color-mix(in srgb, var(--tm-edge-quiet) 50%, transparent), color-mix(in srgb, var(--tm-edge-quiet) 50%, transparent)),
+    var(--tm-surface-panel);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-sidenav-card.tm-sidenav-here {
+    animation: none;
+  }
+}
+.tm-sidenav-card-head {
   display: flex;
   align-items: center;
   gap: var(--tm-space-1);
-  min-height: var(--tm-row-side);
+  min-height: calc(var(--tm-row-side) + var(--tm-space-3));
+  padding-right: var(--tm-space-1);
 }
-.tm-sidenav-area-head {
-  gap: var(--tm-space-3);
-  padding-left: var(--tm-space-2);
+.tm-sidenav-card-head[draggable="true"] {
+  cursor: grab;
+}
+.tm-sidenav-card-name {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
+  gap: var(--tm-space-4);
+  min-width: 0;
+  padding: 0 var(--tm-space-3);
+  border-radius: var(--tm-nav-row-radius);
+  text-align: left;
+}
+.tm-sidenav-card-tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--tm-project-tile) + var(--tm-space-3));
+  height: calc(var(--tm-project-tile) + var(--tm-space-3));
+  border-radius: var(--tm-nav-row-radius);
+  background: color-mix(in srgb, var(--bp-typography-color-muted) 14%, transparent);
+  color: var(--bp-typography-color-muted);
+}
+.tm-sidenav-card-tile > .bp6-icon {
+  fill: currentColor;
 }
 .tm-sidenav-area-name {
   flex: 1;
@@ -709,73 +823,97 @@ div.tm-issue-quiet {
   white-space: nowrap;
   font-weight: var(--tm-weight-heading);
 }
-.tm-sidenav-note {
-  flex: none;
-  color: var(--bp-typography-color-muted);
-  font-size: var(--tm-text-small);
-}
-.tm-sidenav-fold {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--tm-row-side);
-  height: var(--tm-row-side);
-  color: var(--bp-typography-color-muted);
-}
-.tm-sidenav-projects {
+.tm-sidenav-projects,
+.tm-sidenav-loose {
   display: flex;
   flex-direction: column;
+}
+/* The projects in no area, after the cards, line their tiles up with the cards' projects. */
+.tm-sidenav-loose {
+  min-height: var(--tm-row-side);
+  padding: 0 calc(var(--tm-space-2) + var(--bp-surface-border-width));
+  border-radius: var(--tm-nav-card-radius);
+}
+.tm-sidenav-loose > .tm-sidenav-note {
+  align-self: center;
+  margin: auto 0;
+}
+/* Dragging: the dragged item fades, a card or the space below the cards that would take a project
+   has the focus colour round it, and a line in the focus colour shows where a heading or card lands. */
+.tm-sidenav-dragged {
+  opacity: 0.5;
+}
+.tm-sidenav-into {
+  outline: var(--tm-space-1) solid var(--bp-emphasis-focus-color);
+  outline-offset: var(--tm-space-1);
+}
+.tm-sidenav-drop {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: var(--tm-space-1);
+  background: var(--bp-emphasis-focus-color);
+  pointer-events: none;
+}
+.tm-sidenav-drop-above {
+  top: calc(0px - var(--tm-space-2));
+}
+.tm-sidenav-drop-below {
+  bottom: calc(0px - var(--tm-space-2));
+}
+
+/* A project's heading: tile, name in capitals, a rule in its colour to the row's end; faint on the
+   rest, full on the project on screen, whose name is brighter. */
+.tm-sidenav-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
   gap: var(--tm-space-1);
+  min-height: calc(var(--tm-nav-line) + 2 * var(--tm-nav-row-pad));
+  margin-top: var(--tm-space-2);
+  padding-right: var(--tm-space-1);
+  border-radius: var(--tm-nav-row-radius);
+}
+.tm-sidenav-heading:hover {
+  background: var(--tm-surface-hover);
+}
+.tm-sidenav-heading[draggable="true"] {
+  cursor: grab;
 }
 .tm-sidenav-project-row {
   display: flex;
   flex: 1;
+  align-self: stretch;
   align-items: center;
   gap: var(--tm-space-3);
   min-width: 0;
-  min-height: var(--tm-row-side);
-  padding: 0 var(--tm-space-2);
+  padding: 0 var(--tm-space-2) 0 var(--tm-space-4);
+  border-radius: var(--tm-nav-row-radius);
   color: var(--bp-typography-color-muted);
   text-align: left;
 }
-.tm-sidenav-project-row:hover,
-.tm-sidenav-agent:hover,
-button.tm-sidenav-fold:hover,
-.tm-sidenav-cell:hover {
-  background: var(--tm-surface-hover);
-}
-.tm-sidenav-project-row:focus-visible,
-.tm-sidenav-agent:focus-visible,
-.tm-sidenav-fold:focus-visible,
-.tm-sidenav-cell:focus-visible {
-  outline: var(--tm-space-1) solid var(--bp-emphasis-focus-color);
-  outline-offset: calc(0px - var(--tm-space-1));
-}
-.tm-sidenav-project-row[aria-current="page"] {
+.tm-sidenav-shown .tm-sidenav-project-row {
   color: var(--bp-typography-color-default-rest);
-}
-/* The open project's row, its fold included, takes the selected wash. */
-.tm-sidenav-project-head:has(> [aria-current="page"]) {
-  border-radius: var(--bp-surface-border-radius);
-  background: var(--tm-selected-fill);
 }
 .tm-sidenav-tile {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  flex: none;
   width: var(--tm-project-tile);
   height: var(--tm-project-tile);
-  border-radius: var(--bp-surface-border-radius);
+  overflow: hidden;
+  border-radius: var(--tm-nav-tile-radius);
   background: var(--tm-project);
   color: var(--tm-project-ink);
-  font-size: var(--tm-text-small);
+  font-size: var(--tm-text-tiny);
   font-weight: var(--bp-typography-weight-bold);
   line-height: 1;
 }
 .tm-sidenav-tile > .bp6-icon {
   color: var(--tm-project-ink);
+  fill: currentColor;
 }
 .tm-sidenav-name {
   flex: none;
@@ -788,15 +926,13 @@ button.tm-sidenav-fold:hover,
   font-weight: var(--tm-weight-heading);
   text-transform: uppercase;
 }
-/* The rule runs from the name to the row's end: at 70 % of the project's colour, full on the
-   project on screen. */
 .tm-sidenav-rule {
   flex: 1;
-  min-width: var(--tm-space-4);
+  min-width: var(--tm-space-5);
   height: var(--tm-project-rule);
-  background: color-mix(in srgb, var(--tm-project) 70%, transparent);
+  background: color-mix(in srgb, var(--tm-project) 45%, transparent);
 }
-.tm-sidenav-project-row[aria-current="page"] .tm-sidenav-rule {
+.tm-sidenav-shown .tm-sidenav-rule {
   background: var(--tm-project);
 }
 .tm-sidenav-waiting {
@@ -807,25 +943,17 @@ button.tm-sidenav-fold:hover,
   font-size: var(--tm-text-small);
   font-variant-numeric: tabular-nums;
 }
-/* A group: its name over its agents, joined as Herdr joins tab-mates: a bracket in the project's
-   colour under the project's tile, from a tick at the group's name to a foot at its last agent. */
+
+/* A group: its name in capitals in the project's colour, then its agents, joined as Herdr joins
+   tab-mates: a bracket in the gutter that starts with a rounded corner at the name, ticks in to
+   each agent and ends in a rounded corner at the last. */
 .tm-sidenav-group {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--tm-space-1);
-  margin: var(--tm-space-1) 0 var(--tm-space-2) calc(var(--tm-space-2) + var(--tm-project-tile) / 2 - var(--tm-space-1) / 2);
-  padding-left: var(--tm-space-4);
+  margin-top: var(--tm-space-1);
 }
-.tm-sidenav-group:has(.tm-sidenav-agent)::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: calc(var(--tm-text-small) / 2);
-  bottom: calc(var(--tm-row-side) / 2);
-  width: var(--tm-space-2);
-  border: var(--tm-space-1) solid color-mix(in srgb, var(--tm-project) 60%, transparent);
-  border-right: 0;
+.tm-sidenav-linked {
+  position: relative;
 }
 .tm-sidenav-group-head {
   display: flex;
@@ -833,27 +961,88 @@ button.tm-sidenav-fold:hover,
   align-items: baseline;
   column-gap: var(--tm-space-3);
   min-width: 0;
-  padding: 0 var(--tm-space-2);
+  padding: var(--tm-space-1) var(--tm-space-4) 0 var(--tm-nav-indent);
+  line-height: var(--tm-nav-line);
 }
 .tm-sidenav-group-name {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--tm-project);
+  color: color-mix(in srgb, var(--tm-project) 70%, var(--bp-typography-color-default-rest));
   font-family: var(--tm-font-code);
-  font-size: var(--tm-text-small);
+  font-size: var(--tm-text-tiny);
+  text-transform: uppercase;
 }
-/* The name and what the agent is on wrap in the first column; the state keeps the first line's
-   right, as Herdr keeps its mark; a failure's reason runs under both. */
+.tm-sidenav-group-head > .tm-sidenav-note {
+  font-size: var(--tm-text-tiny);
+}
+.tm-sidenav-link {
+  position: absolute;
+  left: var(--tm-space-2);
+  width: var(--tm-space-4);
+  border: 0 solid var(--tm-project);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.tm-sidenav-link-first {
+  top: calc(var(--tm-space-1) + var(--tm-nav-line) / 2);
+  bottom: 0;
+  border-top-width: var(--tm-nav-link);
+  border-left-width: var(--tm-nav-link);
+  border-top-left-radius: var(--tm-nav-row-radius);
+}
+.tm-sidenav-link-mid {
+  top: 0;
+  bottom: 0;
+  width: var(--tm-nav-link);
+  background: var(--tm-project);
+}
+.tm-sidenav-link-mid::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--tm-nav-row-pad) + var(--tm-nav-line) / 2 - var(--tm-nav-link) / 2);
+  left: 0;
+  width: var(--tm-space-4);
+  height: var(--tm-nav-link);
+  background: var(--tm-project);
+}
+.tm-sidenav-link-last {
+  top: 0;
+  height: calc(var(--tm-nav-row-pad) + var(--tm-nav-line) / 2 + var(--tm-nav-link) / 2);
+  border-bottom-width: var(--tm-nav-link);
+  border-left-width: var(--tm-nav-link);
+  border-bottom-left-radius: var(--tm-nav-row-radius);
+}
+
+/* An agent: its name and what it is on wrap in the first column; its time in state and its mark
+   keep the first line's right, as Raster keeps them; a failure's reason runs under both. */
 .tm-sidenav-agent {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  column-gap: var(--tm-space-3);
-  row-gap: var(--tm-space-1);
+  column-gap: var(--tm-space-4);
+  width: 100%;
   min-width: 0;
-  min-height: var(--tm-row-side);
-  padding: var(--tm-space-1) var(--tm-space-2);
+  padding: var(--tm-nav-row-pad) var(--tm-space-4) var(--tm-nav-row-pad) var(--tm-nav-indent);
+  border-radius: var(--tm-nav-row-radius);
+  font-size: var(--tm-text-small);
   text-align: left;
+}
+.tm-sidenav-agent > * {
+  position: relative;
+}
+.tm-sidenav-agent[draggable="true"] {
+  cursor: grab;
+}
+/* The agent switched to: a flat wash of its project's colour from one side of the card to the other. */
+.tm-sidenav-agent[aria-current="true"] {
+  border-radius: 0;
+}
+.tm-sidenav-agent[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(0px - var(--tm-space-2));
+  background: color-mix(in srgb, var(--tm-project) 17%, transparent);
 }
 .tm-sidenav-agent-main {
   display: flex;
@@ -861,18 +1050,7 @@ button.tm-sidenav-fold:hover,
   align-items: baseline;
   column-gap: var(--tm-space-3);
   min-width: 0;
-  line-height: calc(var(--tm-row-side) - 2 * var(--tm-space-1));
-}
-.tm-sidenav-agent-error {
-  grid-column: 1 / -1;
-  color: var(--bp-typography-color-danger-rest);
-  font-size: var(--tm-text-small);
-}
-.tm-sidenav-agent[draggable="true"] {
-  cursor: grab;
-}
-.tm-sidenav-agent[aria-current="true"] {
-  background: var(--tm-selected-fill);
+  line-height: var(--tm-nav-line);
 }
 .tm-sidenav-agent-name {
   overflow-wrap: anywhere;
@@ -881,11 +1059,65 @@ button.tm-sidenav-fold:hover,
   overflow-wrap: anywhere;
   color: var(--bp-typography-color-muted);
   font-family: var(--tm-font-code);
-  font-size: var(--tm-text-code);
+  font-size: var(--tm-text-tiny);
 }
-.tm-sidenav-agent > .tm-status,
-.tm-sidenav-agent-state {
-  justify-self: end;
+.tm-sidenav-agent-end {
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-3);
+  height: var(--tm-nav-line);
+}
+.tm-sidenav-since {
+  color: var(--bp-typography-color-muted);
+  font-family: var(--tm-font-code);
+  font-size: var(--tm-text-tiny);
+  font-variant-numeric: tabular-nums;
+}
+/* The marks: a spinner, a ring, a clock and a dot, each the width of a 12 px icon, so the times line up. */
+.tm-sidenav-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tm-text-small);
+  height: var(--tm-text-small);
+  color: var(--bp-typography-color-muted);
+}
+.tm-sidenav-mark .bp6-icon {
+  fill: currentColor;
+}
+.tm-sidenav-ring,
+.tm-sidenav-dot {
+  width: var(--tm-nav-mark);
+  height: var(--tm-nav-mark);
+  border-radius: 50%;
+}
+.tm-sidenav-ring {
+  border: var(--tm-project-rule) solid var(--bp-typography-color-muted);
+}
+.tm-sidenav-dot {
+  background: var(--bp-intent-success-rest);
+}
+.tm-sidenav-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tm-space-1);
+  font-size: var(--tm-text-tiny);
+  font-weight: var(--tm-weight-heading);
+  white-space: nowrap;
+}
+.tm-sidenav-flag-blocked {
+  color: var(--bp-typography-color-warning-rest);
+}
+.tm-sidenav-flag-failed {
+  color: var(--bp-typography-color-danger-rest);
+}
+.tm-sidenav-flag > .bp6-icon {
+  fill: currentColor;
+}
+.tm-sidenav-agent-error {
+  grid-column: 1 / -1;
+  color: var(--bp-typography-color-danger-rest);
+  font-size: var(--tm-text-small);
 }
 .tm-sidenav-agent-state {
   display: inline-flex;
@@ -893,6 +1125,7 @@ button.tm-sidenav-fold:hover,
   align-items: center;
   gap: var(--tm-space-1);
   font-size: var(--tm-text-small);
+  white-space: nowrap;
 }
 .tm-sidenav-failed {
   color: var(--bp-typography-color-danger-rest);
@@ -900,6 +1133,7 @@ button.tm-sidenav-fold:hover,
 .tm-sidenav-failed > .bp6-icon {
   fill: currentColor;
 }
+
 /* The rail: one tile per project in a column, areas apart by a quiet rule. */
 .tm-sidenav-rail {
   align-items: center;
@@ -1256,7 +1490,7 @@ button.tm-sidenav-fold:hover,
 }
 /* A Tooltip wraps its target in a span: it lines up with the words beside it. */
 .tm-hold-inline > .bp6-popover-target,
-.tm-sidenav-project-row > .bp6-popover-target {
+:is(.tm-sidenav-heading, .tm-sidenav-card-head, .tm-sidenav-bar, .tm-sidenav-agent-end) > .bp6-popover-target {
   display: inline-flex;
   align-items: center;
 }
